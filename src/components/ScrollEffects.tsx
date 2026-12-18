@@ -279,6 +279,7 @@ interface MagneticButtonProps {
   onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
   type?: 'button' | 'submit' | 'reset';
   ariaLabel?: string;
+  id?: string;
   strength?: number;
 }
 
@@ -288,6 +289,7 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
   onClick,
   type = 'button',
   ariaLabel,
+  id,
   strength = 0.28,
 }) => {
   const ref = useRef<HTMLButtonElement | null>(null);
@@ -314,6 +316,7 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
   return (
     <motion.button
       ref={ref}
+      id={id}
       type={type}
       aria-label={ariaLabel}
       onClick={onClick}

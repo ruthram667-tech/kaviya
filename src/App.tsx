@@ -55,13 +55,40 @@ function useFormattedClock() {
 export function App() {
   const [stage, setStage] = useState<SiteStage>('entrance');
   const [isAudioOn, setIsAudioOn] = useState(false);
+  const [isMuted, setIsMuted] = useState(false);
   const [cinemaOpen, setCinemaOpen] = useState(false);
   const { dateLabel, timeLabel } = useFormattedClock();
   const shouldReduceMotion = useReducedMotion();
 
+  useEffect(() => {
+    const unsubscribe = magicalAudio.subscribe((playing) => {
+      setIsAudioOn(playing);
+      setIsMuted(magicalAudio.getUserMuted());
+    });
+
+    // Attempt autoplay if permitted, and unlock seamless looping on very first interaction
+    magicalAudio.ensurePlaying();
+
+    const unlockOnFirstGesture = (e: Event) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('#audio-toggle-btn')) return;
+      magicalAudio.ensurePlaying();
+    };
+
+    window.addEventListener('pointerdown', unlockOnFirstGesture, { passive: true });
+    window.addEventListener('keydown', unlockOnFirstGesture, { passive: true });
+
+    return () => {
+      unsubscribe();
+      window.removeEventListener('pointerdown', unlockOnFirstGesture);
+      window.removeEventListener('keydown', unlockOnFirstGesture);
+    };
+  }, []);
+
   const handleToggleAudio = () => {
     const enabled = magicalAudio.toggle();
     setIsAudioOn(enabled);
+    setIsMuted(magicalAudio.getUserMuted());
   };
 
   const handleSealClick = () => {
@@ -112,7 +139,11 @@ export function App() {
       <ScrollGlidingOwl visible={stage === 'story' && !cinemaOpen} />
 
       {/* Optional Ambient Audio Toggle */}
-      <AudioToggle isAudioOn={isAudioOn} onToggle={handleToggleAudio} />
+      <AudioToggle
+        isAudioOn={isAudioOn}
+        isMuted={isMuted}
+        onToggle={handleToggleAudio}
+      />
 
       {/* Subtle Floating Navigation Bar */}
       <AnimatePresence>
