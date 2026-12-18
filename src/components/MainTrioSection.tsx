@@ -364,14 +364,14 @@ const TrioPortraitCard: React.FC<{
               {character.backBody}
             </p>
 
-            {/* Inside joke highlight box */}
+            {/* Birthday decree highlight box */}
             <div className="mt-3.5 rounded-xl border border-[#d4af37]/30 bg-[#0b0e14]/60 p-3.5">
               <div className="mb-1 flex items-center gap-1.5 text-[11px] font-bold tracking-widest text-[#d4af37] uppercase">
                 <Quote className="h-3.5 w-3.5" />
-                <span>Inside Joke File</span>
+                <span>Royal Birthday Note</span>
               </div>
               <p className="font-body text-sm leading-relaxed text-[#f4e8c1]/90">
-                {character.insideJokeExample}
+                {character.birthdayBlessing}
               </p>
             </div>
           </div>
@@ -412,16 +412,16 @@ export const MainTrioSection: React.FC<MainTrioSectionProps> = ({ onCardInteract
         <div className="mx-auto mb-12 max-w-2xl text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-[#d4af37]/35 bg-[#131823]/80 px-4 py-1 text-xs font-semibold tracking-[0.2em] text-[#d4af37] uppercase">
             <Sparkles className="h-3.5 w-3.5" />
-            The Birthday Trio
+            Birthday Wishes from the Trio
           </span>
           <AnimatedLetterHeading
-            text="Enchanted Birthday Wishes & Roasts"
+            text="Your Official Hogwarts Birthday Hosts"
             as="h2"
             className="font-display mt-4 text-3xl font-bold text-[#f4e8c1] sm:text-5xl"
           />
           <p className="font-body mt-3 text-lg text-[#f4e8c1]/80 sm:text-xl">
             Click any floating portrait to flip it in 3D—for birthday hype from Harry,
-            organized brilliance from Hermione, or deadpan cake-shaming from Snape.
+            top-marks cheer from Hermione, or deadpan cake orders from Snape.
           </p>
         </div>
 

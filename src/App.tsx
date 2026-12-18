@@ -7,9 +7,8 @@ import { AudioToggle } from './components/AudioToggle';
 import { EnchantedEntrance } from './components/EnchantedEntrance';
 import { HeroSection } from './components/HeroSection';
 import { MainTrioSection } from './components/MainTrioSection';
-import { MaraudersMapSection } from './components/MaraudersMapSection';
-import { PolaroidGallerySection } from './components/PolaroidGallerySection';
-import { MagicalProfileSection } from './components/MagicalProfileSection';
+import { BirthdayDecreeSection } from './components/BirthdayDecreeSection';
+import { BirthdayCakeSection } from './components/BirthdayCakeSection';
 import {
   ClosingLetterFooter,
   MischiefDismissedOverlay,
@@ -27,10 +26,9 @@ type SiteStage = 'entrance' | 'story' | 'dismissed';
 
 const NAV_LINKS = [
   { href: '#trio', label: 'Birthday Trio' },
-  { href: '#marauders-map', label: 'Our Map' },
-  { href: '#memories', label: 'Polaroids' },
-  { href: '#profile', label: 'Wizard Card' },
-  { href: '#closing-letter', label: 'Birthday Note' },
+  { href: '#decree', label: 'Birthday Decree' },
+  { href: '#birthday-cake', label: 'Light Candles' },
+  { href: '#closing-footer', label: 'Finale' },
 ];
 
 function useFormattedClock() {
@@ -84,8 +82,8 @@ export function App() {
     }
   };
 
-  const handlePolaroidFlip = () => {
-    magicalAudio.playCardFlip();
+  const handleLightCandles = () => {
+    magicalAudio.playAlohomora();
   };
 
   const handleMischiefManaged = () => {
@@ -124,12 +122,12 @@ export function App() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -16 }}
             transition={{ duration: 0.5, delay: 0.25 }}
-            aria-label="Story sections"
+            aria-label="Birthday sections"
             className="fixed top-4 left-4 z-40 hidden items-center gap-1 rounded-full border border-[#d4af37]/30 bg-[#0b0e14]/75 px-3 py-1.5 backdrop-blur-md md:top-5 md:left-6 md:flex"
           >
             <span className="mr-2 flex items-center gap-1.5 border-r border-[#d4af37]/25 pr-3 font-display text-xs font-bold tracking-widest text-[#d4af37] uppercase">
               <Sparkles className="h-3.5 w-3.5" />
-              M&amp;M
+              HBD
             </span>
             {NAV_LINKS.map((link) => (
               <a
@@ -144,7 +142,7 @@ export function App() {
         )}
       </AnimatePresence>
 
-      {/* Stage 1: Enchanted Wax Seal Entrance */}
+      {/* Stage 1: Wax Seal Entrance */}
       <AnimatePresence mode="wait">
         {stage === 'entrance' && (
           <EnchantedEntrance
@@ -155,7 +153,7 @@ export function App() {
         )}
       </AnimatePresence>
 
-      {/* Stage 2 & 3: Main Single-Page Story (warp-in on unlock; ink vanishes on Mischief Managed) */}
+      {/* Stage 2: Pure Birthday Celebration */}
       {stage !== 'entrance' && (
         <motion.main
           initial={
@@ -178,14 +176,13 @@ export function App() {
         >
           <HeroSection onOpenCinema={() => setCinemaOpen(true)} />
           <MainTrioSection onCardInteract={handleTrioInteract} />
-          <MaraudersMapSection />
-          <PolaroidGallerySection onPolaroidFlip={handlePolaroidFlip} />
-          <MagicalProfileSection />
+          <BirthdayDecreeSection />
+          <BirthdayCakeSection onLightCandles={handleLightCandles} />
           <ClosingLetterFooter onMischiefManaged={handleMischiefManaged} />
         </motion.main>
       )}
 
-      {/* Stage 3: Final Starry Sky + Snape Farewell Note */}
+      {/* Stage 3: Final Starry Sky + Snape Birthday Sign-off */}
       <MischiefDismissedOverlay
         visible={stage === 'dismissed'}
         onReopen={handleReopen}
@@ -206,7 +203,7 @@ export function App() {
 
             <div className="relative z-10 mt-10 text-center select-none">
               <p className="font-body text-sm font-medium tracking-[0.22em] text-[#f4e8c1]/75 uppercase sm:text-base">
-                {dateLabel} • Happy Birthday, {HER_NAME}
+                {dateLabel} • Royal Hogwarts Birthday Decree
               </p>
               <p className="font-display mt-1 text-6xl font-bold tracking-wider text-[#f4e8c1]/85 drop-shadow-[0_4px_24px_rgba(0,0,0,0.7)] sm:text-7xl">
                 {timeLabel}
@@ -215,14 +212,14 @@ export function App() {
 
             <div className="relative z-10 mb-6 flex flex-col items-center gap-3">
               <span className="rounded-full border border-[#d4af37]/30 bg-[#0b0e14]/70 px-4 py-1 text-xs font-medium tracking-[0.18em] text-[#f4e8c1]/80 uppercase backdrop-blur-sm">
-                2,190 Days of Unspoken Bond
+                Happy Birthday, {HER_NAME}!
               </span>
               <MagneticButton
                 onClick={() => setCinemaOpen(false)}
                 className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#d4af37]/70 bg-[#131823]/85 px-6 py-2.5 font-display text-xs font-bold tracking-[0.18em] text-[#f4e8c1] uppercase shadow-xl backdrop-blur-md transition-colors hover:border-[#f2d572] hover:bg-[#1c2333]"
               >
                 <X className="h-4 w-4 text-[#d4af37]" />
-                <span>Back to Birthday Story</span>
+                <span>Back to Celebration</span>
               </MagneticButton>
             </div>
           </motion.div>
