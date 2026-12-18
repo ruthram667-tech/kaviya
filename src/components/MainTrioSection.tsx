@@ -216,14 +216,14 @@ export const MainTrioSection: React.FC<MainTrioSectionProps> = ({ onCardInteract
       >
         <span className="inline-flex items-center gap-2 rounded-full border border-[#d4af37]/35 bg-[#131823]/80 px-4 py-1 text-xs font-semibold tracking-[0.2em] text-[#d4af37] uppercase">
           <Sparkles className="h-3.5 w-3.5" />
-          The Enchanted Character Guides
+          The Birthday Squad
         </span>
         <h2 className="font-display mt-4 text-3xl font-bold text-[#f4e8c1] sm:text-5xl">
-          Meet Our Unofficial Advisory Board
+          Enchanted Birthday Wishes &amp; Roasts
         </h2>
         <p className="font-body mt-3 text-lg text-[#f4e8c1]/80 sm:text-xl">
-          Click any floating portrait to flip it open—for chaotic hype, brainy analysis, or
-          deeply judgmental commentary from the Potions dungeon.
+          Click any floating portrait to flip it in 3D—for birthday hype from Harry,
+          organized brilliance from Hermione, or deadpan cake-shaming from Snape.
         </p>
       </motion.div>
 

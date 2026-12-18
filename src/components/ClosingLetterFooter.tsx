@@ -26,7 +26,7 @@ export const ClosingLetterFooter: React.FC<ClosingLetterFooterProps> = ({
         <div className="relative z-10 mx-auto max-w-2xl">
           <div className="mb-6 flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[#740001] uppercase">
             <Heart className="h-3.5 w-3.5 fill-[#740001]/25 text-[#740001]" />
-            <span>One Last Owl Before You Go</span>
+            <span>{CLOSING_LETTER.eyebrow}</span>
           </div>
 
           <h2 className="font-serif-ornate text-3xl font-bold italic text-[#2b1d12] sm:text-4xl">

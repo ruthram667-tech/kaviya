@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { CharacterId, HogwartsHouse, PolaroidScene } from '../data/storyContent';
 
 export const CharacterPortraitArt: React.FC<{
@@ -6,11 +6,14 @@ export const CharacterPortraitArt: React.FC<{
   portraitUrl?: string;
   name: string;
 }> = ({ characterId, portraitUrl, name }) => {
-  if (portraitUrl && portraitUrl.trim().length > 0) {
+  const [imgFailed, setImgFailed] = useState(false);
+
+  if (portraitUrl && portraitUrl.trim().length > 0 && !imgFailed) {
     return (
       <img
         src={portraitUrl}
         alt={name}
+        onError={() => setImgFailed(true)}
         className="h-full w-full object-cover object-top"
         loading="lazy"
       />
@@ -146,11 +149,14 @@ export const PolaroidSceneArt: React.FC<{
   photoUrl?: string;
   title: string;
 }> = ({ sceneType, photoUrl, title }) => {
-  if (photoUrl && photoUrl.trim().length > 0) {
+  const [imgFailed, setImgFailed] = useState(false);
+
+  if (photoUrl && photoUrl.trim().length > 0 && !imgFailed) {
     return (
       <img
         src={photoUrl}
         alt={title}
+        onError={() => setImgFailed(true)}
         className="h-full w-full object-cover"
         loading="lazy"
       />

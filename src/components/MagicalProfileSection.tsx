@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   motion,
   useMotionValue,
@@ -12,6 +12,7 @@ import { HouseCrestBadge } from './MagicalIllustrations';
 
 export const MagicalProfileSection: React.FC = () => {
   const cardRef = useRef<HTMLDivElement | null>(null);
+  const [portraitFailed, setPortraitFailed] = useState(false);
 
   // 3D pointer tilt & gold shimmer coordinates (normalized -0.5 to 0.5, and 0..100%)
   const mouseX = useMotionValue(0);
@@ -110,11 +111,12 @@ export const MagicalProfileSection: React.FC = () => {
             <div className="mt-6 flex flex-col items-center gap-6 sm:flex-row sm:items-start">
               {/* Pentagonal / Arched Collector Frame */}
               <div className="relative h-36 w-36 shrink-0 overflow-hidden rounded-2xl border-4 border-[#d4af37] bg-[#0b0e14] shadow-[0_0_25px_rgba(212,175,55,0.28)]">
-                {profile.portraitUrl && profile.portraitUrl.trim().length > 0 ? (
+                {profile.portraitUrl && profile.portraitUrl.trim().length > 0 && !portraitFailed ? (
                   <img
                     src={profile.portraitUrl}
                     alt={profile.name}
-                    className="h-full w-full object-cover"
+                    onError={() => setPortraitFailed(true)}
+                    className="h-full w-full object-cover object-top"
                     loading="lazy"
                   />
                 ) : (

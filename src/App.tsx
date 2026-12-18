@@ -18,11 +18,11 @@ import {
 type SiteStage = 'entrance' | 'story' | 'dismissed';
 
 const NAV_LINKS = [
-  { href: '#trio', label: 'The Trio' },
+  { href: '#trio', label: 'Birthday Squad' },
   { href: '#marauders-map', label: 'Our Map' },
   { href: '#memories', label: 'Polaroids' },
   { href: '#profile', label: 'Wizard Card' },
-  { href: '#closing-letter', label: 'Letter' },
+  { href: '#closing-letter', label: 'Birthday Note' },
 ];
 
 export function App() {

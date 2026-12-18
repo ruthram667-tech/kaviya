@@ -1,38 +1,38 @@
-# Mischief & Miles — Interactive Harry Potter Friendship Gift Site
+# Mischief & Miles — Harry Potter Birthday Gift Site
 
-A whimsical, witty, single-page React + Tailwind CSS + Framer Motion gift experience celebrating a long-distance friendship with Hogwarts atmosphere, interactive 3D cards, a scroll-animated Marauder's Map, Polaroid inside jokes, and synthesized ambient magic audio.
+A lighthearted, comedy-filled, single-page Harry Potter-themed **Birthday Gift Website** built with React, Tailwind CSS v4, and Framer Motion.
 
-## Quick Customization (Drop In Your Real Details!)
+## Quick Setup & Customization
 
-All personal details, inside jokes, character roasts, milestones, and image paths live in **one clearly labeled file**:
+### 1. Add Your Real Character Images
+Drop these three images inside `public/images/` (already wired in code with `object-cover object-top`, plus illustrated SVG fallbacks until you add them):
+- `public/images/harry.png`
+- `public/images/hermione.png`
+- `public/images/snape.png`
 
+### 2. Drop In Your Real Names, Birthday Details & Inside Jokes
+All personal placeholders live in **one file**:
 - [`src/data/storyContent.ts`](src/data/storyContent.ts)
 
-### What to Edit in `src/data/storyContent.ts`
-1. **Core Variables** at the top of the file:
-   - `PLACEHOLDER_HER_NAME`
-   - `PLACEHOLDER_HER_NICKNAME`
-   - `PLACEHOLDER_YOUR_NAME`
-   - `PLACEHOLDER_HER_HOUSE` (`'Gryffindor' | 'Ravenclaw' | 'Hufflepuff' | 'Slytherin'`)
-   - `PLACEHOLDER_MILES_APART`
-   - `PLACEHOLDER_FRIENDSHIP_YEARS`
-2. **Real Photos & Portraits**:
-   - Place your real photos in `public/photos/` (create the folder if needed).
-   - Update `portraitUrl` on `TRIO_CHARACTERS` and `HER_MAGICAL_PROFILE`, and `photoUrl` on `POLAROID_MEMORIES` (e.g. `"/photos/memory-1.jpg"`).
-   - Leaving any `portraitUrl` or `photoUrl` empty (`""`) automatically renders custom-illustrated SVG artwork!
-3. **Story Milestones & Inside Jokes**:
-   - Edit `STORY_MILESTONES` (`How We Met`, `The Funniest Incident`, `Biggest Chaos Moment`, `The Long-Distance Era`, `What's Next`) and `POLAROID_MEMORIES`.
+Edit the clearly labeled variables at the top:
+- `PLACEHOLDER_HER_NAME`, `PLACEHOLDER_HER_NICKNAME`
+- `PLACEHOLDER_BIRTHDAY_AGE`, `PLACEHOLDER_BIRTHDAY_DATE`
+- `PLACEHOLDER_YOUR_NAME`, `PLACEHOLDER_HER_HOUSE`, `PLACEHOLDER_MILES_APART`
+- `STORY_MILESTONES`, `POLAROID_MEMORIES`, `HER_MAGICAL_PROFILE`, and `CLOSING_LETTER`
 
-## Running Locally
+*(Optional: drop Polaroid/profile photos in `public/images/` and set e.g. `"./images/mem-1.jpg"`.)*
+
+## Running & Deploying
 
 ```bash
 npm install
 npm run dev
 ```
 
-To create a production build:
+Build for production:
 
 ```bash
 npm run build
-npm run preview
 ```
+
+Both [`vercel.json`](vercel.json) and [`netlify.toml`](netlify.toml) are preconfigured for `npm run build` -> `dist`.

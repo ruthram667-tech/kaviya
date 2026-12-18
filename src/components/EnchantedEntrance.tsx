@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, KeyRound, Feather } from 'lucide-react';
 import { ENTRANCE_CONTENT } from '../data/storyContent';
 import { FloatingCandle } from './MagicalAtmosphere';
+import { SparkleConfettiBurst } from './SparkleConfettiBurst';
 
 interface EnchantedEntranceProps {
   onUnlock: () => void;
@@ -169,6 +170,9 @@ export const EnchantedEntrance: React.FC<EnchantedEntranceProps> = ({
               style={{ transformOrigin: 'top center' }}
               className="parchment-surface relative w-full overflow-hidden rounded-xl border-2 border-[#d4af37] p-7 text-center sm:p-11"
             >
+              {/* Subtle golden sparkle burst on seal crack */}
+              <SparkleConfettiBurst active={sealBroken} count={24} spread={175} originY="28%" />
+
               {/* Subtle broken seal particles fading away */}
               <motion.div
                 initial={{ opacity: 1, scale: 1 }}
@@ -192,7 +196,7 @@ export const EnchantedEntrance: React.FC<EnchantedEntranceProps> = ({
                 </div>
 
                 <h1 className="font-display text-2xl font-bold tracking-wide text-[#2b1d12] sm:text-3xl">
-                  Official Magical Advisory
+                  {ENTRANCE_CONTENT.warningHeadline}
                 </h1>
 
                 <div className="my-5 h-px w-36 bg-gradient-to-r from-transparent via-[#740001]/45 to-transparent" />

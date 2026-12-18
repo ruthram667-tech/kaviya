@@ -1,8 +1,9 @@
 import React, { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { Sparkles, ChevronDown, MapPin, ShieldCheck, Zap } from 'lucide-react';
+import { Sparkles, ChevronDown, MapPin, ShieldCheck, Cake } from 'lucide-react';
 import { HERO_CONTENT } from '../data/storyContent';
 import { FloatingCandle } from './MagicalAtmosphere';
+import { SparkleConfettiBurst } from './SparkleConfettiBurst';
 
 export const HeroSection: React.FC = () => {
   const heroRef = useRef<HTMLElement | null>(null);
@@ -21,6 +22,9 @@ export const HeroSection: React.FC = () => {
       ref={heroRef}
       className="relative flex min-h-[92vh] w-full flex-col items-center justify-center overflow-hidden px-4 pt-24 pb-16 sm:px-6"
     >
+      {/* Celebratory Birthday Confetti & Sparkle Burst on Reveal */}
+      <SparkleConfettiBurst active count={44} spread={290} originY="36%" />
+
       {/* Top Great Hall Candle Ceiling with Parallax */}
       <motion.div
         style={{ y: candlesSlowY }}
@@ -68,15 +72,15 @@ export const HeroSection: React.FC = () => {
         {/* Witty Stat Pills */}
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <span className="inline-flex items-center gap-2 rounded-full border border-[#d4af37]/30 bg-[#131823]/85 px-4 py-2 text-xs font-medium tracking-wide text-[#f4e8c1] sm:text-sm">
-            <ShieldCheck className="h-4 w-4 text-[#d4af37]" />
+            <Cake className="h-4 w-4 text-[#f2d572]" />
             {HERO_CONTENT.badgeLeft}
           </span>
           <span className="inline-flex items-center gap-2 rounded-full border border-[#d4af37]/30 bg-[#131823]/85 px-4 py-2 text-xs font-medium tracking-wide text-[#f4e8c1] sm:text-sm">
-            <MapPin className="h-4 w-4 text-[#9e1b1d]" />
+            <ShieldCheck className="h-4 w-4 text-[#d4af37]" />
             {HERO_CONTENT.badgeMiddle}
           </span>
           <span className="inline-flex items-center gap-2 rounded-full border border-[#1a472a]/70 bg-[#1a472a]/35 px-4 py-2 text-xs font-medium tracking-wide text-[#f4e8c1] sm:text-sm">
-            <Zap className="h-4 w-4 text-[#f2d572]" />
+            <MapPin className="h-4 w-4 text-[#9e1b1d]" />
             {HERO_CONTENT.badgeRight}
           </span>
         </div>
