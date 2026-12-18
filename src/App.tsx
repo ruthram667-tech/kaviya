@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Sparkles, X } from 'lucide-react';
 import { magicalAudio } from './utils/magicalAudio';
 import { MagicalAtmosphere } from './components/MagicalAtmosphere';
@@ -15,6 +15,12 @@ import {
   MischiefDismissedOverlay,
 } from './components/ClosingLetterFooter';
 import { CinematicHogwartsFlight } from './components/CinematicHogwartsFlight';
+import { WandCursor } from './components/WandCursor';
+import {
+  ScrollProgressBeam,
+  ScrollGlidingOwl,
+  MagneticButton,
+} from './components/ScrollEffects';
 import { HER_NAME } from './data/storyContent';
 
 type SiteStage = 'entrance' | 'story' | 'dismissed';
@@ -53,6 +59,7 @@ export function App() {
   const [isAudioOn, setIsAudioOn] = useState(false);
   const [cinemaOpen, setCinemaOpen] = useState(false);
   const { dateLabel, timeLabel } = useFormattedClock();
+  const shouldReduceMotion = useReducedMotion();
 
   const handleToggleAudio = () => {
     const enabled = magicalAudio.toggle();
@@ -66,7 +73,7 @@ export function App() {
   const handleUnlock = () => {
     magicalAudio.playAlohomora();
     setStage('story');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   const handleTrioInteract = (isSnape: boolean) => {
@@ -93,14 +100,23 @@ export function App() {
   };
 
   return (
-    <div className="relative min-h-screen w-full overflow-x-hidden bg-[#0b0e14] text-[#f4e8c1]">
-      {/* Persistent Starry Sky & Floating Golden Sparkles */}
+    <div className="relative min-h-screen w-full overflow-x-clip bg-[#0b0e14] text-[#f4e8c1]">
+      {/* 60fps Canvas Living Sky (stars brighten during Mischief Managed) */}
       <MagicalAtmosphere dimmed={stage === 'dismissed'} />
+
+      {/* Wand Cursor Spark Trail & Click Burst (fine pointers only) */}
+      <WandCursor />
+
+      {/* Top Crimson-to-Gold Scroll Progress Beam */}
+      {stage === 'story' && !cinemaOpen && <ScrollProgressBeam />}
+
+      {/* Edge-Gliding Companion Owl synced with scroll & velocity */}
+      <ScrollGlidingOwl visible={stage === 'story' && !cinemaOpen} />
 
       {/* Optional Ambient Audio Toggle */}
       <AudioToggle isAudioOn={isAudioOn} onToggle={handleToggleAudio} />
 
-      {/* Subtle Floating Navigation Bar (only visible during main story) */}
+      {/* Subtle Floating Navigation Bar */}
       <AnimatePresence>
         {stage === 'story' && !cinemaOpen && (
           <motion.nav
@@ -139,12 +155,25 @@ export function App() {
         )}
       </AnimatePresence>
 
-      {/* Stage 2 & 3: Main Single-Page Story (smoothly dims when Mischief Managed is clicked) */}
+      {/* Stage 2 & 3: Main Single-Page Story (warp-in on unlock; ink vanishes on Mischief Managed) */}
       {stage !== 'entrance' && (
         <motion.main
-          initial={{ opacity: 0 }}
-          animate={{ opacity: stage === 'dismissed' ? 0.06 : 1 }}
-          transition={{ duration: 0.9, ease: 'easeInOut' }}
+          initial={
+            shouldReduceMotion
+              ? { opacity: 0 }
+              : { opacity: 0, scale: 0.9, filter: 'blur(14px)' }
+          }
+          animate={
+            stage === 'dismissed'
+              ? shouldReduceMotion
+                ? { opacity: 0.04 }
+                : { opacity: 0, scale: 0.96, filter: 'blur(12px)' }
+              : { opacity: 1, scale: 1, filter: 'blur(0px)' }
+          }
+          transition={{
+            duration: stage === 'dismissed' ? 1.25 : 0.85,
+            ease: [0.22, 1, 0.36, 1],
+          }}
           className={stage === 'dismissed' ? 'pointer-events-none select-none' : ''}
         >
           <HeroSection onOpenCinema={() => setCinemaOpen(true)} />
@@ -167,15 +196,14 @@ export function App() {
         {cinemaOpen && (
           <motion.div
             key="hogwarts-cinema"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            initial={{ opacity: 0, filter: 'blur(8px)' }}
+            animate={{ opacity: 1, filter: 'blur(0px)' }}
+            exit={{ opacity: 0, filter: 'blur(8px)' }}
             transition={{ duration: 0.6 }}
             className="fixed inset-0 z-50 flex flex-col items-center justify-between bg-[#0b0e14] p-6"
           >
             <CinematicHogwartsFlight mode="cinema" />
 
-            {/* Clean Lock-Screen-Inspired Header matching the video composition */}
             <div className="relative z-10 mt-10 text-center select-none">
               <p className="font-body text-sm font-medium tracking-[0.22em] text-[#f4e8c1]/75 uppercase sm:text-base">
                 {dateLabel} • Happy Birthday, {HER_NAME}
@@ -185,19 +213,17 @@ export function App() {
               </p>
             </div>
 
-            {/* Bottom pill to close cinema view */}
             <div className="relative z-10 mb-6 flex flex-col items-center gap-3">
               <span className="rounded-full border border-[#d4af37]/30 bg-[#0b0e14]/70 px-4 py-1 text-xs font-medium tracking-[0.18em] text-[#f4e8c1]/80 uppercase backdrop-blur-sm">
                 2,190 Days of Unspoken Bond
               </span>
-              <button
-                type="button"
+              <MagneticButton
                 onClick={() => setCinemaOpen(false)}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#d4af37]/70 bg-[#131823]/85 px-6 py-2.5 font-display text-xs font-bold tracking-[0.18em] text-[#f4e8c1] uppercase shadow-xl backdrop-blur-md transition hover:border-[#f2d572] hover:bg-[#1c2333]"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#d4af37]/70 bg-[#131823]/85 px-6 py-2.5 font-display text-xs font-bold tracking-[0.18em] text-[#f4e8c1] uppercase shadow-xl backdrop-blur-md transition-colors hover:border-[#f2d572] hover:bg-[#1c2333]"
               >
                 <X className="h-4 w-4 text-[#d4af37]" />
                 <span>Back to Birthday Story</span>
-              </button>
+              </MagneticButton>
             </div>
           </motion.div>
         )}
