@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles } from 'lucide-react';
+import { Sparkles, X } from 'lucide-react';
 import { magicalAudio } from './utils/magicalAudio';
 import { MagicalAtmosphere } from './components/MagicalAtmosphere';
 import { AudioToggle } from './components/AudioToggle';
@@ -14,6 +14,8 @@ import {
   ClosingLetterFooter,
   MischiefDismissedOverlay,
 } from './components/ClosingLetterFooter';
+import { CinematicHogwartsFlight } from './components/CinematicHogwartsFlight';
+import { HER_NAME } from './data/storyContent';
 
 type SiteStage = 'entrance' | 'story' | 'dismissed';
 
@@ -25,9 +27,32 @@ const NAV_LINKS = [
   { href: '#closing-letter', label: 'Birthday Note' },
 ];
 
+function useFormattedClock() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 10000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const dateLabel = now.toLocaleDateString('en-US', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  });
+  const timeLabel = now.toLocaleTimeString('en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
+
+  return { dateLabel, timeLabel };
+}
+
 export function App() {
   const [stage, setStage] = useState<SiteStage>('entrance');
   const [isAudioOn, setIsAudioOn] = useState(false);
+  const [cinemaOpen, setCinemaOpen] = useState(false);
+  const { dateLabel, timeLabel } = useFormattedClock();
 
   const handleToggleAudio = () => {
     const enabled = magicalAudio.toggle();
@@ -77,7 +102,7 @@ export function App() {
 
       {/* Subtle Floating Navigation Bar (only visible during main story) */}
       <AnimatePresence>
-        {stage === 'story' && (
+        {stage === 'story' && !cinemaOpen && (
           <motion.nav
             initial={{ opacity: 0, y: -16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -122,7 +147,7 @@ export function App() {
           transition={{ duration: 0.9, ease: 'easeInOut' }}
           className={stage === 'dismissed' ? 'pointer-events-none select-none' : ''}
         >
-          <HeroSection />
+          <HeroSection onOpenCinema={() => setCinemaOpen(true)} />
           <MainTrioSection onCardInteract={handleTrioInteract} />
           <MaraudersMapSection />
           <PolaroidGallerySection onPolaroidFlip={handlePolaroidFlip} />
@@ -136,6 +161,47 @@ export function App() {
         visible={stage === 'dismissed'}
         onReopen={handleReopen}
       />
+
+      {/* Fullscreen Video-Style Hogwarts Owl Flight Cinema View */}
+      <AnimatePresence>
+        {cinemaOpen && (
+          <motion.div
+            key="hogwarts-cinema"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.6 }}
+            className="fixed inset-0 z-50 flex flex-col items-center justify-between bg-[#0b0e14] p-6"
+          >
+            <CinematicHogwartsFlight mode="cinema" />
+
+            {/* Clean Lock-Screen-Inspired Header matching the video composition */}
+            <div className="relative z-10 mt-10 text-center select-none">
+              <p className="font-body text-sm font-medium tracking-[0.22em] text-[#f4e8c1]/75 uppercase sm:text-base">
+                {dateLabel} • Happy Birthday, {HER_NAME}
+              </p>
+              <p className="font-display mt-1 text-6xl font-bold tracking-wider text-[#f4e8c1]/85 drop-shadow-[0_4px_24px_rgba(0,0,0,0.7)] sm:text-7xl">
+                {timeLabel}
+              </p>
+            </div>
+
+            {/* Bottom pill to close cinema view */}
+            <div className="relative z-10 mb-6 flex flex-col items-center gap-3">
+              <span className="rounded-full border border-[#d4af37]/30 bg-[#0b0e14]/70 px-4 py-1 text-xs font-medium tracking-[0.18em] text-[#f4e8c1]/80 uppercase backdrop-blur-sm">
+                2,190 Days of Unspoken Bond
+              </span>
+              <button
+                type="button"
+                onClick={() => setCinemaOpen(false)}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#d4af37]/70 bg-[#131823]/85 px-6 py-2.5 font-display text-xs font-bold tracking-[0.18em] text-[#f4e8c1] uppercase shadow-xl backdrop-blur-md transition hover:border-[#f2d572] hover:bg-[#1c2333]"
+              >
+                <X className="h-4 w-4 text-[#d4af37]" />
+                <span>Back to Birthday Story</span>
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

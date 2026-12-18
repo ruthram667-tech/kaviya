@@ -72,18 +72,34 @@ class MagicalAudioEngine {
       return osc;
     });
 
-    // Gentle celesta chimes on a mystical Lydian-style scale
-    const chimeNotes = [587.33, 659.25, 739.99, 880.0, 1046.5, 1174.66];
-    const scheduleNextChime = () => {
+    // Crisp music-box / celesta waltz phrase matching the enchanted winter night chime feel
+    const waltzPhrase: Array<{ freq: number; waitMs: number }> = [
+      { freq: 493.88, waitMs: 420 }, // B4
+      { freq: 659.25, waitMs: 560 }, // E5
+      { freq: 783.99, waitMs: 280 }, // G5
+      { freq: 739.99, waitMs: 420 }, // F#5
+      { freq: 659.25, waitMs: 760 }, // E5
+      { freq: 987.77, waitMs: 440 }, // B5
+      { freq: 880.0, waitMs: 820 },  // A5
+      { freq: 739.99, waitMs: 920 }, // F#5
+      { freq: 659.25, waitMs: 540 }, // E5
+      { freq: 783.99, waitMs: 280 }, // G5
+      { freq: 739.99, waitMs: 420 }, // F#5
+      { freq: 622.25, waitMs: 720 }, // D#5
+      { freq: 659.25, waitMs: 480 }, // E5
+      { freq: 493.88, waitMs: 1450 }, // B4
+    ];
+
+    let step = 0;
+    const playNextWaltzNote = () => {
       if (!this.isEnabled || !this.ctx || !this.masterGain) return;
-      const note = chimeNotes[Math.floor(Math.random() * chimeNotes.length)];
-      this.playCelestaTone(note, 0.055, 2.2);
-      const delay = 1900 + Math.random() * 2600;
-      this.ambientTimer = window.setTimeout(scheduleNextChime, delay);
+      const item = waltzPhrase[step % waltzPhrase.length];
+      this.playCelestaTone(item.freq, 0.065, 1.85);
+      step += 1;
+      this.ambientTimer = window.setTimeout(playNextWaltzNote, item.waitMs);
     };
 
-    this.playCelestaTone(739.99, 0.05, 1.8);
-    this.ambientTimer = window.setTimeout(scheduleNextChime, 1400);
+    playNextWaltzNote();
   }
 
   public stopAmbient(): void {

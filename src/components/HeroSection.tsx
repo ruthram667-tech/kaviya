@@ -1,11 +1,16 @@
 import React, { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { Sparkles, ChevronDown, MapPin, ShieldCheck, Cake } from 'lucide-react';
+import { Sparkles, ChevronDown, MapPin, ShieldCheck, Cake, Film } from 'lucide-react';
 import { HERO_CONTENT } from '../data/storyContent';
 import { FloatingCandle } from './MagicalAtmosphere';
 import { SparkleConfettiBurst } from './SparkleConfettiBurst';
+import { CinematicHogwartsFlight } from './CinematicHogwartsFlight';
 
-export const HeroSection: React.FC = () => {
+interface HeroSectionProps {
+  onOpenCinema?: () => void;
+}
+
+export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenCinema }) => {
   const heroRef = useRef<HTMLElement | null>(null);
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -22,21 +27,8 @@ export const HeroSection: React.FC = () => {
       ref={heroRef}
       className="relative flex min-h-[92vh] w-full flex-col items-center justify-center overflow-hidden px-4 pt-24 pb-16 sm:px-6"
     >
-      {/* Subtle Hogwarts Castle & Lantern Boats Atmospheric Backdrop */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-        <img
-          src="./images/hogwarts.jpg"
-          alt=""
-          className="h-full w-full object-cover object-center opacity-22 mix-blend-lighten"
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(circle at 50% 42%, rgba(11, 14, 20, 0.35) 0%, rgba(11, 14, 20, 0.85) 68%, #0b0e14 100%)',
-          }}
-        />
-      </div>
+      {/* Living 18s Hogwarts Express, Forest Fly-Through, Owl Swoop & Castle Backdrop */}
+      <CinematicHogwartsFlight mode="backdrop" />
 
       {/* Celebratory Birthday Confetti & Sparkle Burst on Reveal */}
       <SparkleConfettiBurst active count={44} spread={290} originY="36%" />
@@ -100,6 +92,20 @@ export const HeroSection: React.FC = () => {
             {HERO_CONTENT.badgeRight}
           </span>
         </div>
+
+        {/* Optional Cinema View button to watch the full Hogwarts Flight animation */}
+        {onOpenCinema && (
+          <motion.button
+            type="button"
+            onClick={onOpenCinema}
+            whileHover={{ scale: 1.04 }}
+            whileTap={{ scale: 0.96 }}
+            className="mt-6 inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#d4af37]/50 bg-[#131823]/80 px-5 py-2 font-display text-xs font-semibold tracking-[0.16em] text-[#f2d572] uppercase shadow-lg backdrop-blur-sm transition hover:border-[#f2d572] hover:bg-[#1c2333]"
+          >
+            <Film className="h-3.5 w-3.5 text-[#d4af37]" />
+            <span>Watch Full Hogwarts Flight</span>
+          </motion.button>
+        )}
 
         {/* Scroll Anchor */}
         <motion.a

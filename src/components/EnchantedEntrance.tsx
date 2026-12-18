@@ -4,6 +4,7 @@ import { Sparkles, KeyRound, Feather } from 'lucide-react';
 import { ENTRANCE_CONTENT } from '../data/storyContent';
 import { FloatingCandle } from './MagicalAtmosphere';
 import { SparkleConfettiBurst } from './SparkleConfettiBurst';
+import { CinematicHogwartsFlight } from './CinematicHogwartsFlight';
 
 interface EnchantedEntranceProps {
   onUnlock: () => void;
@@ -36,8 +37,11 @@ export const EnchantedEntrance: React.FC<EnchantedEntranceProps> = ({
       initial={{ opacity: 0 }}
       animate={{ opacity: isUnlocking ? 0 : 1, scale: isUnlocking ? 1.04 : 1 }}
       transition={{ duration: 0.7, ease: 'easeInOut' }}
-      className="relative z-10 flex min-h-screen w-full flex-col items-center justify-center px-4 pt-20 pb-12"
+      className="relative z-10 flex min-h-screen w-full flex-col items-center justify-center overflow-hidden px-4 pt-20 pb-12"
     >
+      {/* Living Hogwarts Express -> Forest -> Castle Owl Flight Backdrop */}
+      <CinematicHogwartsFlight mode="backdrop" />
+
       {/* Decorative flanking floating candles */}
       <div className="pointer-events-none absolute inset-x-0 top-10 mx-auto flex max-w-4xl justify-between px-6 opacity-80 sm:px-14">
         <FloatingCandle height={62} delay={0.3} duration={5.2} />
