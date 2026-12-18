@@ -164,87 +164,119 @@ export const PolaroidSceneArt: React.FC<{
   }
 
   switch (sceneType) {
-    case 'coffee':
+    case 'google-form':
       return (
         <svg viewBox="0 0 240 200" className="h-full w-full" aria-hidden="true">
-          <rect width="240" height="200" fill="#1b1410" />
-          <circle cx="120" cy="95" r="76" fill="#2d1e14" />
-          {/* Two clinking butterbeer / iced coffee mugs */}
-          <rect x="64" y="88" width="44" height="58" rx="6" fill="#d4af37" opacity="0.9" />
-          <rect x="132" y="88" width="44" height="58" rx="6" fill="#f4e8c1" opacity="0.9" />
-          <path d="M108 100 Q118 100 118 112 Q118 124 108 124" fill="none" stroke="#d4af37" strokeWidth="5" />
-          <path d="M176 100 Q186 100 186 112 Q186 124 176 124" fill="none" stroke="#f4e8c1" strokeWidth="5" />
-          {/* Foam & sparkles */}
-          <ellipse cx="86" cy="88" rx="22" ry="7" fill="#fff7e2" />
-          <ellipse cx="154" cy="88" rx="22" ry="7" fill="#fff7e2" />
-          <text x="120" y="54" textAnchor="middle" fill="#f2d572" fontSize="20">✦ ✦</text>
-          <text x="120" y="176" textAnchor="middle" fill="#d9be7c" fontSize="11" letterSpacing="2">
-            DROP REAL PHOTO HERE
+          <defs>
+            <radialGradient id="formBg" cx="50%" cy="45%" r="70%">
+              <stop offset="0%" stopColor="#261938" />
+              <stop offset="100%" stopColor="#0e101a" />
+            </radialGradient>
+          </defs>
+          <rect width="240" height="200" fill="url(#formBg)" />
+          {/* Three recruited friend phones */}
+          <g transform="translate(34, 48) rotate(-10)">
+            <rect width="42" height="72" rx="7" fill="#171e2e" stroke="#d4af37" strokeWidth="2" />
+            <rect x="6" y="10" width="30" height="10" rx="2" fill="#740001" />
+            <rect x="6" y="26" width="30" height="5" rx="2" fill="#f4e8c1" opacity="0.7" />
+            <rect x="6" y="36" width="22" height="5" rx="2" fill="#f4e8c1" opacity="0.5" />
+            <rect x="10" y="52" width="22" height="9" rx="4" fill="#d4af37" />
+          </g>
+          <g transform="translate(99, 34)">
+            <rect width="44" height="78" rx="7" fill="#1b2336" stroke="#f2d572" strokeWidth="2.5" />
+            <rect x="6" y="10" width="32" height="12" rx="2" fill="#1a472a" />
+            <rect x="6" y="28" width="32" height="5" rx="2" fill="#f4e8c1" opacity="0.85" />
+            <rect x="6" y="38" width="26" height="5" rx="2" fill="#f4e8c1" opacity="0.65" />
+            <rect x="10" y="56" width="24" height="10" rx="4" fill="#d4af37" />
+          </g>
+          <g transform="translate(164, 52) rotate(10)">
+            <rect width="42" height="72" rx="7" fill="#171e2e" stroke="#d4af37" strokeWidth="2" />
+            <rect x="6" y="10" width="30" height="10" rx="2" fill="#740001" />
+            <rect x="6" y="26" width="30" height="5" rx="2" fill="#f4e8c1" opacity="0.7" />
+            <rect x="6" y="36" width="22" height="5" rx="2" fill="#f4e8c1" opacity="0.5" />
+            <rect x="10" y="52" width="22" height="9" rx="4" fill="#d4af37" />
+          </g>
+          <text x="120" y="156" textAnchor="middle" fill="#f2d572" fontSize="11" fontWeight="bold" letterSpacing="1.5">
+            SQUAD FORM SUBMISSION
+          </text>
+          <text x="120" y="176" textAnchor="middle" fill="#d9be7c" fontSize="10" letterSpacing="1.2">
+            ALL PHONES RECRUITED
           </text>
         </svg>
       );
-    case 'voice-note':
+    case 'truth-dare':
       return (
         <svg viewBox="0 0 240 200" className="h-full w-full" aria-hidden="true">
-          <rect width="240" height="200" fill="#0f1722" />
-          <circle cx="120" cy="96" r="70" fill="#182233" />
-          {/* Soundwave bars */}
-          {[32, 54, 86, 62, 98, 48, 74, 42, 66, 34].map((h, idx) => (
-            <rect
-              key={idx}
-              x={55 + idx * 14}
-              y={100 - h / 2}
-              width="7"
-              height={h}
-              rx="3.5"
-              fill={idx % 2 === 0 ? '#d4af37' : '#f4e8c1'}
-              opacity="0.9"
-            />
-          ))}
-          <text x="120" y="42" textAnchor="middle" fill="#f2d572" fontSize="12" fontWeight="bold">
-            00:47:19 VOICE NOTE
+          <defs>
+            <radialGradient id="todBg" cx="50%" cy="45%" r="70%">
+              <stop offset="0%" stopColor="#1b3a28" />
+              <stop offset="100%" stopColor="#0a1210" />
+            </radialGradient>
+          </defs>
+          <rect width="240" height="200" fill="url(#todBg)" />
+          {/* Veritaserum potion bottle */}
+          <rect x="104" y="42" width="32" height="14" rx="3" fill="#d4af37" />
+          <path d="M108 56 L132 56 L152 108 C156 122 144 134 120 134 C96 134 84 122 88 108 Z" fill="#13222b" stroke="#f2d572" strokeWidth="2.5" />
+          <path d="M94 106 L146 106 L149 113 C149 124 136 129 120 129 C104 129 91 124 91 113 Z" fill="#68d391" opacity="0.7" />
+          <circle cx="114" cy="116" r="3" fill="#fff7e2" />
+          <circle cx="127" cy="112" r="2.2" fill="#fff7e2" />
+          <circle cx="64" cy="64" r="2.5" fill="#f2d572" />
+          <circle cx="176" cy="58" r="2.5" fill="#f2d572" />
+          <text x="120" y="158" textAnchor="middle" fill="#f2d572" fontSize="11" fontWeight="bold" letterSpacing="1.6">
+            TRUTH OR DARE TRIAL
           </text>
-          <text x="120" y="176" textAnchor="middle" fill="#d9be7c" fontSize="11" letterSpacing="2">
-            DROP REAL PHOTO HERE
+          <text x="120" y="176" textAnchor="middle" fill="#a7e3bc" fontSize="10" letterSpacing="1">
+            VERITASERUM ACTIVE
           </text>
         </svg>
       );
-    case 'selfie':
+    case 'wakeup-4am':
       return (
         <svg viewBox="0 0 240 200" className="h-full w-full" aria-hidden="true">
-          <rect width="240" height="200" fill="#211014" />
-          <circle cx="95" cy="95" r="24" fill="#d4af37" opacity="0.22" />
-          <circle cx="145" cy="95" r="24" fill="#f4e8c1" opacity="0.22" />
-          {/* Two wizard silhouettes */}
-          <circle cx="94" cy="92" r="18" fill="#f4e8c1" />
-          <circle cx="146" cy="94" r="18" fill="#d4af37" />
-          <path d="M62 152 C66 122 122 122 126 152" fill="#740001" />
-          <path d="M114 152 C118 122 174 122 178 152" fill="#1a472a" />
-          <path d="M76 74 L94 36 L112 74 Z" fill="#131823" stroke="#d4af37" strokeWidth="2" />
-          <text x="120" y="176" textAnchor="middle" fill="#d9be7c" fontSize="11" letterSpacing="2">
-            DROP REAL PHOTO HERE
+          <defs>
+            <radialGradient id="clockBg" cx="50%" cy="45%" r="70%">
+              <stop offset="0%" stopColor="#321116" />
+              <stop offset="100%" stopColor="#0b0e14" />
+            </radialGradient>
+          </defs>
+          <rect width="240" height="200" fill="url(#clockBg)" />
+          <circle cx="188" cy="40" r="18" fill="#f4e8c1" opacity="0.16" />
+          <path d="M185 26 A14 14 0 1 0 198 48 A11 11 0 1 1 185 26 Z" fill="#f2d572" />
+          <rect x="44" y="54" width="152" height="66" rx="12" fill="#131823" stroke="#d4af37" strokeWidth="2.5" />
+          <text x="120" y="96" textAnchor="middle" fill="#f4e8c1" fontSize="28" fontWeight="bold" letterSpacing="2">
+            04:00 AM
+          </text>
+          <text x="120" y="148" textAnchor="middle" fill="#f2d572" fontSize="11" fontWeight="bold" letterSpacing="1.4">
+            PANIC CANCEL + COMEBACK
+          </text>
+          <text x="120" y="170" textAnchor="middle" fill="#d9be7c" fontSize="10" letterSpacing="1">
+            SLEEP SCHEDULE: DEFEATED
           </text>
         </svg>
       );
     default:
       return (
         <svg viewBox="0 0 240 200" className="h-full w-full" aria-hidden="true">
-          <rect width="240" height="200" fill="#111d17" />
-          {/* Winding map road & sparkles */}
-          <path
-            d="M36 146 Q92 126 108 92 T196 52"
-            fill="none"
-            stroke="#d4af37"
-            strokeWidth="3.5"
-            strokeDasharray="7 6"
-          />
-          <circle cx="42" cy="144" r="6" fill="#f4e8c1" />
-          <circle cx="196" cy="52" r="7" fill="#9e1b1d" stroke="#f2d572" strokeWidth="2" />
-          <text x="120" y="42" textAnchor="middle" fill="#f2d572" fontSize="12" letterSpacing="2">
-            DETOUR IN PROGRESS
+          <defs>
+            <radialGradient id="storyBg" cx="50%" cy="45%" r="70%">
+              <stop offset="0%" stopColor="#1b263b" />
+              <stop offset="100%" stopColor="#0b0e14" />
+            </radialGradient>
+          </defs>
+          <rect width="240" height="200" fill="url(#storyBg)" />
+          {/* Glowing Story Avatar Ring */}
+          <circle cx="120" cy="74" r="32" fill="none" stroke="#d4af37" strokeWidth="4" />
+          <circle cx="120" cy="74" r="24" fill="#740001" />
+          <text x="120" y="81" textAnchor="middle" fill="#f4e8c1" fontSize="20" fontWeight="bold">
+            ✦
           </text>
-          <text x="120" y="176" textAnchor="middle" fill="#d9be7c" fontSize="11" letterSpacing="2">
-            DROP REAL PHOTO HERE
+          {/* Reply Bubble */}
+          <rect x="34" y="120" width="172" height="36" rx="18" fill="#f4e8c1" />
+          <text x="120" y="143" textAnchor="middle" fill="#2b1d12" fontSize="12.5" fontWeight="bold">
+            &ldquo;Yaar antha ponnu?&rdquo;
+          </text>
+          <text x="120" y="178" textAnchor="middle" fill="#d9be7c" fontSize="10" letterSpacing="1.3">
+            2,190 DAYS OF BAIT STORIES
           </text>
         </svg>
       );

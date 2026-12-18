@@ -18,7 +18,7 @@ import {
 type SiteStage = 'entrance' | 'story' | 'dismissed';
 
 const NAV_LINKS = [
-  { href: '#trio', label: 'Birthday Squad' },
+  { href: '#trio', label: 'Birthday Trio' },
   { href: '#marauders-map', label: 'Our Map' },
   { href: '#memories', label: 'Polaroids' },
   { href: '#profile', label: 'Wizard Card' },

@@ -160,8 +160,11 @@ export const MagicalProfileSection: React.FC = () => {
                       stroke="#d4af37"
                       strokeWidth="2.5"
                     />
-                    <text x="80" y="132" textAnchor="middle" fill="#f2d572" fontSize="11" fontWeight="bold">
-                      DROP PHOTO HERE
+                    <text x="80" y="88" textAnchor="middle" fill="#f4e8c1" fontSize="22" fontWeight="bold">
+                      K
+                    </text>
+                    <text x="80" y="132" textAnchor="middle" fill="#f2d572" fontSize="11" fontWeight="bold" letterSpacing="1.5">
+                      2,190 DAYS
                     </text>
                   </svg>
                 )}

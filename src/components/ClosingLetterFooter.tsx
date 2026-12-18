@@ -113,7 +113,11 @@ export const MischiefDismissedOverlay: React.FC<MischiefDismissedOverlayProps> =
 
             <div className="relative z-10 flex flex-col items-center">
               <div className="h-24 w-24 overflow-hidden rounded-full border-2 border-[#d4af37]/80 shadow-lg">
-                <CharacterPortraitArt characterId="snape" name="Severus Snape" />
+                <CharacterPortraitArt
+                  characterId="snape"
+                  portraitUrl="./images/snape.png"
+                  name="Severus Snape"
+                />
               </div>
 
               <span className="mt-4 text-[11px] font-bold tracking-[0.2em] text-[#84d9a2] uppercase">

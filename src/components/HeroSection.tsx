@@ -22,6 +22,22 @@ export const HeroSection: React.FC = () => {
       ref={heroRef}
       className="relative flex min-h-[92vh] w-full flex-col items-center justify-center overflow-hidden px-4 pt-24 pb-16 sm:px-6"
     >
+      {/* Subtle Hogwarts Castle & Lantern Boats Atmospheric Backdrop */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+        <img
+          src="./images/hogwarts.jpg"
+          alt=""
+          className="h-full w-full object-cover object-center opacity-22 mix-blend-lighten"
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 42%, rgba(11, 14, 20, 0.35) 0%, rgba(11, 14, 20, 0.85) 68%, #0b0e14 100%)',
+          }}
+        />
+      </div>
+
       {/* Celebratory Birthday Confetti & Sparkle Burst on Reveal */}
       <SparkleConfettiBurst active count={44} spread={290} originY="36%" />
 
