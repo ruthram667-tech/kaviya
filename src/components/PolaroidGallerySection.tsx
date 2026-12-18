@@ -148,4 +148,16 @@ export const PolaroidGallerySection: React.FC<PolaroidGallerySectionProps> = ({
         </p>
       </motion.div>
 
-      <div className="mx-auto grid max-w-sm grid-cols-1 gap-9 sm:max-w-none sm:grid-cols-2 xl:grid-cols-4 x
+      <div className="mx-auto grid max-w-sm grid-cols-1 gap-9 sm:max-w-none sm:grid-cols-2 xl:grid-cols-4 xl:gap-7">
+        {POLAROID_MEMORIES.map((memory, idx) => (
+          <PolaroidCard
+            key={memory.id}
+            memory={memory}
+            index={idx}
+            onFlip={onPolaroidFlip}
+          />
+        ))}
+      </div>
+    </section>
+  );
+};

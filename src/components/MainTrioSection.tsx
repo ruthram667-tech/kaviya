@@ -228,4 +228,15 @@ export const MainTrioSection: React.FC<MainTrioSectionProps> = ({ onCardInteract
       </motion.div>
 
       <div className="mx-auto grid max-w-md grid-cols-1 gap-8 lg:max-w-none lg:grid-cols-3 lg:gap-7">
-        {TRIO_CHAR
+        {TRIO_CHARACTERS.map((char, idx) => (
+          <TrioPortraitCard
+            key={char.id}
+            character={char}
+            index={idx}
+            onCardInteract={onCardInteract}
+          />
+        ))}
+      </div>
+    </section>
+  );
+};

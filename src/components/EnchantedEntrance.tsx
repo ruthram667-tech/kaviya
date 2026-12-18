@@ -222,4 +222,5 @@ export const EnchantedEntrance: React.FC<EnchantedEntranceProps> = ({
         </AnimatePresence>
       </motion.div>
     </motion.section>
-  
+  );
+};
