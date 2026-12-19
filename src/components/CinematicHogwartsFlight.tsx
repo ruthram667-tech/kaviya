@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+import { RealisticSnowyOwl } from './RealisticSnowyOwl';
 
 interface CinematicHogwartsFlightProps {
   /** 'backdrop' dims slightly behind text; 'cinema' shows full-brightness video-like view */
@@ -329,90 +330,27 @@ export const CinematicHogwartsFlight: React.FC<CinematicHogwartsFlightProps> = (
       {!shouldReduceMotion && (
         <motion.div
           className="absolute z-10"
-          style={{ left: '50%', top: '48%' }}
+          style={{ left: '50%', top: '50%' }}
           animate={{
-            x: ['34vw', '14vw', '-18vw', '-6vw', '18vw', '8vw', '-32vw'],
-            y: ['6vh', '-4vh', '8vh', '-6vh', '-2vh', '-12vh', '-18vh'],
-            scale: [0.85, 1.25, 0.95, 1.15, 0.85, 0.52, 0.28],
-            rotate: [-8, -14, 12, -10, 6, -4, -12],
-            opacity: [0, 0.95, 0.92, 0.95, 0.9, 0.75, 0],
+            x: ['36vw', '16vw', '-4vw', '-16vw', '-6vw', '-12vw', '-22vw'],
+            y: ['8vh', '-3vh', '4vh', '-5vh', '-2vh', '-11vh', '-18vh'],
+            scale: [0.95, 1.32, 1.05, 1.15, 0.88, 0.54, 0.3],
+            rotate: [-4, -8, 6, -5, 4, -3, -6],
+            opacity: [0, 0.98, 0.96, 0.98, 0.94, 0.82, 0],
           }}
           transition={{
             duration: CYCLE_DURATION,
-            times: [0, 0.15, 0.34, 0.52, 0.7, 0.85, 0.97],
+            times: [0, 0.16, 0.35, 0.52, 0.7, 0.86, 0.98],
             repeat: Infinity,
             ease: 'easeInOut',
           }}
         >
           <div className="relative -translate-x-1/2 -translate-y-1/2">
-            <div className="absolute -inset-6 rounded-full bg-[#f4e8c1]/12 blur-xl" />
-            <svg
-              width="140"
-              height="96"
-              viewBox="0 0 140 96"
-              className="drop-shadow-[0_10px_18px_rgba(0,0,0,0.65)]"
-            >
-              <motion.g
-                style={{ transformOrigin: '64px 48px' }}
-                animate={{
-                  rotate: [-22, 26, -18, 22, -12, 0, -24],
-                  scaleY: [0.9, 1.08, 0.85, 1.05, 0.92, 1, 0.88],
-                }}
-                transition={{
-                  duration: 1.55,
-                  repeat: Infinity,
-                  ease: 'easeInOut',
-                }}
-              >
-                <path
-                  d="M64,48 C48,26 24,14 4,22 C16,36 32,48 64,53 Z"
-                  fill="#ede5d4"
-                  stroke="#bba98b"
-                  strokeWidth="1"
-                />
-                <path
-                  d="M58,49 C42,35 24,29 10,33"
-                  fill="none"
-                  stroke="#9c8a70"
-                  strokeWidth="1.2"
-                  strokeDasharray="3 3"
-                />
-              </motion.g>
-
-              <motion.g
-                style={{ transformOrigin: '76px 48px' }}
-                animate={{
-                  rotate: [22, -26, 18, -22, 12, 0, 24],
-                  scaleY: [0.9, 1.08, 0.85, 1.05, 0.92, 1, 0.88],
-                }}
-                transition={{
-                  duration: 1.55,
-                  repeat: Infinity,
-                  ease: 'easeInOut',
-                }}
-              >
-                <path
-                  d="M76,48 C92,26 116,14 136,22 C124,36 108,48 76,53 Z"
-                  fill="#f7f1e3"
-                  stroke="#bba98b"
-                  strokeWidth="1"
-                />
-                <path
-                  d="M82,49 C98,35 116,29 130,33"
-                  fill="none"
-                  stroke="#9c8a70"
-                  strokeWidth="1.2"
-                  strokeDasharray="3 3"
-                />
-              </motion.g>
-
-              <path d="M64,58 L76,58 L81,76 L70,79 L59,76 Z" fill="#dcd1bc" />
-              <ellipse cx="70" cy="52" rx="10" ry="15" fill="#f9f4e8" />
-              <circle cx="70" cy="36" r="8.5" fill="#fffaf0" />
-              <circle cx="67" cy="35" r="1.6" fill="#d48817" />
-              <circle cx="73" cy="35" r="1.6" fill="#d48817" />
-              <polygon points="68.5,37 71.5,37 70,40.5" fill="#3a2c20" />
-            </svg>
+            <div className="absolute -inset-6 rounded-full bg-[#f4e8c1]/10 blur-xl" />
+            <RealisticSnowyOwl
+              bankRotateY={-8}
+              className="h-auto w-56 sm:w-72"
+            />
           </div>
         </motion.div>
       )}

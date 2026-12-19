@@ -8,6 +8,7 @@ import {
   useMotionValue,
   useReducedMotion,
 } from 'framer-motion';
+import { RealisticSnowyOwl } from './RealisticSnowyOwl';
 
 /* ============================================================================
  * 1. SCROLL PROGRESS BEAM (Crimson -> Gold top indicator)
@@ -72,42 +73,14 @@ export const ScrollGlidingOwl: React.FC<{ visible?: boolean }> = ({
       animate={{ opacity: 0.9 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.6 }}
-      className="pointer-events-none fixed right-2 z-30 w-12 sm:right-5 sm:w-16"
+      className="pointer-events-none fixed right-2 z-30 w-20 sm:right-5 sm:w-28"
     >
       <div className="relative">
-        <div className="absolute -inset-2 rounded-full bg-[#f2d572]/15 blur-md" />
-        <svg viewBox="0 0 90 66" className="h-auto w-full drop-shadow-[0_6px_12px_rgba(0,0,0,0.6)]">
-          <motion.g
-            style={{ transformOrigin: '41px 33px' }}
-            animate={{ rotate: [-20, 22, -16, 20, -20] }}
-            transition={{ duration: 1.3, repeat: Infinity, ease: 'easeInOut' }}
-          >
-            <path
-              d="M41,33 C29,18 14,10 2,16 C10,26 21,34 41,37 Z"
-              fill="#f4e8c1"
-              stroke="#b89b62"
-              strokeWidth="0.9"
-            />
-          </motion.g>
-          <motion.g
-            style={{ transformOrigin: '49px 33px' }}
-            animate={{ rotate: [20, -22, 16, -20, 20] }}
-            transition={{ duration: 1.3, repeat: Infinity, ease: 'easeInOut' }}
-          >
-            <path
-              d="M49,33 C61,18 76,10 88,16 C80,26 69,34 49,37 Z"
-              fill="#fbf5e4"
-              stroke="#b89b62"
-              strokeWidth="0.9"
-            />
-          </motion.g>
-          <path d="M40,40 L50,40 L53,53 L45,55 L37,53 Z" fill="#dcd1bc" />
-          <ellipse cx="45" cy="36" rx="6.5" ry="10" fill="#fff9ea" />
-          <circle cx="45" cy="25" r="5.8" fill="#fffdf5" />
-          <circle cx="43" cy="24.5" r="1.2" fill="#d48817" />
-          <circle cx="47" cy="24.5" r="1.2" fill="#d48817" />
-          <polygon points="44,26 46,26 45,28.5" fill="#2b1d12" />
-        </svg>
+        <div className="absolute -inset-2 rounded-full bg-[#f2d572]/12 blur-md" />
+        <RealisticSnowyOwl
+          bankRotateY={6}
+          className="h-auto w-full"
+        />
       </div>
     </motion.div>
   );
