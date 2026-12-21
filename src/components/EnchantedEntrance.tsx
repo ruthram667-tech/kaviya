@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { Sparkles, KeyRound, Feather } from 'lucide-react';
-import { ENTRANCE_CONTENT } from '../data/storyContent';
+import { Sparkles, KeyRound, Feather, Headphones, Lock } from 'lucide-react';
+import { ENTRANCE_CONTENT, EXPERIENCE_DISCLAIMERS } from '../data/storyContent';
 import { FloatingCandle } from './MagicalAtmosphere';
 import { SparkleConfettiBurst } from './SparkleConfettiBurst';
 import { CinematicHogwartsFlight } from './CinematicHogwartsFlight';
@@ -115,6 +115,18 @@ export const EnchantedEntrance: React.FC<EnchantedEntranceProps> = ({
         transition={{ duration: 0.9, ease: 'easeOut' }}
         className="relative z-10 w-full max-w-xl"
       >
+        {/* Top Headphone + Private Viewing Notice */}
+        <div className="mb-5 flex flex-col items-center gap-2 text-center">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#d4af37]/50 bg-[#0b0e14]/85 px-4 py-1.5 text-xs font-semibold tracking-[0.16em] text-[#f2d572] uppercase shadow-md backdrop-blur-md">
+            <Headphones className="h-3.5 w-3.5 text-[#d4af37]" />
+            <span>{EXPERIENCE_DISCLAIMERS.headphoneBanner}</span>
+          </div>
+          <div className="inline-flex max-w-md items-center gap-2 rounded-xl border border-[#740001]/45 bg-[#131823]/85 px-4 py-2 text-xs leading-relaxed text-[#f4e8c1]/90 backdrop-blur-md sm:text-sm">
+            <Lock className="h-3.5 w-3.5 shrink-0 text-[#d4af37]" />
+            <span>{EXPERIENCE_DISCLAIMERS.privateEntranceNote}</span>
+          </div>
+        </div>
+
         <AnimatePresence mode="wait">
           {!sealBroken ? (
             /* STATE 1: Sealed Floating Parchment Envelope */
@@ -150,7 +162,7 @@ export const EnchantedEntrance: React.FC<EnchantedEntranceProps> = ({
                 <div className="relative z-10 flex flex-col items-center text-center">
                   <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#740001]/25 bg-[#740001]/10 px-3.5 py-1 text-[11px] font-semibold tracking-[0.2em] text-[#740001] uppercase">
                     <Feather className="h-3.5 w-3.5" />
-                    {ENTRANCE_CONTENT.owlPostTag}
+                    {EXPERIENCE_DISCLAIMERS.privateEntranceBadge}
                   </div>
 
                   <p className="font-serif-ornate mt-2 text-lg font-semibold italic text-[#573d27] sm:text-xl">

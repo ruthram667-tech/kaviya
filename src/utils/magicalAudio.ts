@@ -14,6 +14,7 @@ class MagicalAudioEngine {
 
   private isPlaying = false;
   private userMuted = false;
+  private pausedForVoiceWish = false;
   private listeners = new Set<Listener>();
 
   constructor() {
@@ -52,13 +53,13 @@ class MagicalAudioEngine {
 
     // Resume automatically if tab returns to foreground and user has not muted
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && !this.userMuted && audio.paused) {
+      if (!document.hidden && !this.userMuted && !this.pausedForVoiceWish && audio.paused) {
         void this.tryPlayBgm();
       }
     });
 
     window.addEventListener('focus', () => {
-      if (!this.userMuted && audio.paused) {
+      if (!this.userMuted && !this.pausedForVoiceWish && audio.paused) {
         void this.tryPlayBgm();
       }
     });
@@ -105,12 +106,29 @@ class MagicalAudioEngine {
 
   /** Called on mount or any first user gesture; starts looping music unless explicitly muted */
   public ensurePlaying(): void {
-    if (this.userMuted) return;
+    if (this.userMuted || this.pausedForVoiceWish) return;
     if (this.bgm && !this.bgm.paused) {
       this.setPlayingState(true);
       return;
     }
     void this.tryPlayBgm();
+  }
+
+  /** Temporarily pauses background music while the personal Final Wish voice message plays */
+  public pauseForVoiceWish(): void {
+    this.pausedForVoiceWish = true;
+    if (this.bgm && !this.bgm.paused) {
+      this.bgm.pause();
+      this.setPlayingState(false);
+    }
+  }
+
+  /** Resumes background music after the Final Wish voice message pauses or finishes */
+  public resumeAfterVoiceWish(): void {
+    this.pausedForVoiceWish = false;
+    if (!this.userMuted) {
+      void this.tryPlayBgm();
+    }
   }
 
   public toggle(): boolean {

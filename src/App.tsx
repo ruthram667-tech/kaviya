@@ -9,6 +9,7 @@ import { HeroSection } from './components/HeroSection';
 import { MainTrioSection } from './components/MainTrioSection';
 import { BirthdayDecreeSection } from './components/BirthdayDecreeSection';
 import { BirthdayCakeSection } from './components/BirthdayCakeSection';
+import { LastWishAudioSection } from './components/LastWishAudioSection';
 import {
   ClosingLetterFooter,
   MischiefDismissedOverlay,
@@ -28,6 +29,7 @@ const NAV_LINKS = [
   { href: '#trio', label: 'Birthday Trio' },
   { href: '#decree', label: 'Birthday Decree' },
   { href: '#birthday-cake', label: 'Light Candles' },
+  { href: '#last-wish', label: 'Last Wish' },
   { href: '#closing-footer', label: 'Finale' },
 ];
 
@@ -209,6 +211,10 @@ export function App() {
           <MainTrioSection onCardInteract={handleTrioInteract} />
           <BirthdayDecreeSection />
           <BirthdayCakeSection onLightCandles={handleLightCandles} />
+          <LastWishAudioSection
+            onVoiceStart={() => magicalAudio.pauseForVoiceWish()}
+            onVoiceStop={() => magicalAudio.resumeAfterVoiceWish()}
+          />
           <ClosingLetterFooter onMischiefManaged={handleMischiefManaged} />
         </motion.main>
       )}

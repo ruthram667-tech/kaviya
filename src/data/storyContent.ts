@@ -16,6 +16,13 @@ export type CharacterId = 'harry' | 'hermione' | 'snape';
 export const HER_NAME = 'Kaviya'; // <-- Customize name here if needed
 export const HER_HOUSE: HogwartsHouse = 'Ravenclaw';
 
+export const EXPERIENCE_DISCLAIMERS = {
+  headphoneBanner: 'Use Headphones for the Best Experience',
+  privateEntranceBadge: 'Private Owl Post • Strictly For Kaviya Only',
+  privateEntranceNote:
+    'This page was made exclusively for you, Kaviya. Please put on your headphones and watch it alone in a quiet moment.',
+};
+
 // ----------------------------------------------------------------------------
 // 1. WAX SEAL ENTRANCE
 // ----------------------------------------------------------------------------
@@ -152,7 +159,23 @@ export const BIRTHDAY_CAKE_CONTENT = {
 };
 
 // ----------------------------------------------------------------------------
-// 6. CLOSING SKY FOOTER ("MISCHIEF MANAGED")
+// 6. FINAL PERSONAL VOICE WISH (Last Wish Audio)
+// ----------------------------------------------------------------------------
+export const LAST_WISH_AUDIO = {
+  eyebrow: 'Final Birthday Wish • Headphones On',
+  title: 'One Last Wish, In My Own Voice',
+  subtitle:
+    'Before you close the parchment, press play below for one final personal birthday wish—just for you.',
+  privateReminder: 'Private Voice Owl • Made only for Kaviya',
+  audioSrc: './audio/last-wish.mp4',
+  playLabel: 'Play My Final Birthday Wish',
+  pauseLabel: 'Pause Final Wish',
+  replayLabel: 'Listen Again',
+  duckingHint: 'Background music pauses gently while this plays.',
+};
+
+// ----------------------------------------------------------------------------
+// 7. CLOSING SKY FOOTER ("MISCHIEF MANAGED")
 // ----------------------------------------------------------------------------
 export const CLOSING_FOOTER = {
   promptNote: 'Ready to tuck the parchment back into the night sky?',

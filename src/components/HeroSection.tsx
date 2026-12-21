@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
-import { Sparkles, ChevronDown, MapPin, ShieldCheck, Cake, Film } from 'lucide-react';
-import { HERO_CONTENT } from '../data/storyContent';
+import { Sparkles, ChevronDown, MapPin, ShieldCheck, Cake, Film, Headphones } from 'lucide-react';
+import { HERO_CONTENT, EXPERIENCE_DISCLAIMERS } from '../data/storyContent';
 import { FloatingCandle } from './MagicalAtmosphere';
 import { SparkleConfettiBurst } from './SparkleConfettiBurst';
 import { CinematicHogwartsFlight } from './CinematicHogwartsFlight';
@@ -99,6 +99,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenCinema }) => {
           initial={{ opacity: 0, scale: 0.9, filter: 'blur(4px)' }}
           animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
           transition={{ duration: 0.6 }}
+          className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#d4af37]/50 bg-[#0b0e14]/85 px-4 py-1 text-[11px] font-semibold tracking-[0.16em] text-[#f2d572] uppercase backdrop-blur-sm"
+        >
+          <Headphones className="h-3.5 w-3.5 text-[#d4af37]" />
+          <span>{EXPERIENCE_DISCLAIMERS.headphoneBanner}</span>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9, filter: 'blur(4px)' }}
+          animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+          transition={{ duration: 0.6, delay: 0.06 }}
           className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#d4af37]/40 bg-[#131823]/80 px-4 py-1.5 text-xs font-semibold tracking-[0.2em] text-[#d4af37] uppercase backdrop-blur-sm"
         >
           <Sparkles className="h-3.5 w-3.5 text-[#f2d572]" />
