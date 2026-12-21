@@ -167,7 +167,7 @@ export const BIRTHDAY_CAKE_CONTENT = {
 };
 
 // ----------------------------------------------------------------------------
-// 6. FINAL PERSONAL VOICE WISH (Last Wish Audio)
+// 6. FINAL PERSONAL VOICE WISH (Last Wish Audio — Password Protected)
 // ----------------------------------------------------------------------------
 export const LAST_WISH_AUDIO = {
   eyebrow: 'Final Birthday Wish • Headphones On',
@@ -180,6 +180,16 @@ export const LAST_WISH_AUDIO = {
   pauseLabel: 'Pause Final Wish',
   replayLabel: 'Listen Again',
   duckingHint: 'Background music pauses gently while this plays.',
+  /** Normalized digits for "12 27 2007" (accepts 12 27 2007, 12/27/2007, 12-27-2007, or 12272007) */
+  passwordDigits: '12272007',
+  lockedTitle: 'Protected by a Hogwarts Vault Charm',
+  lockedSubtitle:
+    'Enter the secret date to unlock this private voice wish for Kaviya.',
+  passwordPlaceholder: 'MM DD YYYY',
+  passwordHint: 'Hint: Your special day in MM DD YYYY format',
+  unlockButtonLabel: 'Unlock Final Wish',
+  wrongPasswordText:
+    'Not quite! Snape says: check the Month Day Year (MM DD YYYY) and try again.',
 };
 
 // ----------------------------------------------------------------------------

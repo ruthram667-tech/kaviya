@@ -1,7 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
-import { Headphones, Lock, Pause, Play, RotateCcw, Volume2 } from 'lucide-react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import {
+  Headphones,
+  Lock,
+  Pause,
+  Play,
+  RotateCcw,
+  Volume2,
+  KeyRound,
+  Sparkles,
+  Eye,
+  EyeOff,
+} from 'lucide-react';
 import { LAST_WISH_AUDIO } from '../data/storyContent';
+import { magicalAudio } from '../utils/magicalAudio';
+import { SparkleConfettiBurst } from './SparkleConfettiBurst';
 import {
   CinematicSectionReveal,
   AnimatedLetterHeading,
@@ -29,6 +42,13 @@ export const LastWishAudioSection: React.FC<LastWishAudioSectionProps> = ({
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const onVoiceStartRef = useRef(onVoiceStart);
   const onVoiceStopRef = useRef(onVoiceStop);
+
+  const [unlocked, setUnlocked] = useState(false);
+  const [passcode, setPasscode] = useState('');
+  const [showCode, setShowCode] = useState(true);
+  const [errorMsg, setErrorMsg] = useState('');
+  const [shakeKey, setShakeKey] = useState(0);
+
   const [isPlaying, setIsPlaying] = useState(false);
   const [hasFinished, setHasFinished] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -71,7 +91,21 @@ export const LastWishAudioSection: React.FC<LastWishAudioSectionProps> = ({
         onVoiceStopRef.current?.();
       }
     };
-  }, []);
+  }, [unlocked]);
+
+  const handleUnlockSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanedDigits = passcode.replace(/\D/g, '');
+    if (cleanedDigits === LAST_WISH_AUDIO.passwordDigits) {
+      setErrorMsg('');
+      setUnlocked(true);
+      magicalAudio.playAlohomora();
+    } else {
+      setErrorMsg(LAST_WISH_AUDIO.wrongPasswordText);
+      setShakeKey((k) => k + 1);
+      magicalAudio.playSnapeNote();
+    }
+  };
 
   const handleTogglePlay = async () => {
     const audio = audioRef.current;
@@ -104,17 +138,18 @@ export const LastWishAudioSection: React.FC<LastWishAudioSectionProps> = ({
   return (
     <section
       id="last-wish"
-      className="relative z-10 mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:py-16"
+      className="relative z-10 mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:py-16"
     >
       <CinematicSectionReveal>
         <div className="mx-auto mb-8 max-w-2xl text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#d4af37]/40 bg-[#131823]/85 px-4 py-1 text-xs font-semibold tracking-[0.2em] text-[#d4af37] uppercase">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#d4af37]/40 bg-[#131823]/90 px-4 py-1 text-xs font-semibold tracking-[0.2em] text-[#d4af37] uppercase">
             <Headphones className="h-3.5 w-3.5 text-[#f2d572]" />
             {LAST_WISH_AUDIO.eyebrow}
           </span>
           <AnimatedLetterHeading
             text={LAST_WISH_AUDIO.title}
             as="h2"
+            trigger="mount"
             className="font-display mt-4 text-3xl font-bold text-[#f4e8c1] sm:text-5xl"
           />
           <p className="font-body mt-3 text-lg text-[#f4e8c1]/80 sm:text-xl">
@@ -125,93 +160,185 @@ export const LastWishAudioSection: React.FC<LastWishAudioSectionProps> = ({
         <div className="relative mx-auto max-w-xl overflow-hidden rounded-3xl border-2 border-[#d4af37]/70 bg-gradient-to-b from-[#171d2d]/95 via-[#111521]/95 to-[#0b0e14]/95 p-6 text-center shadow-[0_24px_70px_rgba(0,0,0,0.75),0_0_42px_rgba(212,175,55,0.16)] sm:p-9">
           <div className="pointer-events-none absolute inset-3 rounded-2xl border border-[#d4af37]/25" />
 
-          {/* Hidden native audio element playing the uploaded MP4 voice wish */}
-          <audio
-            ref={audioRef}
-            src={LAST_WISH_AUDIO.audioSrc}
-            preload="metadata"
-            playsInline
-          />
+          {unlocked && (
+            <SparkleConfettiBurst active count={24} spread={180} originY="35%" />
+          )}
 
-          <div className="relative z-10 flex flex-col items-center">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#740001]/50 bg-[#740001]/25 px-3.5 py-1 text-[11px] font-semibold tracking-[0.16em] text-[#f4e8c1]/90 uppercase">
-              <Lock className="h-3 w-3 text-[#f2d572]" />
-              <span>{LAST_WISH_AUDIO.privateReminder}</span>
-            </div>
+          <AnimatePresence mode="wait">
+            {!unlocked ? (
+              /* PASSWORD GATE ("12 27 2007") */
+              <motion.form
+                key="vault-locked"
+                onSubmit={handleUnlockSubmit}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.35 }}
+                className="relative z-10 flex flex-col items-center"
+              >
+                <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#d4af37]/65 bg-[#740001]/35 shadow-[0_0_24px_rgba(212,175,55,0.22)]">
+                  <Lock className="h-7 w-7 text-[#f2d572]" />
+                </div>
 
-            {/* Animated Golden Waveform Visualizer */}
-            <div
-              aria-hidden="true"
-              className="mt-7 flex h-12 items-center justify-center gap-1.5"
-            >
-              {WAVE_BARS.map((baseH, idx) => (
-                <motion.span
-                  key={idx}
+                <h3 className="font-display text-xl font-bold text-[#f4e8c1] sm:text-2xl">
+                  {LAST_WISH_AUDIO.lockedTitle}
+                </h3>
+
+                <p className="font-body mt-2 max-w-md text-base text-[#f4e8c1]/80 sm:text-lg">
+                  {LAST_WISH_AUDIO.lockedSubtitle}
+                </p>
+
+                <motion.div
+                  key={shakeKey}
                   animate={
-                    isPlaying && !shouldReduceMotion
-                      ? {
-                          scaleY: [0.35, 1.15, 0.5, 1, 0.4],
-                          opacity: [0.65, 1, 0.75, 1, 0.65],
-                        }
-                      : { scaleY: 0.42, opacity: 0.45 }
+                    shakeKey > 0 && !shouldReduceMotion
+                      ? { x: [0, -8, 8, -6, 6, 0] }
+                      : undefined
                   }
-                  transition={{
-                    duration: 0.9 + (idx % 4) * 0.16,
-                    delay: idx * 0.05,
-                    repeat: isPlaying ? Infinity : 0,
-                    ease: 'easeInOut',
-                  }}
-                  style={{ height: `${baseH}px`, transformOrigin: 'center' }}
-                  className="w-1.5 rounded-full bg-gradient-to-t from-[#d4af37] to-[#fff2ba]"
+                  transition={{ duration: 0.38 }}
+                  className="mt-6 w-full max-w-xs"
+                >
+                  <div className="relative flex items-center">
+                    <input
+                      type={showCode ? 'text' : 'password'}
+                      inputMode="numeric"
+                      value={passcode}
+                      onChange={(e) => {
+                        setPasscode(e.target.value);
+                        if (errorMsg) setErrorMsg('');
+                      }}
+                      placeholder={LAST_WISH_AUDIO.passwordPlaceholder}
+                      aria-label="Enter secret date password to unlock final birthday wish"
+                      className="w-full rounded-xl border-2 border-[#d4af37]/50 bg-[#0b0e14]/90 py-3 pr-11 pl-4 text-center font-display text-lg font-bold tracking-[0.22em] text-[#f2d572] placeholder-[#f4e8c1]/35 focus:border-[#f2d572] focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowCode((s) => !s)}
+                      aria-label={showCode ? 'Hide password' : 'Show password'}
+                      className="absolute right-3 cursor-pointer p-1 text-[#d4af37]/70 hover:text-[#f2d572]"
+                    >
+                      {showCode ? (
+                        <EyeOff className="h-4 w-4" />
+                      ) : (
+                        <Eye className="h-4 w-4" />
+                      )}
+                    </button>
+                  </div>
+
+                  <p className="font-body mt-2 text-xs italic text-[#d4af37]/80">
+                    {LAST_WISH_AUDIO.passwordHint}
+                  </p>
+                </motion.div>
+
+                {errorMsg && (
+                  <p className="font-body mt-3 max-w-sm rounded-lg border border-[#9e1b1d]/50 bg-[#740001]/25 px-3 py-2 text-sm text-[#f4a8a8]">
+                    {errorMsg}
+                  </p>
+                )}
+
+                <MagneticButton
+                  type="submit"
+                  className="animate-gold-glow mt-6 inline-flex cursor-pointer items-center gap-2.5 rounded-full border-2 border-[#d4af37] bg-gradient-to-r from-[#740001] via-[#8f0c0e] to-[#740001] px-8 py-3 font-display text-sm font-bold tracking-[0.18em] text-[#f4e8c1] uppercase shadow-xl transition-colors hover:border-[#f2d572]"
+                >
+                  <KeyRound className="h-4 w-4 text-[#f2d572]" />
+                  <span>{LAST_WISH_AUDIO.unlockButtonLabel}</span>
+                  <Sparkles className="h-4 w-4 text-[#f2d572]" />
+                </MagneticButton>
+              </motion.form>
+            ) : (
+              /* UNLOCKED PERSONAL VOICE WISH PLAYER */
+              <motion.div
+                key="vault-unlocked"
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.45 }}
+                className="relative z-10 flex flex-col items-center"
+              >
+                <audio
+                  ref={audioRef}
+                  src={LAST_WISH_AUDIO.audioSrc}
+                  preload="metadata"
+                  playsInline
                 />
-              ))}
-            </div>
 
-            {/* Play / Pause / Replay Magnetic Button */}
-            <MagneticButton
-              onClick={handleTogglePlay}
-              className="animate-gold-glow mt-6 inline-flex cursor-pointer items-center gap-3 rounded-full border-2 border-[#d4af37] bg-gradient-to-r from-[#740001] via-[#8f0c0e] to-[#740001] px-8 py-3.5 font-display text-sm font-bold tracking-[0.18em] text-[#f4e8c1] uppercase shadow-xl transition-colors hover:border-[#f2d572] sm:text-base"
-            >
-              {isPlaying ? (
-                <>
-                  <Pause className="h-4 w-4 text-[#f2d572]" />
-                  <span>{LAST_WISH_AUDIO.pauseLabel}</span>
-                </>
-              ) : hasFinished ? (
-                <>
-                  <RotateCcw className="h-4 w-4 text-[#f2d572]" />
-                  <span>{LAST_WISH_AUDIO.replayLabel}</span>
-                </>
-              ) : (
-                <>
-                  <Play className="h-4 w-4 fill-[#f2d572] text-[#f2d572]" />
-                  <span>{LAST_WISH_AUDIO.playLabel}</span>
-                </>
-              )}
-            </MagneticButton>
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-[#1a472a]/70 bg-[#1a472a]/35 px-3.5 py-1 text-[11px] font-semibold tracking-[0.16em] text-[#84d9a2] uppercase">
+                  <Sparkles className="h-3 w-3 text-[#f2d572]" />
+                  <span>Unlocked • {LAST_WISH_AUDIO.privateReminder}</span>
+                </div>
 
-            {/* Progress Bar & Time */}
-            <div className="mt-6 w-full max-w-sm">
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#242c40]">
+                {/* Animated Golden Waveform Visualizer */}
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#740001] via-[#d4af37] to-[#f2d572] transition-all duration-200"
-                  style={{ width: `${progressPct}%` }}
-                />
-              </div>
-              <div className="mt-2 flex items-center justify-between text-xs font-medium tracking-wider text-[#f4e8c1]/70">
-                <span>{formatTime(currentTime)}</span>
-                <span className="inline-flex items-center gap-1 text-[#d4af37]">
-                  <Volume2 className="h-3 w-3" />
-                  Headphones On
-                </span>
-                <span>{formatTime(duration)}</span>
-              </div>
-            </div>
+                  aria-hidden="true"
+                  className="mt-7 flex h-12 items-center justify-center gap-1.5"
+                >
+                  {WAVE_BARS.map((baseH, idx) => (
+                    <motion.span
+                      key={idx}
+                      animate={
+                        isPlaying && !shouldReduceMotion
+                          ? {
+                              scaleY: [0.35, 1.15, 0.5, 1, 0.4],
+                              opacity: [0.65, 1, 0.75, 1, 0.65],
+                            }
+                          : { scaleY: 0.42, opacity: 0.45 }
+                      }
+                      transition={{
+                        duration: 0.9 + (idx % 4) * 0.16,
+                        delay: idx * 0.05,
+                        repeat: isPlaying ? Infinity : 0,
+                        ease: 'easeInOut',
+                      }}
+                      style={{ height: `${baseH}px`, transformOrigin: 'center' }}
+                      className="w-1.5 rounded-full bg-gradient-to-t from-[#d4af37] to-[#fff2ba]"
+                    />
+                  ))}
+                </div>
 
-            <p className="font-body mt-4 text-xs italic text-[#f4e8c1]/65 sm:text-sm">
-              {LAST_WISH_AUDIO.duckingHint}
-            </p>
-          </div>
+                <MagneticButton
+                  onClick={handleTogglePlay}
+                  className="animate-gold-glow mt-6 inline-flex cursor-pointer items-center gap-3 rounded-full border-2 border-[#d4af37] bg-gradient-to-r from-[#740001] via-[#8f0c0e] to-[#740001] px-8 py-3.5 font-display text-sm font-bold tracking-[0.18em] text-[#f4e8c1] uppercase shadow-xl transition-colors hover:border-[#f2d572] sm:text-base"
+                >
+                  {isPlaying ? (
+                    <>
+                      <Pause className="h-4 w-4 text-[#f2d572]" />
+                      <span>{LAST_WISH_AUDIO.pauseLabel}</span>
+                    </>
+                  ) : hasFinished ? (
+                    <>
+                      <RotateCcw className="h-4 w-4 text-[#f2d572]" />
+                      <span>{LAST_WISH_AUDIO.replayLabel}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Play className="h-4 w-4 fill-[#f2d572] text-[#f2d572]" />
+                      <span>{LAST_WISH_AUDIO.playLabel}</span>
+                    </>
+                  )}
+                </MagneticButton>
+
+                <div className="mt-6 w-full max-w-sm">
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#242c40]">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-[#740001] via-[#d4af37] to-[#f2d572] transition-all duration-200"
+                      style={{ width: `${progressPct}%` }}
+                    />
+                  </div>
+                  <div className="mt-2 flex items-center justify-between text-xs font-medium tracking-wider text-[#f4e8c1]/70">
+                    <span>{formatTime(currentTime)}</span>
+                    <span className="inline-flex items-center gap-1 text-[#d4af37]">
+                      <Volume2 className="h-3 w-3" />
+                      Headphones On
+                    </span>
+                    <span>{formatTime(duration)}</span>
+                  </div>
+                </div>
+
+                <p className="font-body mt-4 text-xs italic text-[#f4e8c1]/65 sm:text-sm">
+                  {LAST_WISH_AUDIO.duckingHint}
+                </p>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </CinematicSectionReveal>
     </section>
