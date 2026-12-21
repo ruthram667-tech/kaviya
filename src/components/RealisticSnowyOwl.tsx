@@ -146,7 +146,7 @@ export const RealisticSnowyOwl: React.FC<RealisticSnowyOwlProps> = ({
               decoding="sync"
               draggable={false}
               style={{ opacity: idx === (shouldReduceMotion ? 1 : 0) ? 1 : 0 }}
-              className="pointer-events-none absolute inset-0 h-full w-full object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.72)]"
+              className="pointer-events-none absolute inset-0 h-full w-full object-contain"
             />
           ))}
         </div>

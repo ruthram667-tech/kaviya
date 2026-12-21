@@ -46,14 +46,14 @@ export const FireworksCanvas: React.FC<FireworksCanvasProps> = ({ active }) => {
 
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
     let isMobile = width < 768;
+    let dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 2);
 
     const resize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
       isMobile = width < 768;
+      dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 2);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       canvas.style.width = `${width}px`;
@@ -68,7 +68,7 @@ export const FireworksCanvas: React.FC<FireworksCanvasProps> = ({ active }) => {
     let nextLaunchIn = 0.25;
 
     const launchRocket = () => {
-      if (rockets.length >= (isMobile ? 2 : 4)) return;
+      if (rockets.length >= (isMobile ? 1 : 3)) return;
       const x = width * (0.12 + Math.random() * 0.76);
       rockets.push({
         x,
@@ -81,9 +81,10 @@ export const FireworksCanvas: React.FC<FireworksCanvasProps> = ({ active }) => {
     };
 
     const burstRocket = (r: FireworkRocket) => {
-      const count = isMobile ? 22 : 36;
+      const count = isMobile ? 16 : 34;
+      const cap = isMobile ? 55 : MAX_SPARKS;
       for (let i = 0; i < count; i++) {
-        if (sparks.length >= MAX_SPARKS) {
+        if (sparks.length >= cap) {
           sparks.shift();
         }
         const angle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.22;
@@ -119,8 +120,17 @@ export const FireworksCanvas: React.FC<FireworksCanvasProps> = ({ active }) => {
 
     const tick = (now: number) => {
       if (isPaused) return;
-      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      if (isMobile && now - lastTime < 30) {
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
+      const dt = Math.min((now - lastTime) / 1000, 0.06);
       lastTime = now;
+
+      if (!activeRef.current && rockets.length === 0 && sparks.length === 0) {
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
 
       ctx.clearRect(0, 0, width, height);
 

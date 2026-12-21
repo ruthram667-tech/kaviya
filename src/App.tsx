@@ -163,7 +163,7 @@ export function App() {
             exit={{ opacity: 0, y: -16 }}
             transition={{ duration: 0.45, delay: 0.15 }}
             aria-label="Birthday pages"
-            className="fixed top-4 left-3 z-40 flex max-w-[calc(100vw-130px)] items-center gap-1 overflow-x-auto rounded-full border border-[#d4af37]/35 bg-[#0b0e14]/80 px-2.5 py-1.5 backdrop-blur-md sm:top-5 sm:left-6 sm:max-w-none sm:px-3"
+            className="fixed top-4 left-3 z-40 flex max-w-[calc(100vw-130px)] items-center gap-1 overflow-x-auto rounded-full border border-[#d4af37]/35 bg-[#0b0e14]/92 px-2.5 py-1.5 sm:top-5 sm:left-6 sm:max-w-none sm:bg-[#0b0e14]/80 sm:px-3 sm:backdrop-blur-md"
           >
             <span className="mr-1.5 hidden items-center gap-1.5 border-r border-[#d4af37]/25 pr-2.5 font-display text-xs font-bold tracking-widest text-[#d4af37] uppercase sm:flex">
               <Sparkles className="h-3.5 w-3.5" />
@@ -202,23 +202,21 @@ export function App() {
         )}
       </AnimatePresence>
 
-      {/* Stage 2: Multi-Page Birthday Celebration (Non-Stop Background Music) */}
+      {/* Stage 2: Multi-Page Birthday Celebration (transform+opacity only on transitions for mobile smoothness) */}
       {stage !== 'entrance' && (
         <motion.main
           initial={
             shouldReduceMotion
               ? { opacity: 0 }
-              : { opacity: 0, scale: 0.9, filter: 'blur(14px)' }
+              : { opacity: 0, scale: 0.94 }
           }
           animate={
             stage === 'dismissed'
-              ? shouldReduceMotion
-                ? { opacity: 0.04 }
-                : { opacity: 0, scale: 0.96, filter: 'blur(12px)' }
-              : { opacity: 1, scale: 1, filter: 'blur(0px)' }
+              ? { opacity: 0, scale: 0.97 }
+              : { opacity: 1, scale: 1 }
           }
           transition={{
-            duration: stage === 'dismissed' ? 1.25 : 0.85,
+            duration: stage === 'dismissed' ? 1.1 : 0.7,
             ease: [0.22, 1, 0.36, 1],
           }}
           className={stage === 'dismissed' ? 'pointer-events-none select-none' : ''}
@@ -227,10 +225,10 @@ export function App() {
             {activePage === 'hero' && (
               <motion.div
                 key="page-hero"
-                initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 18, filter: 'blur(6px)' }}
-                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -18, filter: 'blur(6px)' }}
-                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -14 }}
+                transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
               >
                 <HeroSection
                   onOpenCinema={() => setCinemaOpen(true)}
@@ -242,10 +240,10 @@ export function App() {
             {activePage === 'spellbook' && (
               <motion.div
                 key="page-spellbook"
-                initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 18, filter: 'blur(6px)' }}
-                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -18, filter: 'blur(6px)' }}
-                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -14 }}
+                transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
               >
                 <SpellbookWishesSection
                   onPageTurn={handleBookPageTurn}
@@ -258,10 +256,10 @@ export function App() {
             {activePage === 'cake' && (
               <motion.div
                 key="page-cake"
-                initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 18, filter: 'blur(6px)' }}
-                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -18, filter: 'blur(6px)' }}
-                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -14 }}
+                transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
               >
                 <BirthdayCakeSection
                   onLightCandles={handleLightCandles}
@@ -274,10 +272,10 @@ export function App() {
             {activePage === 'finale' && (
               <motion.div
                 key="page-finale"
-                initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 18, filter: 'blur(6px)' }}
-                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -18, filter: 'blur(6px)' }}
-                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -14 }}
+                transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
                 className="pt-12"
               >
                 <LastWishAudioSection

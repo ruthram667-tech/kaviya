@@ -67,8 +67,8 @@ export const LivingSkyCanvas: React.FC<LivingSkyCanvasProps> = ({
 
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
     let isMobile = width < 768;
+    let dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 2);
 
     let stars: Star[] = [];
     let fogBanks: FogBank[] = [];
@@ -91,8 +91,8 @@ export const LivingSkyCanvas: React.FC<LivingSkyCanvasProps> = ({
     const initScene = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
       isMobile = width < 768;
+      dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 2);
 
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
@@ -100,42 +100,42 @@ export const LivingSkyCanvas: React.FC<LivingSkyCanvasProps> = ({
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const starCount = isMobile ? 60 : 120;
+      const starCount = isMobile ? 36 : 110;
       stars = Array.from({ length: starCount }, () => {
         const depth = 0.2 + Math.random() * 0.8;
         return {
           x: Math.random() * width,
           y: Math.random() * height,
-          radius: 0.6 + depth * 1.45,
+          radius: 0.6 + depth * 1.4,
           depth,
           phase: Math.random() * Math.PI * 2,
-          speed: 0.9 + Math.random() * 1.8,
+          speed: 0.9 + Math.random() * 1.6,
           isGold: Math.random() > 0.62,
           baseAlpha: 0.3 + Math.random() * 0.55,
         };
       });
 
-      const fogCount = isMobile ? 4 : 7;
+      const fogCount = isMobile ? 2 : 6;
       fogBanks = Array.from({ length: fogCount }, (_, i) => ({
         x: Math.random() * width,
-        y: height * (0.18 + Math.random() * 0.72),
-        rx: (isMobile ? 160 : 280) + Math.random() * 190,
-        ry: (isMobile ? 70 : 110) + Math.random() * 65,
+        y: height * (0.2 + Math.random() * 0.68),
+        rx: (isMobile ? 150 : 280) + Math.random() * 170,
+        ry: (isMobile ? 65 : 110) + Math.random() * 60,
         vx: (i % 2 === 0 ? 1 : -1) * (5 + Math.random() * 7),
         warm: i % 3 === 0,
-        alpha: 0.045 + Math.random() * 0.045,
+        alpha: 0.045 + Math.random() * 0.04,
         phase: Math.random() * Math.PI * 2,
       }));
 
-      const emberCount = isMobile ? 12 : 24;
+      const emberCount = isMobile ? 7 : 22;
       embers = Array.from({ length: emberCount }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
-        vy: 14 + Math.random() * 24,
-        size: 1.1 + Math.random() * 1.9,
+        vy: 14 + Math.random() * 22,
+        size: 1.1 + Math.random() * 1.8,
         swayPhase: Math.random() * Math.PI * 2,
-        swaySpeed: 1.2 + Math.random() * 1.8,
-        alpha: 0.25 + Math.random() * 0.55,
+        swaySpeed: 1.2 + Math.random() * 1.6,
+        alpha: 0.25 + Math.random() * 0.5,
       }));
     };
 
@@ -226,7 +226,11 @@ export const LivingSkyCanvas: React.FC<LivingSkyCanvasProps> = ({
 
     const renderFrame = (now: number) => {
       if (isPaused) return;
-      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      if (isMobile && now - lastTime < 30) {
+        rafId = requestAnimationFrame(renderFrame);
+        return;
+      }
+      const dt = Math.min((now - lastTime) / 1000, 0.06);
       lastTime = now;
       const t = now / 1000;
 
@@ -315,8 +319,8 @@ export const LivingSkyCanvas: React.FC<LivingSkyCanvasProps> = ({
         ctx.arc(px, py, radius, 0, Math.PI * 2);
         ctx.fill();
 
-        // Subtle star glow halo for brighter stars
-        if (s.radius > 1.55 || starBrightnessBoost > 0.35) {
+        // Subtle star glow halo for brighter stars (skip extra fill pass on mobile)
+        if (!isMobile && (s.radius > 1.55 || starBrightnessBoost > 0.35)) {
           ctx.fillStyle = s.isGold
             ? `rgba(212, 175, 55, ${alpha * 0.22})`
             : `rgba(244, 232, 193, ${alpha * 0.16})`;

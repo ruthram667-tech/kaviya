@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   motion,
   useScroll,
@@ -9,6 +9,20 @@ import {
   useReducedMotion,
 } from 'framer-motion';
 import { RealisticSnowyOwl } from './RealisticSnowyOwl';
+
+function useIsCompactMobile(): boolean {
+  const [compact, setCompact] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false,
+  );
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const onChange = () => setCompact(mq.matches);
+    onChange();
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+  return compact;
+}
 
 /* ============================================================================
  * 1. SCROLL PROGRESS BEAM (Crimson -> Gold top indicator)
@@ -99,6 +113,7 @@ export const CinematicSectionReveal: React.FC<{
   delay?: number;
 }> = ({ children, className = '', delay = 0 }) => {
   const shouldReduceMotion = useReducedMotion();
+  const isCompact = useIsCompactMobile();
 
   if (shouldReduceMotion) {
     return <div className={className}>{children}</div>;
@@ -106,10 +121,18 @@ export const CinematicSectionReveal: React.FC<{
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 34, scale: 0.96, filter: 'blur(8px)' }}
-      whileInView={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.78, delay, ease: [0.22, 1, 0.36, 1] }}
+      initial={
+        isCompact
+          ? { opacity: 0, y: 22 }
+          : { opacity: 0, y: 34, scale: 0.96, filter: 'blur(8px)' }
+      }
+      whileInView={
+        isCompact
+          ? { opacity: 1, y: 0 }
+          : { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }
+      }
+      viewport={{ once: true, amount: 0.1 }}
+      transition={{ duration: isCompact ? 0.45 : 0.75, delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >
       {children}
@@ -140,6 +163,7 @@ export const AnimatedLetterHeading: React.FC<AnimatedLetterHeadingProps> = ({
   staggerSec = 0.022,
 }) => {
   const shouldReduceMotion = useReducedMotion();
+  const isCompact = useIsCompactMobile();
   const words = text.split(' ');
   const Tag = as;
 
@@ -153,6 +177,35 @@ export const AnimatedLetterHeading: React.FC<AnimatedLetterHeadingProps> = ({
         }`}
       >
         {text}
+      </Tag>
+    );
+  }
+
+  // On mobile phones, animate by word with transform+opacity only (no per-letter blur) for 60fps smoothness
+  if (isCompact) {
+    return (
+      <Tag aria-label={text} className={className}>
+        {words.map((word, wIdx) => {
+          const wordClass = goldGradient
+            ? 'inline-block bg-gradient-to-b from-[#fff7dc] via-[#f4e8c1] to-[#d4af37] bg-clip-text text-transparent'
+            : 'inline-block';
+          return (
+            <React.Fragment key={`${word}-${wIdx}`}>
+              <motion.span
+                aria-hidden="true"
+                initial={{ opacity: 0, y: 14 }}
+                animate={trigger === 'mount' ? { opacity: 1, y: 0 } : undefined}
+                whileInView={trigger === 'inView' ? { opacity: 1, y: 0 } : undefined}
+                viewport={trigger === 'inView' ? { once: true, amount: 0.4 } : undefined}
+                transition={{ duration: 0.4, delay: wIdx * 0.055, ease: 'easeOut' }}
+                className={wordClass}
+              >
+                {word}
+              </motion.span>
+              {wIdx < words.length - 1 && <span aria-hidden="true"> </span>}
+            </React.Fragment>
+          );
+        })}
       </Tag>
     );
   }

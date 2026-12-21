@@ -147,15 +147,23 @@ export const BIRTHDAY_DECREE = {
 };
 
 // ----------------------------------------------------------------------------
-// 5. INTERACTIVE BIRTHDAY CAKE / WISH SPELL
+// 5. INTERACTIVE HAGRID CAKE / WAND FIRE SPELL
 // ----------------------------------------------------------------------------
 export const BIRTHDAY_CAKE_CONTENT = {
-  eyebrow: 'Enchanted Wish Spell',
-  title: 'Make a Birthday Wish',
-  subtitle: 'Cast the charm below to ignite the candles and summon your birthday toast.',
-  buttonLight: 'Light the Candles',
-  buttonRelight: 'Sparkle & Toast Again',
-  toastMessage: `"Luminary Cheers, ${HER_NAME}! May every candle wish come true—and may your frosting always outnumber your responsibilities!"`,
+  eyebrow: 'Enchanted Wand Spell',
+  title: 'Happee Birthdae, Kaviya!',
+  subtitle:
+    'Wave Harry\'s wand to shoot magical fire onto the candles—then make your wish and blow them out!',
+  cakeImageSrc: './images/hagrid-cake.png',
+  wandImageSrc: './images/wand.png',
+  /** Optional custom spell audio path (falls back to synthesized wand fire sound if not present) */
+  spellAudioSrc: './audio/spell-audio.mp3',
+  buttonLight: 'Cast Wand Fire & Light Candles',
+  buttonBlow: 'Make a Wish & Blow Candles',
+  buttonRelight: 'Cast Wand Fire Again',
+  castingLabel: 'Incendio! Sending fire from the wand...',
+  toastMessage: `"Happee Birthdae, ${HER_NAME}! May every wish on this cake come true—zero Mondays, maximum magic!"`,
+  blownMessage: 'Whoosh! Wish locked into the stars. Tap again anytime to relight!',
 };
 
 // ----------------------------------------------------------------------------

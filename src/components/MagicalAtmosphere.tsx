@@ -47,12 +47,12 @@ export const FloatingCandle: React.FC<FloatingCandleProps> = ({
         } as React.CSSProperties
       }
     >
-      {/* Warm Halo */}
+      {/* Warm Halo (radial gradient, zero CSS blur filter) */}
       <div
-        className="absolute -top-6 h-16 w-16 rounded-full blur-xl"
+        className="absolute -top-6 h-16 w-16 rounded-full"
         style={{
           background:
-            'radial-gradient(circle, rgba(255, 214, 112, 0.55) 0%, rgba(212, 175, 55, 0.14) 55%, transparent 75%)',
+            'radial-gradient(circle, rgba(255, 214, 112, 0.48) 0%, rgba(212, 175, 55, 0.14) 45%, transparent 72%)',
         }}
       />
       {/* Flame */}

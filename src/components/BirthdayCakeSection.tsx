@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { Flame, Sparkles, Cake, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Flame, Sparkles, Cake, Wind, ChevronLeft, ChevronRight } from 'lucide-react';
 import { BIRTHDAY_CAKE_CONTENT } from '../data/storyContent';
+import { magicalAudio } from '../utils/magicalAudio';
 import { SparkleConfettiBurst } from './SparkleConfettiBurst';
 import {
   CinematicSectionReveal,
@@ -15,22 +16,78 @@ interface BirthdayCakeSectionProps {
   onNextPage?: () => void;
 }
 
-const CANDLE_X = [88, 114, 140, 166, 192];
+type CandlePhase = 'idle' | 'casting' | 'lit' | 'blown';
+
+// 5 candles arched naturally along the upper rim of the round pink Hagrid cake
+const CAKE_CANDLES = [
+  { id: 1, left: '34%', top: '17%', height: 'h-9', delay: 0 },
+  { id: 2, left: '42%', top: '13%', height: 'h-10', delay: 0.08 },
+  { id: 3, left: '50%', top: '11%', height: 'h-11', delay: 0.16 },
+  { id: 4, left: '58%', top: '13%', height: 'h-10', delay: 0.24 },
+  { id: 5, left: '66%', top: '17%', height: 'h-9', delay: 0.32 },
+];
 
 export const BirthdayCakeSection: React.FC<BirthdayCakeSectionProps> = ({
   onLightCandles,
   onPrevPage,
   onNextPage,
 }) => {
-  const [lit, setLit] = useState(false);
+  const [phase, setPhase] = useState<CandlePhase>('idle');
   const [burstCount, setBurstCount] = useState(0);
+  const spellAudioRef = useRef<HTMLAudioElement | null>(null);
+  const timersRef = useRef<number[]>([]);
   const shouldReduceMotion = useReducedMotion();
 
-  const handleCastLight = () => {
-    setLit(true);
-    setBurstCount((c) => c + 1);
-    onLightCandles?.();
+  useEffect(() => {
+    return () => {
+      timersRef.current.forEach((id) => window.clearTimeout(id));
+      timersRef.current = [];
+    };
+  }, []);
+
+  const clearTimers = () => {
+    timersRef.current.forEach((id) => window.clearTimeout(id));
+    timersRef.current = [];
   };
+
+  const triggerSpellAudio = () => {
+    const audio = spellAudioRef.current;
+    if (audio && !magicalAudio.getUserMuted()) {
+      audio.currentTime = 0;
+      void audio.play().catch(() => {
+        magicalAudio.playIncendioSpell();
+      });
+    } else {
+      magicalAudio.playIncendioSpell();
+    }
+  };
+
+  const handleCastWandFire = () => {
+    clearTimers();
+    setPhase('casting');
+    triggerSpellAudio();
+
+    // Shoot wand fire across ~900ms, then ignite candles cleanly
+    const igniteTimer = window.setTimeout(
+      () => {
+        setPhase('lit');
+        setBurstCount((c) => c + 1);
+        onLightCandles?.();
+      },
+      shouldReduceMotion ? 150 : 950,
+    );
+    timersRef.current.push(igniteTimer);
+  };
+
+  const handleBlowCandles = () => {
+    clearTimers();
+    setPhase('blown');
+    magicalAudio.playCardFlip();
+  };
+
+  const isLit = phase === 'lit';
+  const isCasting = phase === 'casting';
+  const isBlown = phase === 'blown';
 
   return (
     <section
@@ -38,167 +95,288 @@ export const BirthdayCakeSection: React.FC<BirthdayCakeSectionProps> = ({
       className="relative z-10 mx-auto flex min-h-[82vh] max-w-4xl flex-col justify-center px-4 pt-22 pb-16 sm:px-6"
     >
       <CinematicSectionReveal>
-        <div className="mx-auto mb-10 max-w-2xl text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#d4af37]/35 bg-[#131823]/80 px-4 py-1 text-xs font-semibold tracking-[0.2em] text-[#d4af37] uppercase">
+        <div className="mx-auto mb-8 max-w-2xl text-center">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#d4af37]/35 bg-[#131823]/85 px-4 py-1 text-xs font-semibold tracking-[0.2em] text-[#d4af37] uppercase">
             <Cake className="h-3.5 w-3.5" />
             {BIRTHDAY_CAKE_CONTENT.eyebrow}
           </span>
           <AnimatedLetterHeading
             text={BIRTHDAY_CAKE_CONTENT.title}
             as="h2"
-            className="font-display mt-4 text-3xl font-bold text-[#f4e8c1] sm:text-5xl"
+            trigger="mount"
+            className="font-display mt-3 text-3xl font-bold text-[#f4e8c1] sm:text-5xl"
           />
-          <p className="font-body mt-3 text-lg text-[#f4e8c1]/80 sm:text-xl">
+          <p className="font-body mt-2.5 text-base text-[#f4e8c1]/80 sm:text-xl">
             {BIRTHDAY_CAKE_CONTENT.subtitle}
           </p>
         </div>
 
-        <div className="relative mx-auto max-w-2xl overflow-hidden rounded-3xl border-2 border-[#d4af37]/60 bg-gradient-to-b from-[#161d2c]/90 via-[#101521]/95 to-[#0b0e14]/95 px-6 py-10 text-center shadow-[0_24px_70px_rgba(0,0,0,0.7)] sm:px-10 sm:py-12">
-          {/* Warm Golden Glow Wave when Candles Light */}
+        <div className="relative mx-auto max-w-2xl overflow-hidden rounded-3xl border-2 border-[#d4af37]/60 bg-gradient-to-b from-[#161d2c]/95 via-[#101521]/95 to-[#0b0e14]/95 px-5 py-8 text-center shadow-[0_24px_70px_rgba(0,0,0,0.75)] sm:px-10 sm:py-11">
+          {/* Hidden optional custom spell audio element */}
+          <audio
+            ref={spellAudioRef}
+            src={BIRTHDAY_CAKE_CONTENT.spellAudioSrc}
+            preload="none"
+            playsInline
+          />
+
+          {/* Pre-feathered radial golden glow (zero CSS blur filter for mobile speed) */}
           <motion.div
             aria-hidden="true"
             animate={{
-              opacity: lit ? 0.9 : 0,
-              scale: lit ? 1.08 : 0.7,
+              opacity: isLit ? 0.95 : isCasting ? 0.55 : 0,
+              scale: isLit ? 1.05 : 0.85,
             }}
-            transition={{ duration: 0.8, ease: 'easeOut' }}
+            transition={{ duration: 0.65, ease: 'easeOut' }}
             className="pointer-events-none absolute inset-0"
             style={{
               background:
-                'radial-gradient(circle at 50% 38%, rgba(255, 206, 94, 0.28) 0%, rgba(212, 175, 55, 0.1) 42%, transparent 72%)',
+                'radial-gradient(circle at 50% 44%, rgba(255, 206, 94, 0.28) 0%, rgba(212, 175, 55, 0.1) 44%, transparent 72%)',
             }}
           />
 
-          {/* Sparkle Burst keyed so clicking again triggers a fresh celebration */}
           {burstCount > 0 && (
             <SparkleConfettiBurst
               key={burstCount}
               active
-              count={36}
-              spread={220}
+              count={26}
+              spread={195}
               originY="36%"
             />
           )}
 
           <div className="pointer-events-none absolute inset-3 rounded-2xl border border-[#d4af37]/25" />
 
-          {/* Enchanted Hogwarts Birthday Cake SVG */}
-          <div className="relative z-10 mx-auto max-w-[280px]">
-            <svg
-              viewBox="0 0 280 230"
-              className="mx-auto h-auto w-full drop-shadow-[0_14px_26px_rgba(0,0,0,0.65)]"
-              aria-label="Hogwarts Birthday Cake with five candles"
-            >
-              {/* Gold Cake Stand */}
-              <ellipse cx="140" cy="206" rx="108" ry="13" fill="#b89027" />
-              <ellipse cx="140" cy="202" rx="108" ry="11" fill="#d4af37" />
-              <rect x="128" y="208" width="24" height="14" rx="4" fill="#9c7718" />
-              <ellipse cx="140" cy="222" rx="52" ry="6" fill="#d4af37" />
+          {/* =============================================================== */}
+          {/* CAKE STAGE: HAGRID PINK CAKE + 5 CANDLES + ANIMATED HARRY WAND */}
+          {/* =============================================================== */}
+          <div className="relative z-10 mx-auto mt-2 flex w-full max-w-[340px] items-center justify-center sm:max-w-[380px]">
+            {/* Warm Golden Table Glow beneath Cake */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-3 left-1/2 h-14 w-4/5 -translate-x-1/2 rounded-full"
+              style={{
+                background:
+                  'radial-gradient(ellipse at center, rgba(212, 175, 55, 0.32) 0%, rgba(212, 175, 55, 0.08) 52%, transparent 75%)',
+              }}
+            />
 
-              {/* Bottom Tier (Deep Crimson Velvet + Gold Stars) */}
-              <rect x="52" y="142" width="176" height="58" rx="12" fill="#740001" stroke="#d4af37" strokeWidth="2" />
-              <path
-                d="M52,150 Q74,166 96,150 T140,150 T184,150 T228,150 L228,144 Q228,138 220,138 L60,138 Q52,138 52,144 Z"
-                fill="#f4e8c1"
+            {/* Extracted HAPPEE BIRTHDAE KAVIYA Cake Image */}
+            <div className="relative w-full">
+              <img
+                src={BIRTHDAY_CAKE_CONTENT.cakeImageSrc}
+                alt="Happee Birthdae Kaviya pink buttercream cake"
+                className="mx-auto h-auto w-[280px] select-none sm:w-[330px]"
+                draggable={false}
               />
-              <circle cx="88" cy="176" r="3" fill="#f2d572" />
-              <circle cx="140" cy="178" r="3.5" fill="#f2d572" />
-              <circle cx="192" cy="176" r="3" fill="#f2d572" />
 
-              {/* Top Tier (Midnight & Parchment Frosting) */}
-              <rect x="76" y="92" width="128" height="48" rx="10" fill="#1b2336" stroke="#d4af37" strokeWidth="2" />
-              <path
-                d="M76,100 Q92,114 108,100 T140,100 T172,100 T204,100 L204,95 Q204,90 196,90 L84,90 Q76,90 76,95 Z"
-                fill="#fff6dc"
-              />
-              <text x="140" y="126" textAnchor="middle" fill="#f2d572" fontSize="11" fontWeight="bold" letterSpacing="2">
-                LUMOS CAKE
-              </text>
-
-              {/* 5 Interactive Birthday Candles */}
-              {CANDLE_X.map((cx, idx) => (
-                <g key={cx}>
-                  {/* Candle Body */}
-                  <rect
-                    x={cx - 4}
-                    y="56"
-                    width="8"
-                    height="35"
-                    rx="2"
-                    fill={idx % 2 === 0 ? '#f4e8c1' : '#d4af37'}
-                    stroke="#8f6b18"
-                    strokeWidth="0.8"
-                  />
-                  {/* Wick */}
-                  <line x1={cx} y1="50" x2={cx} y2="56" stroke="#2b1d12" strokeWidth="1.6" />
-
-                  {/* Animated Flame & Warm Halo when Lit */}
-                  {lit && (
-                    <motion.g
-                      initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.2 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ duration: 0.35, delay: idx * 0.08 }}
-                      style={{ transformOrigin: `${cx}px 50px` }}
-                    >
-                      <circle cx={cx} cy="40" r="14" fill="#ffcf6e" opacity="0.28" />
-                      <path
-                        d={`M${cx},26 C${cx},26 ${cx + 6.5},35 ${cx + 6.5},41.5 C${cx + 6.5},46 ${cx + 3.6},49 ${cx},49 C${cx - 3.6},49 ${cx - 6.5},46 ${cx - 6.5},41.5 C${cx - 6.5},35 ${cx},26 ${cx},26 Z`}
-                        fill="#ffba3b"
-                        className="animate-flame"
+              {/* 5 Candles Mounted Along the Cake's Upper Rim */}
+              {CAKE_CANDLES.map((candle, idx) => (
+                <div
+                  key={candle.id}
+                  style={{ left: candle.left, top: candle.top }}
+                  className="pointer-events-none absolute -translate-x-1/2 -translate-y-full"
+                >
+                  <div className="relative flex flex-col items-center">
+                    {/* Rising Smoke Wisps after Blowing Out */}
+                    {isBlown && !shouldReduceMotion && (
+                      <motion.span
+                        initial={{ opacity: 0.7, y: 0, scale: 0.6 }}
+                        animate={{ opacity: 0, y: -34, scale: 1.5 }}
+                        transition={{ duration: 1.4, delay: idx * 0.08 }}
+                        className="absolute -top-6 h-5 w-2.5 rounded-full bg-[#e5dcc8]/45"
                       />
-                      <path
-                        d={`M${cx},32 C${cx},32 ${cx + 3.5},38 ${cx + 3.5},42 C${cx + 3.5},45 ${cx + 2},47 ${cx},47 C${cx - 2},47 ${cx - 3.5},45 ${cx - 3.5},42 C${cx - 3.5},38 ${cx},32 ${cx},32 Z`}
-                        fill="#fff7d6"
-                      />
-                    </motion.g>
-                  )}
-                </g>
+                    )}
+
+                    {/* Lit Candle Flame */}
+                    {isLit && (
+                      <motion.div
+                        initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.2 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ duration: 0.3, delay: candle.delay }}
+                        className="relative -mb-0.5 flex flex-col items-center"
+                      >
+                        {/* Halo */}
+                        <span
+                          className="absolute -top-3 h-9 w-9 rounded-full"
+                          style={{
+                            background:
+                              'radial-gradient(circle, rgba(255, 206, 94, 0.52) 0%, transparent 70%)',
+                          }}
+                        />
+                        <svg width="14" height="20" viewBox="0 0 18 26" className="animate-flame relative z-10">
+                          <path
+                            d="M9 1C9 1 16 10 16 16C16 20.5 12.9 24 9 24C5.1 24 2 20.5 2 16C2 10 9 1 9 1Z"
+                            fill="#ff9e1b"
+                          />
+                          <path
+                            d="M9 7C9 7 13 13 13 17C13 19.8 11.2 22 9 22C6.8 22 5 19.8 5 17C5 13 9 7 9 7Z"
+                            fill="#fff6cc"
+                          />
+                        </svg>
+                      </motion.div>
+                    )}
+
+                    {/* Wick */}
+                    <div className="h-1.5 w-0.5 bg-[#2b1d12]" />
+                    {/* Wax Body */}
+                    <div
+                      className={`w-2.5 ${candle.height} rounded-t-xs rounded-b-sm border border-[#d4af37]/60 shadow-sm`}
+                      style={{
+                        background:
+                          idx % 2 === 0
+                            ? 'linear-gradient(90deg, #fff5d9 0%, #f2d572 100%)'
+                            : 'linear-gradient(90deg, #fce7f3 0%, #f9a8d4 100%)',
+                      }}
+                    />
+                  </div>
+                </div>
               ))}
-            </svg>
+            </div>
+
+            {/* ============================================================= */}
+            {/* ANIMATED HARRY POTTER WAND + FIRE STREAM SHOOTING TO CANDLES  */}
+            {/* ============================================================= */}
+            <AnimatePresence>
+              {isCasting && (
+                <motion.div
+                  key="wand-casting"
+                  initial={{ opacity: 0, x: -75, y: 45, rotate: -18 }}
+                  animate={{ opacity: 1, x: -16, y: 12, rotate: -4 }}
+                  exit={{ opacity: 0, x: -50, y: 30 }}
+                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                  className="pointer-events-none absolute top-4 -left-4 z-30 w-36 sm:-left-6 sm:w-44"
+                >
+                  <div className="relative">
+                    <img
+                      src={BIRTHDAY_CAKE_CONTENT.wandImageSrc}
+                      alt="Harry Potter's wand"
+                      className="h-auto w-full select-none"
+                      draggable={false}
+                    />
+
+                    {/* Wand Tip Fire Burst + Glowing Beam arching toward Cake Candles */}
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.3 }}
+                      animate={{ opacity: [0, 1, 1], scale: [0.3, 1.15, 0.95] }}
+                      transition={{ duration: 0.55, delay: 0.25 }}
+                      className="absolute -top-3 -right-2 h-8 w-8 rounded-full"
+                      style={{
+                        background:
+                          'radial-gradient(circle, #fff8d6 0%, #ff981a 45%, rgba(220, 38, 38, 0.4) 75%, transparent 100%)',
+                      }}
+                    />
+
+                    {/* Animated Fire Stream Particles Shooting Right Into the Candles */}
+                    {!shouldReduceMotion &&
+                      [0, 1, 2, 3, 4, 5, 6].map((ember) => (
+                        <motion.span
+                          key={ember}
+                          initial={{ x: 0, y: 0, scale: 0.5, opacity: 0 }}
+                          animate={{
+                            x: [0, 75 + ember * 16, 130 + ember * 20],
+                            y: [0, -18 + (ember % 3) * 10, 6 + (ember % 2) * 10],
+                            scale: [0.6, 1.5, 0.3],
+                            opacity: [0, 1, 0],
+                          }}
+                          transition={{
+                            duration: 0.52,
+                            delay: 0.28 + ember * 0.06,
+                            ease: 'easeOut',
+                          }}
+                          style={{
+                            right: '2px',
+                            top: '6px',
+                            background:
+                              ember % 2 === 0 ? '#ffd56b' : '#ff6b2b',
+                            boxShadow: '0 0 10px #ff9e1b',
+                          }}
+                          className="absolute h-3 w-3 rounded-full"
+                        />
+                      ))}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
-          {/* Interactive Toast Message */}
-          <div className="relative z-10 mt-6 min-h-[58px]">
+          {/* Interactive Toast / Status Message */}
+          <div className="relative z-10 mt-5 min-h-[54px]">
             <AnimatePresence mode="wait">
-              {lit ? (
+              {isCasting ? (
+                <motion.p
+                  key="casting"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  className="font-display text-base font-bold tracking-wider text-[#ffbe55] uppercase sm:text-lg"
+                >
+                  {BIRTHDAY_CAKE_CONTENT.castingLabel}
+                </motion.p>
+              ) : isLit ? (
                 <motion.p
                   key="birthday-toast"
-                  initial={{ opacity: 0, y: 10, filter: 'blur(4px)' }}
-                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
-                  transition={{ duration: 0.55 }}
+                  transition={{ duration: 0.45 }}
                   className="font-serif-ornate mx-auto max-w-xl text-xl font-semibold italic text-[#f2d572] sm:text-2xl"
                 >
                   {BIRTHDAY_CAKE_CONTENT.toastMessage}
                 </motion.p>
+              ) : isBlown ? (
+                <motion.p
+                  key="blown"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  className="font-body text-base italic text-[#f4e8c1]/85 sm:text-lg"
+                >
+                  {BIRTHDAY_CAKE_CONTENT.blownMessage}
+                </motion.p>
               ) : (
                 <motion.p
-                  key="unlit-prompt"
+                  key="unlit"
                   initial={{ opacity: 0 }}
-                  animate={{ opacity: 0.8 }}
+                  animate={{ opacity: 0.85 }}
                   exit={{ opacity: 0 }}
                   className="font-body text-base italic text-[#f4e8c1]/75 sm:text-lg"
                 >
-                  The candles are waiting for your wand wave...
+                  Tap below to summon Harry&apos;s wand and light Kaviya&apos;s candles!
                 </motion.p>
               )}
             </AnimatePresence>
           </div>
 
-          {/* Magnetic Cast Spell Button */}
-          <div className="relative z-10 mt-6">
-            <MagneticButton
-              onClick={handleCastLight}
-              className="animate-gold-glow group inline-flex cursor-pointer items-center gap-3 rounded-full border-2 border-[#d4af37] bg-gradient-to-r from-[#740001] via-[#8f0c0e] to-[#740001] px-8 py-3.5 font-display text-sm font-bold tracking-[0.18em] text-[#f4e8c1] uppercase shadow-xl transition-colors hover:border-[#f2d572] sm:text-base"
-            >
-              <Flame className="h-4 w-4 text-[#f2d572] transition-transform duration-300 group-hover:scale-125" />
-              <span>
-                {lit
-                  ? BIRTHDAY_CAKE_CONTENT.buttonRelight
-                  : BIRTHDAY_CAKE_CONTENT.buttonLight}
-              </span>
-              <Sparkles className="h-4 w-4 text-[#f2d572]" />
-            </MagneticButton>
+          {/* Action Buttons: Light with Wand Fire OR Blow Out Candles */}
+          <div className="relative z-10 mt-5 flex flex-wrap items-center justify-center gap-3">
+            {isLit ? (
+              <>
+                <MagneticButton
+                  onClick={handleBlowCandles}
+                  className="animate-gold-glow inline-flex cursor-pointer items-center gap-2.5 rounded-full border-2 border-[#d4af37] bg-gradient-to-r from-[#1a472a] to-[#235e38] px-7 py-3.5 font-display text-sm font-bold tracking-[0.16em] text-[#f4e8c1] uppercase shadow-xl transition-colors hover:border-[#f2d572]"
+                >
+                  <Wind className="h-4 w-4 text-[#f2d572]" />
+                  <span>{BIRTHDAY_CAKE_CONTENT.buttonBlow}</span>
+                </MagneticButton>
+                <MagneticButton
+                  onClick={handleCastWandFire}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#d4af37]/50 bg-[#131823]/90 px-5 py-3 font-display text-xs font-semibold tracking-[0.14em] text-[#f2d572] uppercase transition-colors hover:border-[#f2d572]"
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  <span>{BIRTHDAY_CAKE_CONTENT.buttonRelight}</span>
+                </MagneticButton>
+              </>
+            ) : (
+              <MagneticButton
+                onClick={handleCastWandFire}
+                className="animate-gold-glow group inline-flex cursor-pointer items-center gap-3 rounded-full border-2 border-[#d4af37] bg-gradient-to-r from-[#740001] via-[#8f0c0e] to-[#740001] px-8 py-3.5 font-display text-sm font-bold tracking-[0.18em] text-[#f4e8c1] uppercase shadow-xl transition-colors hover:border-[#f2d572] sm:text-base"
+              >
+                <Flame className="h-4 w-4 text-[#f2d572] transition-transform duration-300 group-hover:scale-125" />
+                <span>{BIRTHDAY_CAKE_CONTENT.buttonLight}</span>
+                <Sparkles className="h-4 w-4 text-[#f2d572]" />
+              </MagneticButton>
+            )}
           </div>
         </div>
 
@@ -208,7 +386,7 @@ export const BirthdayCakeSection: React.FC<BirthdayCakeSectionProps> = ({
             {onPrevPage ? (
               <MagneticButton
                 onClick={onPrevPage}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#d4af37]/45 bg-[#131823]/80 px-5 py-2.5 font-display text-xs font-bold tracking-[0.15em] text-[#f4e8c1] uppercase transition-colors hover:border-[#f2d572]"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#d4af37]/45 bg-[#131823]/90 px-5 py-2.5 font-display text-xs font-bold tracking-[0.15em] text-[#f4e8c1] uppercase transition-colors hover:border-[#f2d572]"
               >
                 <ChevronLeft className="h-4 w-4 text-[#d4af37]" />
                 <span>Back to Spellbook</span>

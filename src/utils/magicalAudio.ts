@@ -249,6 +249,50 @@ class MagicalAudioEngine {
       this.playCelestaTone(n, 0.045, 1.0, idx * 0.1);
     });
   }
+
+  /**
+   * Plays an Incendio-style rising fire whoosh + sparkle ignition fallback
+   * when no custom spell-audio file is present.
+   */
+  public playIncendioSpell(): void {
+    this.ensurePlaying();
+    if (this.userMuted) return;
+    const ctx = this.ensureSfxContext();
+    if (!ctx || !this.masterGain) return;
+
+    const now = ctx.currentTime;
+    // Filtered noise burst for fire ignition whoosh
+    const bufferSize = Math.floor(ctx.sampleRate * 0.9);
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.35));
+    }
+
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(280, now);
+    filter.frequency.exponentialRampToValueAtTime(1400, now + 0.45);
+    filter.Q.setValueAtTime(1.8, now);
+
+    const nGain = ctx.createGain();
+    nGain.gain.setValueAtTime(0.001, now);
+    nGain.gain.linearRampToValueAtTime(0.24, now + 0.18);
+    nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.88);
+
+    noise.connect(filter);
+    filter.connect(nGain);
+    nGain.connect(this.masterGain);
+    noise.start(now);
+
+    // Rising wand chime arpeggio
+    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((freq, idx) => {
+      this.playCelestaTone(freq, 0.055, 0.75, 0.08 + idx * 0.08);
+    });
+  }
 }
 
 export const magicalAudio = new MagicalAudioEngine();

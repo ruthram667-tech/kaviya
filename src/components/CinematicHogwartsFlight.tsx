@@ -80,13 +80,12 @@ export const CinematicHogwartsFlight: React.FC<CinematicHogwartsFlightProps> = (
         />
       </motion.div>
 
-      {/* Rising Moon Behind Hogwarts Spires */}
+      {/* Rising Moon Behind Hogwarts Spires (gradient-feathered, zero CSS blur filter) */}
       <motion.div
-        className="absolute top-[22%] left-[55%] h-24 w-24 -translate-x-1/2 rounded-full sm:h-32 sm:w-32"
+        className="absolute top-[22%] left-[55%] h-28 w-28 -translate-x-1/2 rounded-full sm:h-36 sm:w-36"
         style={{
           background:
-            'radial-gradient(circle at 40% 40%, #ffe6b8 0%, #e08d58 45%, rgba(168, 56, 38, 0.18) 78%, transparent 100%)',
-          filter: 'blur(2px)',
+            'radial-gradient(circle at 42% 42%, #ffe6b8 0%, #e08d58 42%, rgba(168, 56, 38, 0.25) 66%, transparent 78%)',
         }}
         animate={
           shouldReduceMotion
@@ -125,12 +124,12 @@ export const CinematicHogwartsFlight: React.FC<CinematicHogwartsFlightProps> = (
           ease: 'easeInOut',
         }}
       >
-        {/* Warm amber glow vs cool night haze behind viaduct */}
+        {/* Warm amber glow vs cool night haze behind viaduct (no CSS blur filter) */}
         <div
-          className="absolute inset-x-0 top-0 h-36 opacity-65 blur-2xl"
+          className="absolute inset-x-0 top-0 h-36 opacity-75"
           style={{
             background:
-              'radial-gradient(ellipse at 50% 60%, rgba(212, 175, 55, 0.38) 0%, rgba(68, 98, 142, 0.22) 52%, transparent 82%)',
+              'radial-gradient(ellipse at 50% 60%, rgba(212, 175, 55, 0.34) 0%, rgba(68, 98, 142, 0.18) 48%, transparent 76%)',
           }}
         />
 
@@ -181,10 +180,10 @@ export const CinematicHogwartsFlight: React.FC<CinematicHogwartsFlightProps> = (
               <div className="mb-2 h-3.5 w-4 rounded-xs bg-[#ffe28a] shadow-[0_0_8px_#ffe28a]" />
               <div className="absolute -top-3 right-4 h-3.5 w-2.5 bg-[#1b1919]" />
               <div
-                className="absolute top-2 -right-24 h-6 w-24 opacity-70 blur-[2px]"
+                className="absolute top-2 -right-24 h-6 w-24 opacity-70"
                 style={{
                   background:
-                    'linear-gradient(90deg, rgba(255, 226, 138, 0.85) 0%, transparent 100%)',
+                    'linear-gradient(90deg, rgba(255, 226, 138, 0.78) 0%, rgba(255, 226, 138, 0.25) 45%, transparent 100%)',
                   clipPath: 'polygon(0 35%, 100% 0, 100% 100%, 0 65%)',
                 }}
               />
@@ -192,7 +191,11 @@ export const CinematicHogwartsFlight: React.FC<CinematicHogwartsFlightProps> = (
                 {STEAM_PUFFS.map((puff) => (
                   <motion.span
                     key={puff}
-                    className="absolute h-7 w-10 rounded-full bg-[#d6dfe8]/45 blur-md"
+                    className="absolute h-8 w-12 rounded-full"
+                    style={{
+                      background:
+                        'radial-gradient(circle, rgba(214, 223, 232, 0.42) 0%, rgba(214, 223, 232, 0.14) 50%, transparent 75%)',
+                    }}
                     animate={{
                       x: [-10 - puff * 28, -80 - puff * 34],
                       y: [0, -34 - puff * 6],
@@ -289,16 +292,20 @@ export const CinematicHogwartsFlight: React.FC<CinematicHogwartsFlightProps> = (
       )}
 
       {/* =================================================================== */}
-      {/* COLD BLUE-GREY FOG VS WARM AMBER MIST PARTING OVER THE VIEW         */}
+      {/* COLD BLUE-GREY FOG VS WARM AMBER MIST (gradient-feathered, 0 blur)  */}
       {/* =================================================================== */}
       {!shouldReduceMotion && (
         <>
           <motion.div
-            className="absolute top-[20%] left-[-15%] h-80 w-[70%] rounded-full bg-[#3f597d]/38 blur-3xl"
+            className="absolute top-[16%] left-[-15%] h-80 w-[75%] rounded-full"
+            style={{
+              background:
+                'radial-gradient(ellipse at center, rgba(63, 89, 125, 0.38) 0%, rgba(63, 89, 125, 0.14) 48%, transparent 72%)',
+            }}
             animate={{
-              opacity: [0.18, 0.72, 0.14, 0.12, 0.65, 0.18],
-              x: ['0%', '-18%', '-36%', '0%', '-10%', '0%'],
-              scale: [1, 1.25, 1.4, 1, 1.2, 1],
+              opacity: [0.2, 0.72, 0.14, 0.12, 0.65, 0.2],
+              x: ['0%', '-16%', '-32%', '0%', '-10%', '0%'],
+              scale: [1, 1.2, 1.32, 1, 1.15, 1],
             }}
             transition={{
               duration: CYCLE_DURATION,
@@ -308,11 +315,15 @@ export const CinematicHogwartsFlight: React.FC<CinematicHogwartsFlightProps> = (
             }}
           />
           <motion.div
-            className="absolute top-[28%] right-[-15%] h-80 w-[70%] rounded-full bg-[#5a422b]/35 blur-3xl"
+            className="absolute top-[24%] right-[-15%] h-80 w-[75%] rounded-full"
+            style={{
+              background:
+                'radial-gradient(ellipse at center, rgba(90, 66, 43, 0.36) 0%, rgba(90, 66, 43, 0.12) 48%, transparent 72%)',
+            }}
             animate={{
-              opacity: [0.16, 0.7, 0.14, 0.1, 0.6, 0.16],
-              x: ['0%', '18%', '36%', '0%', '10%', '0%'],
-              scale: [1, 1.25, 1.4, 1, 1.2, 1],
+              opacity: [0.18, 0.7, 0.14, 0.1, 0.6, 0.18],
+              x: ['0%', '16%', '32%', '0%', '10%', '0%'],
+              scale: [1, 1.2, 1.32, 1, 1.15, 1],
             }}
             transition={{
               duration: CYCLE_DURATION,

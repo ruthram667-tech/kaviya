@@ -120,26 +120,23 @@ export const SpellbookWishesSection: React.FC<SpellbookWishesSectionProps> = ({
         ? { opacity: 0 }
         : {
             opacity: 0,
-            rotateY: dir > 0 ? 52 : -52,
+            rotateY: dir > 0 ? 45 : -45,
             scale: 0.96,
-            filter: 'blur(4px)',
           },
     center: {
       opacity: 1,
       rotateY: 0,
       scale: 1,
-      filter: 'blur(0px)',
-      transition: { duration: 0.58, ease: [0.22, 1, 0.36, 1] as const },
+      transition: { duration: 0.52, ease: [0.22, 1, 0.36, 1] as const },
     },
     exit: (dir: 1 | -1) =>
       shouldReduceMotion
         ? { opacity: 0 }
         : {
             opacity: 0,
-            rotateY: dir > 0 ? -48 : 48,
+            rotateY: dir > 0 ? -42 : 42,
             scale: 0.96,
-            filter: 'blur(4px)',
-            transition: { duration: 0.38, ease: 'easeIn' as const },
+            transition: { duration: 0.34, ease: 'easeIn' as const },
           },
   };
 
@@ -309,9 +306,9 @@ export const SpellbookWishesSection: React.FC<SpellbookWishesSectionProps> = ({
                         <AnimatePresence mode="wait">
                           <motion.p
                             key={`${activeChar.id}-${bonusIdxByChar[activeChar.id] ?? 0}`}
-                            initial={{ opacity: 0, y: 6, filter: 'blur(3px)' }}
-                            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                            exit={{ opacity: 0, y: -6, filter: 'blur(3px)' }}
+                            initial={{ opacity: 0, y: 6 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -6 }}
                             transition={{ duration: 0.25 }}
                             className={`font-body min-h-[42px] text-sm font-medium italic ${
                               activeChar.id === 'snape'

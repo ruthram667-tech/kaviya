@@ -43,8 +43,8 @@ export const EnchantedEntrance: React.FC<EnchantedEntranceProps> = ({
         isWarping
           ? shouldReduceMotion
             ? { opacity: 0 }
-            : { opacity: 0, scale: 1.36, filter: 'blur(14px)' }
-          : { opacity: 1, scale: 1, filter: 'blur(0px)' }
+            : { opacity: 0, scale: 1.24 }
+          : { opacity: 1, scale: 1 }
       }
       transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
       className="relative z-10 flex min-h-screen w-full flex-col items-center justify-center overflow-hidden px-4 pt-20 pb-12"
@@ -236,8 +236,8 @@ export const EnchantedEntrance: React.FC<EnchantedEntranceProps> = ({
             /* STATE 2: Seal Cracks & Parchment Unfolds with Golden Particles + Alohomora */
             <motion.div
               key="envelope-unfolded"
-              initial={{ opacity: 0, rotateX: -25, scaleY: 0.72, y: 20, filter: 'blur(6px)' }}
-              animate={{ opacity: 1, rotateX: 0, scaleY: 1, y: 0, filter: 'blur(0px)' }}
+              initial={{ opacity: 0, rotateX: -25, scaleY: 0.72, y: 20 }}
+              animate={{ opacity: 1, rotateX: 0, scaleY: 1, y: 0 }}
               transition={{ duration: 0.78, ease: [0.22, 1, 0.36, 1] }}
               style={{ transformOrigin: 'top center' }}
               className="parchment-surface relative w-full overflow-hidden rounded-xl border-2 border-[#d4af37] p-7 text-center sm:p-11"

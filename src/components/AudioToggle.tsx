@@ -18,10 +18,10 @@ export const AudioToggle: React.FC<AudioToggleProps> = ({
       id="audio-toggle-btn"
       onClick={onToggle}
       ariaLabel={isAudioOn ? 'Mute background music' : 'Play background music'}
-      className={`fixed top-4 right-4 z-[60] flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-medium tracking-wider uppercase backdrop-blur-md transition-colors duration-300 sm:top-5 sm:right-6 ${
+      className={`fixed top-4 right-4 z-[60] flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-medium tracking-wider uppercase transition-colors duration-300 sm:top-5 sm:right-6 sm:backdrop-blur-md ${
         isAudioOn
-          ? 'border-[#d4af37]/80 bg-[#131823]/85 text-[#f4e8c1] shadow-[0_0_20px_rgba(212,175,55,0.28)]'
-          : 'border-[#d4af37]/45 bg-[#0b0e14]/80 text-[#d4af37] hover:border-[#d4af37]/80 hover:text-[#f4e8c1]'
+          ? 'border-[#d4af37]/80 bg-[#131823]/95 text-[#f4e8c1] shadow-[0_0_20px_rgba(212,175,55,0.28)] sm:bg-[#131823]/85'
+          : 'border-[#d4af37]/45 bg-[#0b0e14]/95 text-[#d4af37] hover:border-[#d4af37]/80 hover:text-[#f4e8c1] sm:bg-[#0b0e14]/80'
       }`}
     >
       {isAudioOn ? (
