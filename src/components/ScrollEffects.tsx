@@ -73,15 +73,19 @@ export const ScrollGlidingOwl: React.FC<{ visible?: boolean }> = ({
       animate={{ opacity: 0.9 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.6 }}
-      className="pointer-events-none fixed right-2 z-30 w-20 sm:right-5 sm:w-28"
+      className="pointer-events-none fixed right-2 z-30 w-24 sm:right-6 sm:w-32"
     >
-      <div className="relative">
+      <motion.div
+        animate={{ y: [0, -14, 4, -10, 0], x: [0, -6, 2, -4, 0] }}
+        transition={{ duration: 6.5, repeat: Infinity, ease: 'easeInOut' }}
+        className="relative"
+      >
         <div className="absolute -inset-2 rounded-full bg-[#f2d572]/12 blur-md" />
         <RealisticSnowyOwl
           bankRotateY={6}
           className="h-auto w-full"
         />
-      </div>
+      </motion.div>
     </motion.div>
   );
 };

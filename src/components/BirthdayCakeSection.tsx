@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { Flame, Sparkles, Cake } from 'lucide-react';
+import { Flame, Sparkles, Cake, ChevronLeft, ChevronRight } from 'lucide-react';
 import { BIRTHDAY_CAKE_CONTENT } from '../data/storyContent';
 import { SparkleConfettiBurst } from './SparkleConfettiBurst';
 import {
@@ -11,12 +11,16 @@ import {
 
 interface BirthdayCakeSectionProps {
   onLightCandles?: () => void;
+  onPrevPage?: () => void;
+  onNextPage?: () => void;
 }
 
 const CANDLE_X = [88, 114, 140, 166, 192];
 
 export const BirthdayCakeSection: React.FC<BirthdayCakeSectionProps> = ({
   onLightCandles,
+  onPrevPage,
+  onNextPage,
 }) => {
   const [lit, setLit] = useState(false);
   const [burstCount, setBurstCount] = useState(0);
@@ -29,7 +33,10 @@ export const BirthdayCakeSection: React.FC<BirthdayCakeSectionProps> = ({
   };
 
   return (
-    <section id="birthday-cake" className="relative z-10 mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:py-20">
+    <section
+      id="birthday-cake"
+      className="relative z-10 mx-auto flex min-h-[82vh] max-w-4xl flex-col justify-center px-4 pt-22 pb-16 sm:px-6"
+    >
       <CinematicSectionReveal>
         <div className="mx-auto mb-10 max-w-2xl text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-[#d4af37]/35 bg-[#131823]/80 px-4 py-1 text-xs font-semibold tracking-[0.2em] text-[#d4af37] uppercase">
@@ -194,6 +201,33 @@ export const BirthdayCakeSection: React.FC<BirthdayCakeSectionProps> = ({
             </MagneticButton>
           </div>
         </div>
+
+        {/* Multi-page navigation buttons */}
+        {(onPrevPage || onNextPage) && (
+          <div className="mx-auto mt-8 flex max-w-2xl flex-wrap items-center justify-between gap-4">
+            {onPrevPage ? (
+              <MagneticButton
+                onClick={onPrevPage}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#d4af37]/45 bg-[#131823]/80 px-5 py-2.5 font-display text-xs font-bold tracking-[0.15em] text-[#f4e8c1] uppercase transition-colors hover:border-[#f2d572]"
+              >
+                <ChevronLeft className="h-4 w-4 text-[#d4af37]" />
+                <span>Back to Spellbook</span>
+              </MagneticButton>
+            ) : (
+              <div />
+            )}
+
+            {onNextPage && (
+              <MagneticButton
+                onClick={onNextPage}
+                className="animate-gold-glow inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#d4af37] bg-gradient-to-r from-[#740001] to-[#8f0c0e] px-6 py-2.5 font-display text-xs font-bold tracking-[0.15em] text-[#f4e8c1] uppercase shadow-lg transition-colors hover:border-[#f2d572]"
+              >
+                <span>Next: Final Voice Wish</span>
+                <ChevronRight className="h-4 w-4 text-[#f2d572]" />
+              </MagneticButton>
+            )}
+          </div>
+        )}
       </CinematicSectionReveal>
     </section>
   );

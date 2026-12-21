@@ -1,10 +1,13 @@
-# Happy Birthday, Kaviya! — Harry Potter Birthday Wish Website
+# Happy Birthday, Kaviya! — Multi-Page Hogwarts Spellbook Edition
 
-An animated, single-page Harry Potter-themed **Birthday Celebration Website** featuring Harry Potter, Hermione Granger, and Severus Snape as her birthday hosts, built with React, Vite, TypeScript, Tailwind CSS v4, and Framer Motion.
+A multi-page, animated Harry Potter-themed **Birthday Gift Website** featuring continuous background music (`./audio/theme.mp3`), an interactive **Harry Potter Birthday Spellbook** with page-by-page 3D turning spreads, an interactive **Birthday Cake Wish Spell**, a personal **Final Voice Wish** player (`./audio/last-wish.mp4`), and a **Mischief Managed** starlit ending.
 
-## Character Images & Customization
-- **Images**: [`public/images/harry.png`](public/images/harry.png), [`public/images/hermione.png`](public/images/hermione.png), [`public/images/snape.png`](public/images/snape.png), and [`public/images/hogwarts.jpg`](public/images/hogwarts.jpg).
-- **Birthday Wishes & Copy**: [`src/data/storyContent.ts`](src/data/storyContent.ts) (`HER_NAME`, `ENTRANCE_CONTENT`, `HERO_CONTENT`, `TRIO_CHARACTERS`, `BIRTHDAY_DECREE`, `BIRTHDAY_CAKE_CONTENT`, and `CLOSING_FOOTER`).
+## Structure
+- **Entrance**: Headphones & Private Viewing disclaimer + Crimson Wax Seal + `"Alohomora"` camera-zoom warp.
+- **Page 1 — Welcome**: `"Happy Birthday, Kaviya!"` banner, Hogwarts Express / Forest / Flapping Snowy Owl flight scene.
+- **Page 2 — The Hogwarts Birthday Spellbook**: Interactive 3D turning book (`I. Harry`, `II. Hermione`, `III. Snape (Page 394)`, `IV. The Hogwarts Birthday Decree`).
+- **Page 3 — Cake Spell**: `"Light the Candles"` ignition glow and birthday toast.
+- **Page 4 — Final Voice Wish & Finale**: Plays `./audio/last-wish.mp4` (pausing background music cleanly) + Night-sky fireworks + `"Mischief Managed"`.
 
 ## Running & Building
 
@@ -14,4 +17,4 @@ npm run dev
 npm run build
 ```
 
-Deployment configurations for both [`vercel.json`](vercel.json) and [`netlify.toml`](netlify.toml) are included (`npm run build` -> `dist`).
+Configured for both [`vercel.json`](vercel.json) and [`netlify.toml`](netlify.toml).

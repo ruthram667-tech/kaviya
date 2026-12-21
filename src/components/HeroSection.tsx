@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
-import { Sparkles, ChevronDown, MapPin, ShieldCheck, Cake, Film, Headphones } from 'lucide-react';
+import { Sparkles, ChevronRight, MapPin, ShieldCheck, Cake, Film, Headphones, BookOpen } from 'lucide-react';
 import { HERO_CONTENT, EXPERIENCE_DISCLAIMERS } from '../data/storyContent';
 import { FloatingCandle } from './MagicalAtmosphere';
 import { SparkleConfettiBurst } from './SparkleConfettiBurst';
@@ -9,6 +9,7 @@ import { AnimatedLetterHeading, MagneticButton } from './ScrollEffects';
 
 interface HeroSectionProps {
   onOpenCinema?: () => void;
+  onNextPage?: () => void;
 }
 
 const pillContainerVariants = {
@@ -33,7 +34,10 @@ const pillItemVariants = {
   },
 };
 
-export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenCinema }) => {
+export const HeroSection: React.FC<HeroSectionProps> = ({
+  onOpenCinema,
+  onNextPage,
+}) => {
   const heroRef = useRef<HTMLElement | null>(null);
   const shouldReduceMotion = useReducedMotion();
 
@@ -177,33 +181,34 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenCinema }) => {
           })}
         </motion.div>
 
-        {/* Magnetic Cinema View button */}
-        {onOpenCinema && (
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.85 }}
-          >
+        {/* Primary Next-Page CTA + Optional Cinema View */}
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.85 }}
+          className="mt-9 flex flex-wrap items-center justify-center gap-4"
+        >
+          {onNextPage && (
+            <MagneticButton
+              onClick={onNextPage}
+              className="animate-gold-glow inline-flex cursor-pointer items-center gap-2.5 rounded-full border-2 border-[#d4af37] bg-gradient-to-r from-[#740001] via-[#8f0c0e] to-[#740001] px-7 py-3.5 font-display text-xs font-bold tracking-[0.18em] text-[#f4e8c1] uppercase shadow-xl transition-colors hover:border-[#f2d572] sm:text-sm"
+            >
+              <BookOpen className="h-4 w-4 text-[#f2d572]" />
+              <span>Open the Birthday Spellbook</span>
+              <ChevronRight className="h-4 w-4 text-[#f2d572]" />
+            </MagneticButton>
+          )}
+
+          {onOpenCinema && (
             <MagneticButton
               onClick={onOpenCinema}
-              className="mt-6 inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#d4af37]/50 bg-[#131823]/80 px-5 py-2.5 font-display text-xs font-semibold tracking-[0.16em] text-[#f2d572] uppercase shadow-lg backdrop-blur-sm transition-colors hover:border-[#f2d572] hover:bg-[#1c2333]"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#d4af37]/50 bg-[#131823]/80 px-5 py-3 font-display text-xs font-semibold tracking-[0.16em] text-[#f2d572] uppercase shadow-lg backdrop-blur-sm transition-colors hover:border-[#f2d572] hover:bg-[#1c2333]"
             >
               <Film className="h-3.5 w-3.5 text-[#d4af37]" />
-              <span>Watch Full Hogwarts Flight</span>
+              <span>Watch Hogwarts Owl Flight</span>
             </MagneticButton>
-          </motion.div>
-        )}
-
-        {/* Scroll Anchor */}
-        <motion.a
-          href="#trio"
-          animate={shouldReduceMotion ? undefined : { y: [0, 8, 0] }}
-          transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-          className="mt-12 inline-flex flex-col items-center gap-2 text-xs font-semibold tracking-[0.2em] text-[#d4af37]/90 uppercase transition-colors hover:text-[#f2d572]"
-        >
-          <span>{HERO_CONTENT.scrollPrompt}</span>
-          <ChevronDown className="h-5 w-5" />
-        </motion.a>
+          )}
+        </motion.div>
       </motion.div>
     </section>
   );

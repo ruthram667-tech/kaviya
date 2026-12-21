@@ -1,13 +1,12 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { Sparkles, X } from 'lucide-react';
+import { Sparkles, X, ChevronLeft } from 'lucide-react';
 import { magicalAudio } from './utils/magicalAudio';
 import { MagicalAtmosphere } from './components/MagicalAtmosphere';
 import { AudioToggle } from './components/AudioToggle';
 import { EnchantedEntrance } from './components/EnchantedEntrance';
 import { HeroSection } from './components/HeroSection';
-import { MainTrioSection } from './components/MainTrioSection';
-import { BirthdayDecreeSection } from './components/BirthdayDecreeSection';
+import { SpellbookWishesSection } from './components/SpellbookWishesSection';
 import { BirthdayCakeSection } from './components/BirthdayCakeSection';
 import { LastWishAudioSection } from './components/LastWishAudioSection';
 import {
@@ -24,13 +23,13 @@ import {
 import { HER_NAME } from './data/storyContent';
 
 type SiteStage = 'entrance' | 'story' | 'dismissed';
+type PageId = 'hero' | 'spellbook' | 'cake' | 'finale';
 
-const NAV_LINKS = [
-  { href: '#trio', label: 'Birthday Trio' },
-  { href: '#decree', label: 'Birthday Decree' },
-  { href: '#birthday-cake', label: 'Light Candles' },
-  { href: '#last-wish', label: 'Last Wish' },
-  { href: '#closing-footer', label: 'Finale' },
+const PAGES: Array<{ id: PageId; label: string; shortLabel: string }> = [
+  { id: 'hero', label: '1. Welcome', shortLabel: '1. Welcome' },
+  { id: 'spellbook', label: '2. Spellbook', shortLabel: '2. Book' },
+  { id: 'cake', label: '3. Cake Spell', shortLabel: '3. Cake' },
+  { id: 'finale', label: '4. Final Wish', shortLabel: '4. Wish' },
 ];
 
 function useFormattedClock() {
@@ -56,6 +55,7 @@ function useFormattedClock() {
 
 export function App() {
   const [stage, setStage] = useState<SiteStage>('entrance');
+  const [activePage, setActivePage] = useState<PageId>('hero');
   const [isAudioOn, setIsAudioOn] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   const [cinemaOpen, setCinemaOpen] = useState(false);
@@ -68,7 +68,6 @@ export function App() {
       setIsMuted(magicalAudio.getUserMuted());
     });
 
-    // Attempt autoplay if permitted, and unlock seamless looping on very first interaction
     magicalAudio.ensurePlaying();
 
     const unlockOnFirstGesture = (e: Event) => {
@@ -87,6 +86,12 @@ export function App() {
     };
   }, []);
 
+  const navigateToPage = (page: PageId) => {
+    setActivePage(page);
+    magicalAudio.playCardFlip();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleToggleAudio = () => {
     const enabled = magicalAudio.toggle();
     setIsAudioOn(enabled);
@@ -100,11 +105,12 @@ export function App() {
   const handleUnlock = () => {
     magicalAudio.playAlohomora();
     setStage('story');
+    setActivePage('hero');
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
-  const handleTrioInteract = (isSnape: boolean) => {
-    if (isSnape) {
+  const handleBookPageTurn = (isSnapePage: boolean) => {
+    if (isSnapePage) {
       magicalAudio.playSnapeNote();
     } else {
       magicalAudio.playCardFlip();
@@ -123,6 +129,7 @@ export function App() {
   const handleReopen = () => {
     magicalAudio.playAlohomora();
     setStage('story');
+    setActivePage('hero');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -137,7 +144,7 @@ export function App() {
       {/* Top Crimson-to-Gold Scroll Progress Beam */}
       {stage === 'story' && !cinemaOpen && <ScrollProgressBeam />}
 
-      {/* Edge-Gliding Companion Owl synced with scroll & velocity */}
+      {/* Edge-Gliding Real Flapping Owl */}
       <ScrollGlidingOwl visible={stage === 'story' && !cinemaOpen} />
 
       {/* Optional Ambient Audio Toggle */}
@@ -147,30 +154,39 @@ export function App() {
         onToggle={handleToggleAudio}
       />
 
-      {/* Subtle Floating Navigation Bar */}
+      {/* Multi-Page Chapter Navigation Bar */}
       <AnimatePresence>
         {stage === 'story' && !cinemaOpen && (
           <motion.nav
             initial={{ opacity: 0, y: -16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -16 }}
-            transition={{ duration: 0.5, delay: 0.25 }}
-            aria-label="Birthday sections"
-            className="fixed top-4 left-4 z-40 hidden items-center gap-1 rounded-full border border-[#d4af37]/30 bg-[#0b0e14]/75 px-3 py-1.5 backdrop-blur-md md:top-5 md:left-6 md:flex"
+            transition={{ duration: 0.45, delay: 0.15 }}
+            aria-label="Birthday pages"
+            className="fixed top-4 left-3 z-40 flex max-w-[calc(100vw-130px)] items-center gap-1 overflow-x-auto rounded-full border border-[#d4af37]/35 bg-[#0b0e14]/80 px-2.5 py-1.5 backdrop-blur-md sm:top-5 sm:left-6 sm:max-w-none sm:px-3"
           >
-            <span className="mr-2 flex items-center gap-1.5 border-r border-[#d4af37]/25 pr-3 font-display text-xs font-bold tracking-widest text-[#d4af37] uppercase">
+            <span className="mr-1.5 hidden items-center gap-1.5 border-r border-[#d4af37]/25 pr-2.5 font-display text-xs font-bold tracking-widest text-[#d4af37] uppercase sm:flex">
               <Sparkles className="h-3.5 w-3.5" />
-              HBD
+              Kaviya
             </span>
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="rounded-full px-3 py-1 text-xs font-medium tracking-wider text-[#f4e8c1]/80 uppercase transition-colors hover:bg-[#d4af37]/15 hover:text-[#f2d572]"
-              >
-                {link.label}
-              </a>
-            ))}
+            {PAGES.map((page) => {
+              const isCurrent = activePage === page.id;
+              return (
+                <button
+                  key={page.id}
+                  type="button"
+                  onClick={() => navigateToPage(page.id)}
+                  className={`shrink-0 cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wider uppercase transition-colors sm:px-3 sm:text-xs ${
+                    isCurrent
+                      ? 'bg-[#740001] text-[#f4e8c1] shadow-[0_0_12px_rgba(212,175,55,0.35)] ring-1 ring-[#d4af37]/70'
+                      : 'text-[#f4e8c1]/75 hover:bg-[#d4af37]/15 hover:text-[#f2d572]'
+                  }`}
+                >
+                  <span className="hidden sm:inline">{page.label}</span>
+                  <span className="sm:hidden">{page.shortLabel}</span>
+                </button>
+              );
+            })}
           </motion.nav>
         )}
       </AnimatePresence>
@@ -186,7 +202,7 @@ export function App() {
         )}
       </AnimatePresence>
 
-      {/* Stage 2: Pure Birthday Celebration */}
+      {/* Stage 2: Multi-Page Birthday Celebration (Non-Stop Background Music) */}
       {stage !== 'entrance' && (
         <motion.main
           initial={
@@ -207,15 +223,82 @@ export function App() {
           }}
           className={stage === 'dismissed' ? 'pointer-events-none select-none' : ''}
         >
-          <HeroSection onOpenCinema={() => setCinemaOpen(true)} />
-          <MainTrioSection onCardInteract={handleTrioInteract} />
-          <BirthdayDecreeSection />
-          <BirthdayCakeSection onLightCandles={handleLightCandles} />
-          <LastWishAudioSection
-            onVoiceStart={() => magicalAudio.pauseForVoiceWish()}
-            onVoiceStop={() => magicalAudio.resumeAfterVoiceWish()}
-          />
-          <ClosingLetterFooter onMischiefManaged={handleMischiefManaged} />
+          <AnimatePresence mode="wait">
+            {activePage === 'hero' && (
+              <motion.div
+                key="page-hero"
+                initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 18, filter: 'blur(6px)' }}
+                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -18, filter: 'blur(6px)' }}
+                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <HeroSection
+                  onOpenCinema={() => setCinemaOpen(true)}
+                  onNextPage={() => navigateToPage('spellbook')}
+                />
+              </motion.div>
+            )}
+
+            {activePage === 'spellbook' && (
+              <motion.div
+                key="page-spellbook"
+                initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 18, filter: 'blur(6px)' }}
+                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -18, filter: 'blur(6px)' }}
+                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <SpellbookWishesSection
+                  onPageTurn={handleBookPageTurn}
+                  onBackToHero={() => navigateToPage('hero')}
+                  onContinueToCake={() => navigateToPage('cake')}
+                />
+              </motion.div>
+            )}
+
+            {activePage === 'cake' && (
+              <motion.div
+                key="page-cake"
+                initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 18, filter: 'blur(6px)' }}
+                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -18, filter: 'blur(6px)' }}
+                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <BirthdayCakeSection
+                  onLightCandles={handleLightCandles}
+                  onPrevPage={() => navigateToPage('spellbook')}
+                  onNextPage={() => navigateToPage('finale')}
+                />
+              </motion.div>
+            )}
+
+            {activePage === 'finale' && (
+              <motion.div
+                key="page-finale"
+                initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 18, filter: 'blur(6px)' }}
+                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -18, filter: 'blur(6px)' }}
+                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                className="pt-12"
+              >
+                <LastWishAudioSection
+                  onVoiceStart={() => magicalAudio.pauseForVoiceWish()}
+                  onVoiceStop={() => magicalAudio.resumeAfterVoiceWish()}
+                />
+
+                <div className="mx-auto mb-4 flex justify-center">
+                  <MagneticButton
+                    onClick={() => navigateToPage('cake')}
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#d4af37]/40 bg-[#131823]/75 px-5 py-2 font-display text-xs font-semibold tracking-[0.15em] text-[#f4e8c1]/85 uppercase transition-colors hover:border-[#f2d572]"
+                  >
+                    <ChevronLeft className="h-4 w-4 text-[#d4af37]" />
+                    <span>Back to Birthday Cake</span>
+                  </MagneticButton>
+                </div>
+
+                <ClosingLetterFooter onMischiefManaged={handleMischiefManaged} />
+              </motion.div>
+            )}
+          </AnimatePresence>
         </motion.main>
       )}
 
