@@ -425,7 +425,7 @@ export const BirthdayCakeSection: React.FC<BirthdayCakeSectionProps> = ({
                 onClick={onNextPage}
                 className="animate-gold-glow inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#d4af37] bg-gradient-to-r from-[#740001] to-[#8f0c0e] px-6 py-2.5 font-display text-xs font-bold tracking-[0.15em] text-[#f4e8c1] uppercase shadow-lg transition-colors hover:border-[#f2d572]"
               >
-                <span>Next: Final Voice Wish</span>
+                <span>Next: Special Wishes</span>
                 <ChevronRight className="h-4 w-4 text-[#f2d572]" />
               </MagneticButton>
             )}

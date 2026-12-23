@@ -1,14 +1,13 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Sparkles, X, ChevronLeft } from 'lucide-react';
 import { magicalAudio } from './utils/magicalAudio';
 import { MagicalAtmosphere } from './components/MagicalAtmosphere';
-import { AudioToggle } from './components/AudioToggle';
 import { EnchantedEntrance } from './components/EnchantedEntrance';
 import { HeroSection } from './components/HeroSection';
-import { SpecialBirthdayWishesSection } from './components/SpecialBirthdayWishesSection';
 import { SpellbookWishesSection } from './components/SpellbookWishesSection';
 import { BirthdayCakeSection } from './components/BirthdayCakeSection';
+import { SpecialBirthdayWishesSection } from './components/SpecialBirthdayWishesSection';
 import { LastWishAudioSection } from './components/LastWishAudioSection';
 import {
   ClosingLetterFooter,
@@ -24,13 +23,14 @@ import {
 import { HER_NAME } from './data/storyContent';
 
 type SiteStage = 'entrance' | 'story' | 'dismissed';
-type PageId = 'hero' | 'spellbook' | 'cake' | 'finale';
+type PageId = 'hero' | 'spellbook' | 'cake' | 'wishes' | 'finale';
 
 const PAGES: Array<{ id: PageId; label: string; shortLabel: string }> = [
-  { id: 'hero', label: '1. Welcome', shortLabel: '1. Welcome' },
+  { id: 'hero', label: '1. Welcome', shortLabel: '1. Start' },
   { id: 'spellbook', label: '2. Spellbook', shortLabel: '2. Book' },
   { id: 'cake', label: '3. Cake Spell', shortLabel: '3. Cake' },
-  { id: 'finale', label: '4. Final Wish', shortLabel: '4. Wish' },
+  { id: 'wishes', label: '4. Special Wishes', shortLabel: '4. Wishes' },
+  { id: 'finale', label: '5. Last Wish', shortLabel: '5. Last Wish' },
 ];
 
 function useFormattedClock() {
@@ -57,23 +57,16 @@ function useFormattedClock() {
 export function App() {
   const [stage, setStage] = useState<SiteStage>('entrance');
   const [activePage, setActivePage] = useState<PageId>('hero');
-  const [isAudioOn, setIsAudioOn] = useState(false);
-  const [isMuted, setIsMuted] = useState(false);
   const [cinemaOpen, setCinemaOpen] = useState(false);
   const { dateLabel, timeLabel } = useFormattedClock();
   const shouldReduceMotion = useReducedMotion();
+  const navTabRefs = useRef<Partial<Record<PageId, HTMLButtonElement | null>>>({});
 
+  // Non-stop locked-on background music: auto-attempts play and unlocks on very first gesture
   useEffect(() => {
-    const unsubscribe = magicalAudio.subscribe((playing) => {
-      setIsAudioOn(playing);
-      setIsMuted(magicalAudio.getUserMuted());
-    });
-
     magicalAudio.ensurePlaying();
 
-    const unlockOnFirstGesture = (e: Event) => {
-      const target = e.target as HTMLElement | null;
-      if (target?.closest('#audio-toggle-btn')) return;
+    const unlockOnFirstGesture = () => {
       magicalAudio.ensurePlaying();
     };
 
@@ -81,32 +74,26 @@ export function App() {
     window.addEventListener('keydown', unlockOnFirstGesture, { passive: true });
 
     return () => {
-      unsubscribe();
       window.removeEventListener('pointerdown', unlockOnFirstGesture);
       window.removeEventListener('keydown', unlockOnFirstGesture);
     };
   }, []);
 
+  // Automatically glide the top chapter bar to center the active page pill
+  useEffect(() => {
+    if (stage !== 'story' || cinemaOpen) return;
+    const activeBtn = navTabRefs.current[activePage];
+    activeBtn?.scrollIntoView({
+      behavior: 'smooth',
+      inline: 'center',
+      block: 'nearest',
+    });
+  }, [activePage, stage, cinemaOpen]);
+
   const navigateToPage = (page: PageId) => {
     setActivePage(page);
     magicalAudio.playCardFlip();
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleJumpToSpecialWishes = () => {
-    magicalAudio.playCardFlip();
-    const delayMs = activePage === 'hero' ? 40 : 480;
-    setActivePage('hero');
-    window.setTimeout(() => {
-      const el = document.getElementById('special-wishes');
-      el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, delayMs);
-  };
-
-  const handleToggleAudio = () => {
-    const enabled = magicalAudio.toggle();
-    setIsAudioOn(enabled);
-    setIsMuted(magicalAudio.getUserMuted());
   };
 
   const handleSealClick = () => {
@@ -144,6 +131,9 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const activeIdx = PAGES.findIndex((p) => p.id === activePage);
+  const progressFraction = (activeIdx + 1) / PAGES.length;
+
   return (
     <div className="relative min-h-screen w-full overflow-x-clip bg-[#0b0e14] text-[#f4e8c1]">
       {/* 60fps Canvas Living Sky (stars brighten during Mischief Managed) */}
@@ -158,14 +148,7 @@ export function App() {
       {/* Edge-Gliding Real Flapping Owl */}
       <ScrollGlidingOwl visible={stage === 'story' && !cinemaOpen} />
 
-      {/* Optional Ambient Audio Toggle */}
-      <AudioToggle
-        isAudioOn={isAudioOn}
-        isMuted={isMuted}
-        onToggle={handleToggleAudio}
-      />
-
-      {/* Multi-Page Chapter Navigation Bar */}
+      {/* Auto-Moving Centered Chapter Bar (no stop/mute audio button anywhere!) */}
       <AnimatePresence>
         {stage === 'story' && !cinemaOpen && (
           <motion.nav
@@ -174,38 +157,53 @@ export function App() {
             exit={{ opacity: 0, y: -16 }}
             transition={{ duration: 0.45, delay: 0.15 }}
             aria-label="Birthday pages"
-            className="fixed top-4 left-3 z-40 flex max-w-[calc(100vw-130px)] items-center gap-1 overflow-x-auto rounded-full border border-[#d4af37]/35 bg-[#0b0e14]/92 px-2.5 py-1.5 sm:top-5 sm:left-6 sm:max-w-none sm:bg-[#0b0e14]/80 sm:px-3 sm:backdrop-blur-md"
+            className="fixed top-3.5 left-1/2 z-40 w-[calc(100vw-24px)] max-w-2xl -translate-x-1/2 overflow-hidden rounded-full border border-[#d4af37]/40 bg-[#0b0e14]/94 shadow-[0_8px_28px_rgba(0,0,0,0.6)] sm:top-5 sm:w-auto sm:bg-[#0b0e14]/82 sm:backdrop-blur-md"
           >
-            <span className="mr-1.5 hidden items-center gap-1.5 border-r border-[#d4af37]/25 pr-2.5 font-display text-xs font-bold tracking-widest text-[#d4af37] uppercase sm:flex">
-              <Sparkles className="h-3.5 w-3.5" />
-              Kaviya
-            </span>
-            {PAGES.map((page) => {
-              const isCurrent = activePage === page.id;
-              return (
-                <button
-                  key={page.id}
-                  type="button"
-                  onClick={() => navigateToPage(page.id)}
-                  className={`shrink-0 cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wider uppercase transition-colors sm:px-3 sm:text-xs ${
-                    isCurrent
-                      ? 'bg-[#740001] text-[#f4e8c1] shadow-[0_0_12px_rgba(212,175,55,0.35)] ring-1 ring-[#d4af37]/70'
-                      : 'text-[#f4e8c1]/75 hover:bg-[#d4af37]/15 hover:text-[#f2d572]'
-                  }`}
-                >
-                  <span className="hidden sm:inline">{page.label}</span>
-                  <span className="sm:hidden">{page.shortLabel}</span>
-                </button>
-              );
-            })}
-            <button
-              type="button"
-              onClick={handleJumpToSpecialWishes}
-              className="shrink-0 cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wider text-[#f2d572]/90 uppercase transition-colors hover:bg-[#d4af37]/15 hover:text-[#fff5d6] sm:px-3 sm:text-xs"
-            >
-              <span className="hidden sm:inline">Special Wishes</span>
-              <span className="sm:hidden">Guests</span>
-            </button>
+            <div className="flex items-center gap-1 overflow-x-auto px-2.5 py-1.5 [scrollbar-width:none] sm:px-3">
+              <span className="mr-1.5 hidden shrink-0 items-center gap-1.5 border-r border-[#d4af37]/25 pr-2.5 font-display text-xs font-bold tracking-widest text-[#d4af37] uppercase sm:flex">
+                <Sparkles className="h-3.5 w-3.5" />
+                Kaviya
+              </span>
+              {PAGES.map((page) => {
+                const isCurrent = activePage === page.id;
+                return (
+                  <button
+                    key={page.id}
+                    ref={(el) => {
+                      navTabRefs.current[page.id] = el;
+                    }}
+                    type="button"
+                    onClick={() => navigateToPage(page.id)}
+                    className={`relative shrink-0 cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wider uppercase transition-colors sm:px-3 sm:text-xs ${
+                      isCurrent
+                        ? 'text-[#f4e8c1]'
+                        : 'text-[#f4e8c1]/70 hover:text-[#f2d572]'
+                    }`}
+                  >
+                    {/* Smoothly sliding active chapter highlight pill */}
+                    {isCurrent && (
+                      <motion.span
+                        layoutId="active-chapter-pill"
+                        transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+                        className="absolute inset-0 -z-10 rounded-full bg-[#740001] shadow-[0_0_12px_rgba(212,175,55,0.4)] ring-1 ring-[#d4af37]/75"
+                      />
+                    )}
+                    <span className="hidden sm:inline">{page.label}</span>
+                    <span className="sm:hidden">{page.shortLabel}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Automatic Chapter Progress Rail Gliding Along Bottom of Top Bar */}
+            <div aria-hidden="true" className="h-[2px] w-full bg-[#1a2030]">
+              <motion.div
+                animate={{ scaleX: progressFraction }}
+                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                style={{ transformOrigin: 'left' }}
+                className="h-full w-full bg-gradient-to-r from-[#740001] via-[#d4af37] to-[#f2d572]"
+              />
+            </div>
           </motion.nav>
         )}
       </AnimatePresence>
@@ -221,14 +219,10 @@ export function App() {
         )}
       </AnimatePresence>
 
-      {/* Stage 2: Multi-Page Birthday Celebration (transform+opacity only on transitions for mobile smoothness) */}
+      {/* Stage 2: Multi-Page Birthday Celebration (Welcome -> Spellbook -> Cake -> Special Wishes -> Last Wish) */}
       {stage !== 'entrance' && (
         <motion.main
-          initial={
-            shouldReduceMotion
-              ? { opacity: 0 }
-              : { opacity: 0, scale: 0.94 }
-          }
+          initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
           animate={
             stage === 'dismissed'
               ? { opacity: 0, scale: 0.97 }
@@ -253,7 +247,6 @@ export function App() {
                   onOpenCinema={() => setCinemaOpen(true)}
                   onNextPage={() => navigateToPage('spellbook')}
                 />
-                <SpecialBirthdayWishesSection />
               </motion.div>
             )}
 
@@ -284,6 +277,21 @@ export function App() {
                 <BirthdayCakeSection
                   onLightCandles={handleLightCandles}
                   onPrevPage={() => navigateToPage('spellbook')}
+                  onNextPage={() => navigateToPage('wishes')}
+                />
+              </motion.div>
+            )}
+
+            {activePage === 'wishes' && (
+              <motion.div
+                key="page-wishes"
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -14 }}
+                transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <SpecialBirthdayWishesSection
+                  onPrevPage={() => navigateToPage('cake')}
                   onNextPage={() => navigateToPage('finale')}
                 />
               </motion.div>
@@ -296,7 +304,7 @@ export function App() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -14 }}
                 transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-                className="pt-12"
+                className="pt-14"
               >
                 <LastWishAudioSection
                   onVoiceStart={() => magicalAudio.pauseForVoiceWish()}
@@ -305,11 +313,11 @@ export function App() {
 
                 <div className="mx-auto mb-4 flex justify-center">
                   <MagneticButton
-                    onClick={() => navigateToPage('cake')}
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#d4af37]/40 bg-[#131823]/75 px-5 py-2 font-display text-xs font-semibold tracking-[0.15em] text-[#f4e8c1]/85 uppercase transition-colors hover:border-[#f2d572]"
+                    onClick={() => navigateToPage('wishes')}
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#d4af37]/40 bg-[#131823]/80 px-5 py-2 font-display text-xs font-semibold tracking-[0.15em] text-[#f4e8c1]/85 uppercase transition-colors hover:border-[#f2d572]"
                   >
                     <ChevronLeft className="h-4 w-4 text-[#d4af37]" />
-                    <span>Back to Birthday Cake</span>
+                    <span>Back to Special Wishes</span>
                   </MagneticButton>
                 </div>
 
@@ -331,10 +339,10 @@ export function App() {
         {cinemaOpen && (
           <motion.div
             key="hogwarts-cinema"
-            initial={{ opacity: 0, filter: 'blur(8px)' }}
-            animate={{ opacity: 1, filter: 'blur(0px)' }}
-            exit={{ opacity: 0, filter: 'blur(8px)' }}
-            transition={{ duration: 0.6 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.5 }}
             className="fixed inset-0 z-50 flex flex-col items-center justify-between bg-[#0b0e14] p-6"
           >
             <CinematicHogwartsFlight mode="cinema" />
@@ -349,12 +357,12 @@ export function App() {
             </div>
 
             <div className="relative z-10 mb-6 flex flex-col items-center gap-3">
-              <span className="rounded-full border border-[#d4af37]/30 bg-[#0b0e14]/70 px-4 py-1 text-xs font-medium tracking-[0.18em] text-[#f4e8c1]/80 uppercase backdrop-blur-sm">
+              <span className="rounded-full border border-[#d4af37]/30 bg-[#0b0e14]/70 px-4 py-1 text-xs font-medium tracking-[0.18em] text-[#f4e8c1]/80 uppercase">
                 Happy Birthday, {HER_NAME}!
               </span>
               <MagneticButton
                 onClick={() => setCinemaOpen(false)}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#d4af37]/70 bg-[#131823]/85 px-6 py-2.5 font-display text-xs font-bold tracking-[0.18em] text-[#f4e8c1] uppercase shadow-xl backdrop-blur-md transition-colors hover:border-[#f2d572] hover:bg-[#1c2333]"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#d4af37]/70 bg-[#131823]/90 px-6 py-2.5 font-display text-xs font-bold tracking-[0.18em] text-[#f4e8c1] uppercase shadow-xl transition-colors hover:border-[#f2d572] hover:bg-[#1c2333]"
               >
                 <X className="h-4 w-4 text-[#d4af37]" />
                 <span>Back to Celebration</span>

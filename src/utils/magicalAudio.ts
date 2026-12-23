@@ -1,8 +1,9 @@
 /**
- * Continuous Background Music Controller (./audio/theme.mp3) + Soft UI Chimes.
- * - Loops seamlessly and never restarts or stops across sections/stages.
+ * Non-Stop Background Music Controller (./audio/theme.mp3) + Soft UI Chimes.
+ * - Always ON (cannot be muted or stopped from UI).
+ * - Loops seamlessly and never restarts across pages/sections.
  * - Auto-unlocks on the very first interaction if browser blocks initial autoplay.
- * - Automatically resumes on tab focus/visibility return unless user explicitly muted.
+ * - Temporarily pauses only while a voice message plays, then resumes immediately.
  */
 
 type Listener = (playing: boolean) => void;
@@ -45,8 +46,11 @@ class MagicalAudioEngine {
     audio.addEventListener('play', () => {
       this.setPlayingState(true);
     });
+    // Keep playing continuously even if something tries to pause it outside a voice message
     audio.addEventListener('pause', () => {
-      if (this.userMuted) {
+      if (!this.pausedForVoiceWish && !document.hidden) {
+        void this.tryPlayBgm();
+      } else {
         this.setPlayingState(false);
       }
     });
@@ -87,7 +91,7 @@ class MagicalAudioEngine {
   }
 
   public getUserMuted(): boolean {
-    return this.userMuted;
+    return false;
   }
 
   private async tryPlayBgm(): Promise<boolean> {
@@ -132,20 +136,10 @@ class MagicalAudioEngine {
   }
 
   public toggle(): boolean {
-    this.initBackgroundTrack();
-    if (!this.bgm) return false;
-
-    if (this.isPlaying && !this.bgm.paused) {
-      this.userMuted = true;
-      this.bgm.pause();
-      this.setPlayingState(false);
-      return false;
-    } else {
-      this.userMuted = false;
-      this.setPlayingState(true);
-      void this.tryPlayBgm();
-      return true;
-    }
+    // Music is locked ON permanently per request; always ensure playback continues
+    this.userMuted = false;
+    void this.tryPlayBgm();
+    return true;
   }
 
   private ensureSfxContext(): AudioContext | null {
