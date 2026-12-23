@@ -6,6 +6,7 @@ import {
   Wand2,
   Trophy,
   Star,
+  Feather,
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
@@ -208,8 +209,10 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
   const [runKey, setRunKey] = useState(0);
   const timersRef = useRef<number[]>([]);
 
-  const guest = GUESTS[guestIdx];
-  const isLastGuest = guestIdx === GUESTS.length - 1;
+  const guest = GUESTS[Math.min(guestIdx, GUESTS.length - 1)];
+  const isTamilStep = guestIdx === GUESTS.length;
+  const totalSteps = GUESTS.length + 1;
+  const isLastStep = guestIdx === totalSteps - 1;
 
   const clearTimers = () => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -219,6 +222,13 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
   useEffect(() => {
     clearTimers();
     setRunKey((k) => k + 1);
+
+    if (isTamilStep) {
+      setIsWalking(false);
+      setShowWish(true);
+      magicalAudio.playAlohomora();
+      return;
+    }
 
     if (shouldReduceMotion) {
       setIsWalking(false);
@@ -243,16 +253,16 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
     timersRef.current.push(stopTimer);
 
     return () => clearTimers();
-  }, [guestIdx, shouldReduceMotion, guest.id]);
+  }, [guestIdx, shouldReduceMotion, guest.id, isTamilStep]);
 
   const handleSelectGuest = (idx: number) => {
-    if (idx < 0 || idx >= GUESTS.length) return;
+    if (idx < 0 || idx >= totalSteps) return;
     setGuestIdx(idx);
     magicalAudio.playCardFlip();
   };
 
   const handleNextGuest = () => {
-    if (!isLastGuest) {
+    if (!isLastStep) {
       setGuestIdx((i) => i + 1);
       magicalAudio.playCardFlip();
     } else if (onNextPage) {
@@ -294,7 +304,9 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
       <div className="mx-auto mb-6 flex max-w-xl flex-col items-center text-center">
         <span className="inline-flex items-center gap-2 rounded-full border border-[#d4af37]/38 bg-[#131823]/92 px-4 py-1 text-xs font-semibold tracking-[0.2em] text-[#d4af37] uppercase">
           <Sparkles className="h-3.5 w-3.5 text-[#f2d572]" />
-          Guest {guestIdx + 1} of {GUESTS.length}
+          {isTamilStep
+            ? `Wish ${totalSteps} of ${totalSteps} • தமிழ் வாழ்த்து`
+            : `Guest ${guestIdx + 1} of ${totalSteps}`}
         </span>
 
         <h2
@@ -304,7 +316,7 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
           Special Birthday Wishes
         </h2>
 
-        {/* Progress Step Dots: 1. Harry -> 2. Snape -> 3. Ronaldo -> 4. Ajith */}
+        {/* Progress Step Dots: 1. Harry -> 2. Snape -> 3. Ronaldo -> 4. Ajith -> 5. தமிழ் */}
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
           {GUESTS.map((g, idx) => {
             const isCurrent = idx === guestIdx;
@@ -323,13 +335,62 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
               </button>
             );
           })}
+          <button
+            type="button"
+            onClick={() => handleSelectGuest(GUESTS.length)}
+            className={`cursor-pointer rounded-full border px-3 py-1 font-display text-[11px] font-bold tracking-wider uppercase transition-colors ${
+              isTamilStep
+                ? 'border-[#d4af37] bg-[#740001] text-[#f4e8c1]'
+                : 'border-[#d4af37]/30 bg-[#131823]/80 text-[#f4e8c1]/65 hover:border-[#d4af37]/70 hover:text-[#f2d572]'
+            }`}
+          >
+            5. தமிழ்
+          </button>
         </div>
       </div>
 
       {/* ================================================================= */}
-      {/* SINGLE-CHARACTER STAGE (Strictly One Character at a Time!)         */}
+      {/* SINGLE-STAGE: ONE CHARACTER AT A TIME, THEN WARM TAMIL NOTE CARD  */}
       {/* ================================================================= */}
       <AnimatePresence mode="wait">
+        {isTamilStep ? (
+          <motion.div
+            key="tamil-birthday-note"
+            initial={{ opacity: 0, y: 18, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -14 }}
+            transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+            className="parchment-surface relative mx-auto my-6 w-full max-w-xl rounded-3xl border-2 border-[#d4af37]/85 px-6 py-8 text-center shadow-[0_22px_55px_rgba(0,0,0,0.65)] sm:px-10 sm:py-10"
+          >
+            <div className="pointer-events-none absolute inset-3 rounded-2xl border border-[#740001]/20" />
+
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#740001]/35 bg-[#740001]/10 px-4 py-1 text-xs font-bold tracking-[0.14em] text-[#740001] uppercase">
+              <Feather className="h-3.5 w-3.5" />
+              {SPECIAL_WISHES_CONTENT.tamilNote.badge}
+            </span>
+
+            <h3 className="mt-5 text-2xl font-bold leading-snug text-[#740001] sm:text-3xl">
+              {SPECIAL_WISHES_CONTENT.tamilNote.headline}
+            </h3>
+
+            <div className="mt-4 space-y-3 text-base font-medium leading-relaxed text-[#2b1d12] sm:text-lg">
+              {SPECIAL_WISHES_CONTENT.tamilNote.lines.map((line, i) => (
+                <motion.p
+                  key={line}
+                  initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.45, delay: 0.16 + i * 0.22 }}
+                >
+                  {line}
+                </motion.p>
+              ))}
+            </div>
+
+            <p className="font-body mt-5 border-t border-[#573d27]/20 pt-4 text-sm italic text-[#573d27] sm:text-base">
+              {SPECIAL_WISHES_CONTENT.tamilNote.transliteration}
+            </p>
+          </motion.div>
+        ) : (
         <motion.div
           key={`${guest.id}-${runKey}`}
           initial={{ opacity: 0 }}
@@ -551,6 +612,7 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
             <span>Replay Entry</span>
           </button>
         </motion.div>
+        )}
       </AnimatePresence>
 
       {/* Step Navigation */}
@@ -561,7 +623,7 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
             className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#d4af37]/45 bg-[#131823]/92 px-5 py-2.5 font-display text-xs font-bold tracking-[0.15em] text-[#f4e8c1] uppercase hover:border-[#f2d572]"
           >
             <ChevronLeft className="h-4 w-4 text-[#d4af37]" />
-            <span>Previous Guest</span>
+            <span>Previous</span>
           </MagneticButton>
         ) : onPrevPage ? (
           <MagneticButton
@@ -580,7 +642,11 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
           className="animate-gold-glow inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#d4af37] bg-gradient-to-r from-[#740001] via-[#8f0c0e] to-[#740001] px-6 py-3 font-display text-xs font-bold tracking-[0.16em] text-[#f4e8c1] uppercase hover:border-[#f2d572] sm:text-sm"
         >
           <span>
-            {isLastGuest ? 'Next: Cake Spell' : `Next: ${GUESTS[guestIdx + 1].name.split(' ')[0]}`}
+            {isLastStep
+              ? 'Next: Cake Spell'
+              : guestIdx === GUESTS.length - 1
+                ? 'Next: தமிழ் வாழ்த்து'
+                : `Next: ${GUESTS[guestIdx + 1].name.split(' ')[0]}`}
           </span>
           <ChevronRight className="h-4 w-4 text-[#f2d572]" />
         </MagneticButton>
