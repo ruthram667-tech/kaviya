@@ -112,7 +112,12 @@ const GUESTS: GuestConfig[] = [
     label: SPECIAL_WISHES_CONTENT.ajith.label,
     message: SPECIAL_WISHES_CONTENT.ajith.message,
     enterFrom: 'right',
-    realPhotoSrc: './images/ajith-real.png',
+    frames: [
+      './images/ajith-walk-1.png',
+      './images/ajith-walk-2.png',
+      './images/ajith-walk-3.png',
+      './images/ajith-walk-4.png',
+    ],
     badgeClass: 'border-[#d4af37]/50 bg-[#172033] text-[#f4e8c1]',
     glowGradient:
       'radial-gradient(ellipse at center, rgba(164, 184, 214, 0.34) 0%, rgba(212, 175, 55, 0.16) 46%, transparent 74%)',
