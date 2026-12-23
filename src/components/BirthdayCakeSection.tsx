@@ -146,11 +146,11 @@ export const BirthdayCakeSection: React.FC<BirthdayCakeSectionProps> = ({
         </div>
 
         <div className="relative mx-auto max-w-2xl overflow-hidden rounded-3xl border-2 border-[#d4af37]/60 bg-gradient-to-b from-[#161d2c]/95 via-[#101521]/95 to-[#0b0e14]/95 px-5 py-8 text-center shadow-[0_24px_70px_rgba(0,0,0,0.75)] sm:px-10 sm:py-11">
-          {/* Hidden optional custom spell audio element */}
+          {/* Hidden Expecto Patronum custom spell voice clip */}
           <audio
             ref={spellAudioRef}
             src={BIRTHDAY_CAKE_CONTENT.spellAudioSrc}
-            preload="none"
+            preload="auto"
             playsInline
           />
 
