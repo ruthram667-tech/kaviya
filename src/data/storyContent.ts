@@ -234,139 +234,94 @@ export const SPECIAL_WISHES_CONTENT = {
 };
 
 // ----------------------------------------------------------------------------
-// 8. FRIENDLY-JOKE BIRTHDAY QUIZ
+// 8. FRIENDLY QUIRKY QUIZ (3 Random Casual Questions — NO HP Trivia!)
 // ----------------------------------------------------------------------------
 export interface QuizQuestion {
   id: string;
-  judge: 'Harry' | 'Hermione' | 'Snape';
+  vibeTag: string;
   question: string;
   options: Array<{
     label: string;
+    shortTag: string;
     reaction: string;
-    points: number;
   }>;
 }
 
 export const FUN_QUIZ_CONTENT = {
-  eyebrow: 'Hogwarts Common Room Quiz',
-  title: 'Friendly Birthday Quiz',
+  eyebrow: 'Quick Vibe Check • Just 3 Questions',
+  title: 'Before You Enter...',
   subtitle:
-    'Five completely scientific, mildly chaotic questions for Kaviya—don\'t worry, every answer scores smiles!',
+    'Answer 3 totally serious (not serious at all) questions so the birthday committee can check your vibe.',
   questions: [
     {
       id: 'q1',
-      judge: 'Harry' as const,
-      question: 'Official birthday rule #1: How big should Kaviya\'s cake slice be?',
+      vibeTag: 'Life Check',
+      question: 'Be honest: how is your life going right now?',
       options: [
         {
-          label: 'Tiny polite corner piece',
-          reaction: 'Objection! Rejected by Hogwarts Law. Try again mentally—grab double!',
-          points: 1,
+          label: 'Smooth like butter, zero stress',
+          shortTag: 'Smooth Sailor',
+          reaction: 'Suspiciously peaceful... either you are thriving or you forgot a deadline!',
         },
         {
-          label: 'Half the cake (for science)',
-          reaction: 'Peak Gryffindor bravery! Harry officially approves this strategy.',
-          points: 2,
+          label: 'Controlled chaos, mostly snacks & vibes',
+          shortTag: 'Snack-Powered',
+          reaction: 'Elite life strategy. Keep the snack shelf stocked at all times.',
         },
         {
-          label: 'Just take the whole box and guard it',
-          reaction: 'Legend status unlocked. Even Hagrid is impressed.',
-          points: 2,
+          label: 'Just vibing and hoping for good plot twists',
+          shortTag: 'Main Character',
+          reaction: 'Respect. Good plot twists are officially booked for your birthday year!',
         },
       ],
     },
     {
       id: 'q2',
-      judge: 'Hermione' as const,
-      question: 'If Monday shows up uninvited on your birthday, what spell do you cast?',
+      vibeTag: 'Honesty Check',
+      question: 'Are you actually doing good, or just really good at pretending?',
       options: [
         {
-          label: '"Expelliarmus Monday!"',
-          reaction: 'Crisp pronunciation! Top marks in Defense Against Boring Days.',
-          points: 2,
+          label: 'Actually doing great today!',
+          shortTag: 'Genuinely Thriving',
+          reaction: 'Love that energy! Keep protecting that smile all year long.',
         },
         {
-          label: 'Pretend my phone has zero signal all day',
-          reaction: 'Surprisingly effective Muggle magic. Approved!',
-          points: 2,
+          label: '80% pretending, 20% good playlist',
+          shortTag: 'Playlist Survivor',
+          reaction: 'Fair enough — a fire playlist honestly fixes half of life anyway.',
         },
         {
-          label: 'Hand it to Snape to deal with',
-          reaction: 'Poor Monday never stood a chance. Brilliant delegation.',
-          points: 2,
+          label: 'My lawyer advised me not to answer',
+          shortTag: 'Top Secret',
+          reaction: 'Smartest defense ever recorded. Case dismissed — go eat cake!',
         },
       ],
     },
     {
       id: 'q3',
-      judge: 'Snape' as const,
-      question: 'Snape asks: What is the true secret ingredient in a great birthday?',
+      vibeTag: 'Birthday Plan',
+      question: 'What is your honest plan for today?',
       options: [
         {
-          label: 'Good food & zero alarms',
-          reaction: '"Obviously... the only correct textbook answer." +10 points.',
-          points: 2,
+          label: 'Cake first, responsibilities next century',
+          shortTag: 'Cake CEO',
+          reaction: 'Finally, someone with real executive priorities!',
         },
         {
-          label: 'Non-stop laughs with favorite people',
-          reaction: '"Marginally sentimental... yet undeniably accurate. Fine, +10 points."',
-          points: 2,
+          label: 'Laugh hard, nap twice, reply late',
+          shortTag: 'Luxury Mode',
+          reaction: 'A+ birthday schedule. Zero complaints from management.',
         },
         {
-          label: 'Dramatic entrance like a movie star',
-          reaction: '"Bold choice. Just try not to trip on your cloak." +8 points.',
-          points: 1,
-        },
-      ],
-    },
-    {
-      id: 'q4',
-      judge: 'Harry' as const,
-      question: 'Quick! Who should deliver your birthday gift next year?',
-      options: [
-        {
-          label: 'Hedwig the snowy owl',
-          reaction: 'Classic choice! Fast delivery, slight chance of dropping frosting.',
-          points: 2,
-        },
-        {
-          label: 'Ronaldo doing a "SIUUU" drop-off',
-          reaction: 'World-record celebration in the living room guaranteed!',
-          points: 2,
-        },
-        {
-          label: 'Ajith riding in calmly on a bike',
-          reaction: 'Maximum swag level reached. Crowd goes wild!',
-          points: 2,
-        },
-      ],
-    },
-    {
-      id: 'q5',
-      judge: 'Hermione' as const,
-      question: 'Final question: How awesome is Kaviya officially rated today?',
-      options: [
-        {
-          label: '10/10 — zero debates allowed',
-          reaction: 'Mathematically verified! Case closed.',
-          points: 2,
-        },
-        {
-          label: '100/10 with bonus frosting',
-          reaction: 'Exceeds Expectations — Straight O+ on every exam!',
-          points: 2,
-        },
-        {
-          label: 'Too iconic to fit on a chart',
-          reaction: 'Correct! Even the Hogwarts library ran out of paper.',
-          points: 2,
+          label: 'Act chill while secretly expecting treats',
+          shortTag: 'Quietly Iconic',
+          reaction: 'Caught red-handed! Good news: you definitely earned the treats.',
         },
       ],
     },
   ] satisfies QuizQuestion[],
-  resultBadgeTitle: 'Certified Chief Wizard of Smiles',
-  resultNote:
-    'Whether you scored polite laughs or maximum chaos, you passed with flying gold sparks. Now go light those candles!',
+  resultBadgeTitle: 'Official Vibe Check Report',
+  enterButtonLabel: 'Enter the Birthday Celebration',
 };
 
 // ----------------------------------------------------------------------------

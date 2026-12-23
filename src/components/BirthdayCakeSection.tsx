@@ -417,7 +417,7 @@ export const BirthdayCakeSection: React.FC<BirthdayCakeSectionProps> = ({
                 className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#d4af37]/45 bg-[#131823]/90 px-5 py-2.5 font-display text-xs font-bold tracking-[0.15em] text-[#f4e8c1] uppercase transition-colors hover:border-[#f2d572]"
               >
                 <ChevronLeft className="h-4 w-4 text-[#d4af37]" />
-                <span>Back to Quiz</span>
+                <span>Back to Special Wishes</span>
               </MagneticButton>
             ) : (
               <div />

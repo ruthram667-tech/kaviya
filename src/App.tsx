@@ -4,11 +4,10 @@ import { Sparkles, X, ChevronLeft } from 'lucide-react';
 import { magicalAudio } from './utils/magicalAudio';
 import { MagicalAtmosphere } from './components/MagicalAtmosphere';
 import { EnchantedEntrance } from './components/EnchantedEntrance';
-import { HeroSection } from './components/HeroSection';
-import { SpellbookWishesSection } from './components/SpellbookWishesSection';
-import { BirthdayCakeSection } from './components/BirthdayCakeSection';
-import { SpecialBirthdayWishesSection } from './components/SpecialBirthdayWishesSection';
 import { FunQuizSection } from './components/FunQuizSection';
+import { HeroSection } from './components/HeroSection';
+import { SpecialBirthdayWishesSection } from './components/SpecialBirthdayWishesSection';
+import { BirthdayCakeSection } from './components/BirthdayCakeSection';
 import { LastWishAudioSection } from './components/LastWishAudioSection';
 import {
   ClosingLetterFooter,
@@ -23,16 +22,14 @@ import {
 } from './components/ScrollEffects';
 import { HER_NAME } from './data/storyContent';
 
-type SiteStage = 'entrance' | 'story' | 'dismissed';
-type PageId = 'hero' | 'spellbook' | 'wishes' | 'quiz' | 'cake' | 'finale';
+type SiteStage = 'entrance' | 'quiz' | 'story' | 'dismissed';
+type PageId = 'hero' | 'wishes' | 'cake' | 'finale';
 
 const PAGES: Array<{ id: PageId; label: string; shortLabel: string }> = [
-  { id: 'hero', label: '1. Welcome', shortLabel: '1. Start' },
-  { id: 'spellbook', label: '2. Spellbook', shortLabel: '2. Book' },
-  { id: 'wishes', label: '3. Wishes', shortLabel: '3. Wishes' },
-  { id: 'quiz', label: '4. Fun Quiz', shortLabel: '4. Quiz' },
-  { id: 'cake', label: '5. Cake', shortLabel: '5. Cake' },
-  { id: 'finale', label: '6. Last Wish', shortLabel: '6. Last' },
+  { id: 'hero', label: '1. Welcome', shortLabel: '1. Welcome' },
+  { id: 'wishes', label: '2. Special Wishes', shortLabel: '2. Wishes' },
+  { id: 'cake', label: '3. Cake Spell', shortLabel: '3. Cake' },
+  { id: 'finale', label: '4. Final Wish', shortLabel: '4. Final' },
 ];
 
 function useFormattedClock() {
@@ -102,19 +99,18 @@ export function App() {
     magicalAudio.playWaxCrack();
   };
 
-  const handleUnlock = () => {
+  // Step 1 -> Step 2: Wax Seal opens directly into the 3-question Fun Quiz!
+  const handleUnlockToQuiz = () => {
     magicalAudio.playAlohomora();
-    setStage('story');
-    setActivePage('hero');
+    setStage('quiz');
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
-  const handleBookPageTurn = (isSnapePage: boolean) => {
-    if (isSnapePage) {
-      magicalAudio.playSnapeNote();
-    } else {
-      magicalAudio.playCardFlip();
-    }
+  // Step 2 -> Step 3: Fun Quiz completes and transitions into the Welcome Page!
+  const handleQuizComplete = () => {
+    setStage('story');
+    setActivePage('hero');
+    window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   const handleLightCandles = () => {
@@ -157,9 +153,9 @@ export function App() {
             initial={{ opacity: 0, y: -16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -16 }}
-            transition={{ duration: 0.45, delay: 0.15 }}
+            transition={{ duration: 0.4, delay: 0.12 }}
             aria-label="Birthday pages"
-            className="fixed top-3.5 left-1/2 z-40 w-[calc(100vw-24px)] max-w-2xl -translate-x-1/2 overflow-hidden rounded-full border border-[#d4af37]/40 bg-[#0b0e14]/94 shadow-[0_8px_28px_rgba(0,0,0,0.6)] sm:top-5 sm:w-auto sm:bg-[#0b0e14]/82 sm:backdrop-blur-md"
+            className="fixed top-3.5 left-1/2 z-40 w-[calc(100vw-24px)] max-w-2xl -translate-x-1/2 overflow-hidden rounded-full border border-[#d4af37]/40 bg-[#0b0e14]/94 shadow-[0_8px_28px_rgba(0,0,0,0.6)] sm:top-5 sm:w-auto sm:bg-[#0b0e14]/84 sm:backdrop-blur-md"
           >
             <div className="flex items-center gap-1 overflow-x-auto px-2.5 py-1.5 [scrollbar-width:none] sm:px-3">
               <span className="mr-1.5 hidden shrink-0 items-center gap-1.5 border-r border-[#d4af37]/25 pr-2.5 font-display text-xs font-bold tracking-widest text-[#d4af37] uppercase sm:flex">
@@ -182,12 +178,11 @@ export function App() {
                         : 'text-[#f4e8c1]/70 hover:text-[#f2d572]'
                     }`}
                   >
-                    {/* Smoothly sliding active chapter highlight pill */}
                     {isCurrent && (
                       <motion.span
                         layoutId="active-chapter-pill"
                         transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-                        className="absolute inset-0 -z-10 rounded-full bg-[#740001] shadow-[0_0_12px_rgba(212,175,55,0.4)] ring-1 ring-[#d4af37]/75"
+                        className="absolute inset-0 -z-10 rounded-full bg-[#740001] ring-1 ring-[#d4af37]/75"
                       />
                     )}
                     <span className="hidden sm:inline">{page.label}</span>
@@ -201,7 +196,7 @@ export function App() {
             <div aria-hidden="true" className="h-[2px] w-full bg-[#1a2030]">
               <motion.div
                 animate={{ scaleX: progressFraction }}
-                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                 style={{ transformOrigin: 'left' }}
                 className="h-full w-full bg-gradient-to-r from-[#740001] via-[#d4af37] to-[#f2d572]"
               />
@@ -210,28 +205,41 @@ export function App() {
         )}
       </AnimatePresence>
 
-      {/* Stage 1: Wax Seal Entrance */}
+      {/* Step 1: Wax Seal Entrance */}
       <AnimatePresence mode="wait">
         {stage === 'entrance' && (
           <EnchantedEntrance
             key="entrance"
             onSealClick={handleSealClick}
-            onUnlock={handleUnlock}
+            onUnlock={handleUnlockToQuiz}
           />
+        )}
+
+        {/* Step 2: 3-Question Casual Fun Quiz (right after opening the seal!) */}
+        {stage === 'quiz' && (
+          <motion.div
+            key="stage-quiz"
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 1.03 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <FunQuizSection onComplete={handleQuizComplete} />
+          </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Stage 2: Multi-Page Birthday Celebration (Welcome -> Spellbook -> Cake -> Special Wishes -> Last Wish) */}
-      {stage !== 'entrance' && (
+      {/* Step 3 -> 4 -> 5: Welcome -> One-by-One Wishes -> Cake Spell -> Final Wish */}
+      {(stage === 'story' || stage === 'dismissed') && (
         <motion.main
-          initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
+          initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
           animate={
             stage === 'dismissed'
               ? { opacity: 0, scale: 0.97 }
               : { opacity: 1, scale: 1 }
           }
           transition={{
-            duration: stage === 'dismissed' ? 1.1 : 0.7,
+            duration: stage === 'dismissed' ? 1.0 : 0.55,
             ease: [0.22, 1, 0.36, 1],
           }}
           className={stage === 'dismissed' ? 'pointer-events-none select-none' : ''}
@@ -240,30 +248,14 @@ export function App() {
             {activePage === 'hero' && (
               <motion.div
                 key="page-hero"
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -14 }}
-                transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <HeroSection
-                  onOpenCinema={() => setCinemaOpen(true)}
-                  onNextPage={() => navigateToPage('spellbook')}
-                />
-              </motion.div>
-            )}
-
-            {activePage === 'spellbook' && (
-              <motion.div
-                key="page-spellbook"
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
               >
-                <SpellbookWishesSection
-                  onPageTurn={handleBookPageTurn}
-                  onBackToHero={() => navigateToPage('hero')}
-                  onContinueToCake={() => navigateToPage('wishes')}
+                <HeroSection
+                  onOpenCinema={() => setCinemaOpen(true)}
+                  onNextPage={() => navigateToPage('wishes')}
                 />
               </motion.div>
             )}
@@ -277,22 +269,7 @@ export function App() {
                 transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
               >
                 <SpecialBirthdayWishesSection
-                  onPrevPage={() => navigateToPage('spellbook')}
-                  onNextPage={() => navigateToPage('quiz')}
-                />
-              </motion.div>
-            )}
-
-            {activePage === 'quiz' && (
-              <motion.div
-                key="page-quiz"
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -12 }}
-                transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <FunQuizSection
-                  onPrevPage={() => navigateToPage('wishes')}
+                  onPrevPage={() => navigateToPage('hero')}
                   onNextPage={() => navigateToPage('cake')}
                 />
               </motion.div>
@@ -308,7 +285,7 @@ export function App() {
               >
                 <BirthdayCakeSection
                   onLightCandles={handleLightCandles}
-                  onPrevPage={() => navigateToPage('quiz')}
+                  onPrevPage={() => navigateToPage('wishes')}
                   onNextPage={() => navigateToPage('finale')}
                 />
               </motion.div>
@@ -359,7 +336,7 @@ export function App() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.5 }}
+            transition={{ duration: 0.45 }}
             className="fixed inset-0 z-50 flex flex-col items-center justify-between bg-[#0b0e14] p-6"
           >
             <CinematicHogwartsFlight mode="cinema" />
@@ -368,7 +345,7 @@ export function App() {
               <p className="font-body text-sm font-medium tracking-[0.22em] text-[#f4e8c1]/75 uppercase sm:text-base">
                 {dateLabel} • Royal Hogwarts Birthday Decree
               </p>
-              <p className="font-display mt-1 text-6xl font-bold tracking-wider text-[#f4e8c1]/85 drop-shadow-[0_4px_24px_rgba(0,0,0,0.7)] sm:text-7xl">
+              <p className="font-display mt-1 text-6xl font-bold tracking-wider text-[#f4e8c1]/85 sm:text-7xl">
                 {timeLabel}
               </p>
             </div>

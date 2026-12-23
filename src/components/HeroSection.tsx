@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
-import { Sparkles, ChevronRight, MapPin, ShieldCheck, Cake, Film, Headphones, BookOpen } from 'lucide-react';
+import { Sparkles, ChevronRight, MapPin, ShieldCheck, Cake, Film, Headphones } from 'lucide-react';
 import { HERO_CONTENT, EXPERIENCE_DISCLAIMERS } from '../data/storyContent';
 import { FloatingCandle } from './MagicalAtmosphere';
 import { SparkleConfettiBurst } from './SparkleConfettiBurst';
@@ -193,8 +193,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               onClick={onNextPage}
               className="animate-gold-glow inline-flex cursor-pointer items-center gap-2.5 rounded-full border-2 border-[#d4af37] bg-gradient-to-r from-[#740001] via-[#8f0c0e] to-[#740001] px-7 py-3.5 font-display text-xs font-bold tracking-[0.18em] text-[#f4e8c1] uppercase shadow-xl transition-colors hover:border-[#f2d572] sm:text-sm"
             >
-              <BookOpen className="h-4 w-4 text-[#f2d572]" />
-              <span>Open the Birthday Spellbook</span>
+              <Sparkles className="h-4 w-4 text-[#f2d572]" />
+              <span>Meet the Birthday Guests</span>
               <ChevronRight className="h-4 w-4 text-[#f2d572]" />
             </MagneticButton>
           )}
