@@ -130,10 +130,10 @@ export const BirthdayCakeSection: React.FC<BirthdayCakeSectionProps> = ({
     >
       <CinematicSectionReveal>
         <div className="mx-auto mb-8 max-w-2xl text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#d4af37]/35 bg-[#131823]/85 px-4 py-1 text-xs font-semibold tracking-[0.2em] text-[#d4af37] uppercase">
-            <Cake className="h-3.5 w-3.5" />
-            {BIRTHDAY_CAKE_CONTENT.eyebrow}
-          </span>
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#d4af37]/35 bg-[#131823]/85 px-4 py-1 text-xs font-semibold tracking-[0.2em] text-[#d4af37] uppercase">
+              <Cake className="h-3.5 w-3.5" />
+              {BIRTHDAY_CAKE_CONTENT.eyebrow} • Chapter 19
+            </span>
           <AnimatedLetterHeading
             text={BIRTHDAY_CAKE_CONTENT.title}
             as="h2"
@@ -419,7 +419,7 @@ export const BirthdayCakeSection: React.FC<BirthdayCakeSectionProps> = ({
                   exit={{ opacity: 0 }}
                   className="font-body text-base italic text-[#f4e8c1]/75 sm:text-lg"
                 >
-                  Tap below to summon Harry&apos;s wand and light Kaviya&apos;s candles!
+                  Tap below to cast Expecto Patronum &amp; light Kaviya&apos;s 19th birthday candles!
                 </motion.p>
               )}
             </AnimatePresence>

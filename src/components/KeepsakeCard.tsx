@@ -39,7 +39,7 @@ export const KeepsakeCard: React.FC<KeepsakeCardProps> = ({ quizTags }) => {
         </h3>
 
         <p className="mt-1 text-[11px] font-medium tracking-[0.16em] text-[#f4e8c1]/65 uppercase">
-          {dateString} • Platform 9¾ Edition
+          Chapter 19 • {dateString} • Platform 9¾ Edition
         </p>
 
         <div className="mt-4 h-px w-32 bg-gradient-to-r from-transparent via-[#d4af37]/60 to-transparent" />

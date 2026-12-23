@@ -161,8 +161,8 @@ export const BIRTHDAY_CAKE_CONTENT = {
   buttonLight: 'Cast Wand Fire & Light Candles',
   buttonBlow: 'Make a Wish & Blow Candles',
   buttonRelight: 'Cast Wand Fire Again',
-  castingLabel: 'Incendio! Sending fire from the wand...',
-  toastMessage: `"Happee Birthdae, ${HER_NAME}! May every wish on this cake come true—zero Mondays, maximum magic!"`,
+  castingLabel: 'Expecto Patronum! Lighting the candles...',
+  toastMessage: `"Happy 19th Birthday, ${HER_NAME}! May Chapter 19 bring endless smiles, zero Mondays, and pure magic!"`,
   blownMessage: 'Whoosh! Wish locked into the stars. Tap again anytime to relight!',
 };
 
@@ -340,6 +340,7 @@ export const CLOSING_FOOTER = {
   promptNote: 'Ready to tuck the parchment back into the night sky?',
   mischiefButtonText: 'Mischief Managed',
   snapeFinalPopupTitle: 'Final Birthday Sign-Off',
-  snapeFinalQuote: '"Dismissed. Enjoy your day."',
+  snapeQuestionLine: '"After all this time?"',
+  snapeFinalQuote: '"Always."',
   reopenButtonText: 'I Solemnly Swear... (Reopen Wishes)',
 };

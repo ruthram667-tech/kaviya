@@ -74,13 +74,13 @@ export const HogwartsBirthdayTicket: React.FC = () => {
                   Class
                 </span>
                 <span className="font-serif-ornate text-sm font-semibold italic text-[#f2d572]">
-                  VIP Birthday
+                  Chapter 19
                 </span>
               </div>
             </div>
 
             <div className="mt-2 flex items-center justify-between text-[10px] font-semibold tracking-[0.12em] text-[#f4e8c1]/85 uppercase">
-              <span>Zero Mondays</span>
+              <span>19th Birthday Special</span>
               <span className="inline-flex items-center gap-1 text-[#f2d572]">
                 <Sparkles className="h-2.5 w-2.5" />
                 Unlimited Cake
