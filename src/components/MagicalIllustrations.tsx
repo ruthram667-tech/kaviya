@@ -9,13 +9,40 @@ export const CharacterPortraitArt: React.FC<{
   const [imgFailed, setImgFailed] = useState(false);
 
   if (portraitUrl && portraitUrl.trim().length > 0 && !imgFailed) {
+    const isTransparentCutout = portraitUrl.includes('-walk-');
+    if (isTransparentCutout) {
+      return (
+        <div
+          className="relative flex h-full w-full items-end justify-center overflow-hidden"
+          style={{
+            background:
+              characterId === 'harry'
+                ? 'radial-gradient(ellipse at 50% 34%, #b22a2a 0%, #5c0a0d 55%, #1c080a 100%)'
+                : characterId === 'snape'
+                  ? 'radial-gradient(ellipse at 50% 38%, #245f39 0%, #102a1a 56%, #070d0a 100%)'
+                  : 'radial-gradient(ellipse at 50% 35%, #9e7420 0%, #4a330e 58%, #181006 100%)',
+          }}
+        >
+          <img
+            src={portraitUrl}
+            alt={name}
+            onError={() => setImgFailed(true)}
+            className="h-[96%] w-[96%] object-contain object-bottom"
+            loading="eager"
+            decoding="async"
+          />
+        </div>
+      );
+    }
+
     return (
       <img
         src={portraitUrl}
         alt={name}
         onError={() => setImgFailed(true)}
         className="h-full w-full object-cover object-top"
-        loading="lazy"
+        loading="eager"
+        decoding="async"
       />
     );
   }

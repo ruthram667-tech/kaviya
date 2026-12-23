@@ -94,7 +94,13 @@ export const ScrollGlidingOwl: React.FC<{ visible?: boolean }> = ({
         transition={{ duration: 6.5, repeat: Infinity, ease: 'easeInOut' }}
         className="relative"
       >
-        <div className="absolute -inset-2 rounded-full bg-[#f2d572]/12 blur-md" />
+        <div
+          className="pointer-events-none absolute -inset-3 rounded-full"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(242, 213, 114, 0.18) 0%, transparent 70%)',
+          }}
+        />
         <RealisticSnowyOwl
           bankRotateY={6}
           className="h-auto w-full"
@@ -121,18 +127,10 @@ export const CinematicSectionReveal: React.FC<{
 
   return (
     <motion.div
-      initial={
-        isCompact
-          ? { opacity: 0, y: 22 }
-          : { opacity: 0, y: 34, scale: 0.96, filter: 'blur(8px)' }
-      }
-      whileInView={
-        isCompact
-          ? { opacity: 1, y: 0 }
-          : { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }
-      }
-      viewport={{ once: true, amount: 0.1 }}
-      transition={{ duration: isCompact ? 0.45 : 0.75, delay, ease: [0.22, 1, 0.36, 1] }}
+      initial={{ opacity: 0, y: isCompact ? 18 : 26, scale: 0.98 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{ duration: isCompact ? 0.38 : 0.55, delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >
       {children}

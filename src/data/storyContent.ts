@@ -76,7 +76,7 @@ export const TRIO_CHARACTERS: TrioCharacter[] = [
     name: 'Harry Potter',
     titleBadge: 'Adventure • Maximum Cake',
     themeColor: 'crimson',
-    portraitUrl: './images/harry.png',
+    portraitUrl: './images/harry-walk-4.png',
     frontQuote: '"Happy Birthday, Kaviya! Ready for a year of pure magic and zero curses?"',
     frontPrompt: 'Click to flip for Harry\'s birthday wish',
     backHeadline: 'Big Adventures & Extra Frosting',
@@ -193,13 +193,13 @@ export const LAST_WISH_AUDIO = {
 };
 
 // ----------------------------------------------------------------------------
-// 7. SPECIAL BIRTHDAY WISHES (Harry & Snape Stage Entrance)
+// 7. SPECIAL BIRTHDAY WISHES (Harry -> Snape -> Ronaldo -> Tamil Note -> Ajith)
 // ----------------------------------------------------------------------------
 export const SPECIAL_WISHES_CONTENT = {
-  eyebrow: 'Surprise Castle Arrivals',
+  eyebrow: 'Surprise Royal Arrivals',
   heading: 'Special Birthday Wishes',
-  summonButtonLabel: 'Summon Guests',
-  replayButtonLabel: 'Replay Wishes',
+  summonButtonLabel: 'Start Wishes',
+  replayButtonLabel: 'Replay All Wishes',
   harry: {
     name: 'Harry Potter',
     label: 'Harry Potter says',
@@ -211,10 +211,166 @@ export const SPECIAL_WISHES_CONTENT = {
     message:
       '"Another year older... obviously. Try not to let the celebration go to your head. Ten points for surviving another year. Now go eat your cake."',
   },
+  ronaldo: {
+    name: 'Cristiano Ronaldo',
+    label: 'CR7 Celebrates',
+    message: `"SIUUU! Happy Birthday, ${HER_NAME}! Play bold, smile like a champion, score unlimited happiness this year—and yes, celebrate every single cake slice!"`,
+  },
+  tamilNote: {
+    badge: 'தமிழ் வாழ்த்து • Tamil Birthday Note',
+    headline: 'இனிய பிறந்தநாள் நல்வாழ்த்துக்கள், காவியா!',
+    lines: [
+      'என்றும் சிரிப்போடும் சந்தோஷத்தோடும் இந்த புதிய வருடம் முழுக்க அழகாக அமைய வாழ்த்துக்கள்!',
+      'கனவுகள் எல்லாம் நிஜமாகட்டும், நல்ல மனசுக்கு நல்லதே நடக்கட்டும் — இன்று முழுக்க கேக் சாப்பிட்டு கொண்டாடு!',
+    ],
+    transliteration:
+      'Endrum sirippodum sandhoshatthodum indha pudhiya varudam azhagaaga amaiya vaazhthukkal! (Always stay smiling & happy — celebrate big today!)',
+  },
+  ajith: {
+    name: 'Ajith Kumar',
+    label: 'AK Style Wish',
+    message: `"Happy Birthday, ${HER_NAME}! Vaazhndhu kaattunga — stay calm, stay kind, and never stop chasing what makes you genuinely happy. Always keep that classy smile!"`,
+  },
 };
 
 // ----------------------------------------------------------------------------
-// 8. CLOSING SKY FOOTER ("MISCHIEF MANAGED")
+// 8. FRIENDLY-JOKE BIRTHDAY QUIZ
+// ----------------------------------------------------------------------------
+export interface QuizQuestion {
+  id: string;
+  judge: 'Harry' | 'Hermione' | 'Snape';
+  question: string;
+  options: Array<{
+    label: string;
+    reaction: string;
+    points: number;
+  }>;
+}
+
+export const FUN_QUIZ_CONTENT = {
+  eyebrow: 'Hogwarts Common Room Quiz',
+  title: 'Friendly Birthday Quiz',
+  subtitle:
+    'Five completely scientific, mildly chaotic questions for Kaviya—don\'t worry, every answer scores smiles!',
+  questions: [
+    {
+      id: 'q1',
+      judge: 'Harry' as const,
+      question: 'Official birthday rule #1: How big should Kaviya\'s cake slice be?',
+      options: [
+        {
+          label: 'Tiny polite corner piece',
+          reaction: 'Objection! Rejected by Hogwarts Law. Try again mentally—grab double!',
+          points: 1,
+        },
+        {
+          label: 'Half the cake (for science)',
+          reaction: 'Peak Gryffindor bravery! Harry officially approves this strategy.',
+          points: 2,
+        },
+        {
+          label: 'Just take the whole box and guard it',
+          reaction: 'Legend status unlocked. Even Hagrid is impressed.',
+          points: 2,
+        },
+      ],
+    },
+    {
+      id: 'q2',
+      judge: 'Hermione' as const,
+      question: 'If Monday shows up uninvited on your birthday, what spell do you cast?',
+      options: [
+        {
+          label: '"Expelliarmus Monday!"',
+          reaction: 'Crisp pronunciation! Top marks in Defense Against Boring Days.',
+          points: 2,
+        },
+        {
+          label: 'Pretend my phone has zero signal all day',
+          reaction: 'Surprisingly effective Muggle magic. Approved!',
+          points: 2,
+        },
+        {
+          label: 'Hand it to Snape to deal with',
+          reaction: 'Poor Monday never stood a chance. Brilliant delegation.',
+          points: 2,
+        },
+      ],
+    },
+    {
+      id: 'q3',
+      judge: 'Snape' as const,
+      question: 'Snape asks: What is the true secret ingredient in a great birthday?',
+      options: [
+        {
+          label: 'Good food & zero alarms',
+          reaction: '"Obviously... the only correct textbook answer." +10 points.',
+          points: 2,
+        },
+        {
+          label: 'Non-stop laughs with favorite people',
+          reaction: '"Marginally sentimental... yet undeniably accurate. Fine, +10 points."',
+          points: 2,
+        },
+        {
+          label: 'Dramatic entrance like a movie star',
+          reaction: '"Bold choice. Just try not to trip on your cloak." +8 points.',
+          points: 1,
+        },
+      ],
+    },
+    {
+      id: 'q4',
+      judge: 'Harry' as const,
+      question: 'Quick! Who should deliver your birthday gift next year?',
+      options: [
+        {
+          label: 'Hedwig the snowy owl',
+          reaction: 'Classic choice! Fast delivery, slight chance of dropping frosting.',
+          points: 2,
+        },
+        {
+          label: 'Ronaldo doing a "SIUUU" drop-off',
+          reaction: 'World-record celebration in the living room guaranteed!',
+          points: 2,
+        },
+        {
+          label: 'Ajith riding in calmly on a bike',
+          reaction: 'Maximum swag level reached. Crowd goes wild!',
+          points: 2,
+        },
+      ],
+    },
+    {
+      id: 'q5',
+      judge: 'Hermione' as const,
+      question: 'Final question: How awesome is Kaviya officially rated today?',
+      options: [
+        {
+          label: '10/10 — zero debates allowed',
+          reaction: 'Mathematically verified! Case closed.',
+          points: 2,
+        },
+        {
+          label: '100/10 with bonus frosting',
+          reaction: 'Exceeds Expectations — Straight O+ on every exam!',
+          points: 2,
+        },
+        {
+          label: 'Too iconic to fit on a chart',
+          reaction: 'Correct! Even the Hogwarts library ran out of paper.',
+          points: 2,
+        },
+      ],
+    },
+  ] satisfies QuizQuestion[],
+  resultBadgeTitle: 'Certified Chief Wizard of Smiles',
+  resultNote:
+    'Whether you scored polite laughs or maximum chaos, you passed with flying gold sparks. Now go light those candles!',
+};
+
+// ----------------------------------------------------------------------------
+// 9. CLOSING SKY FOOTER ("MISCHIEF MANAGED")
 // ----------------------------------------------------------------------------
 export const CLOSING_FOOTER = {
   promptNote: 'Ready to tuck the parchment back into the night sky?',

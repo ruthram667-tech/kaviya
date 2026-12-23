@@ -34,14 +34,19 @@ export const SparkleConfettiBurst: React.FC<SparkleConfettiBurstProps> = ({
 }) => {
   const shouldReduceMotion = useReducedMotion();
 
+  const effectiveCount =
+    typeof window !== 'undefined' && window.innerWidth < 768
+      ? Math.min(count, 16)
+      : Math.min(count, 28);
+
   const particles = useMemo<BurstParticle[]>(() => {
-    return Array.from({ length: count }, (_, i) => {
+    return Array.from({ length: effectiveCount }, (_, i) => {
       const r1 = deterministic(i + 11);
       const r2 = deterministic(i + 47);
       const r3 = deterministic(i + 83);
       return {
         id: i,
-        angleRad: (i / count) * Math.PI * 2 + (r1 - 0.5) * 0.45,
+        angleRad: (i / effectiveCount) * Math.PI * 2 + (r1 - 0.5) * 0.45,
         distance: spread * (0.45 + r2 * 0.75),
         size: 5 + Math.round(r3 * 6),
         color: COLORS[i % COLORS.length],
@@ -50,7 +55,7 @@ export const SparkleConfettiBurst: React.FC<SparkleConfettiBurstProps> = ({
         isStar: i % 3 === 0,
       };
     });
-  }, [count, spread]);
+  }, [effectiveCount, spread]);
 
   if (!active || shouldReduceMotion) return null;
 
@@ -92,7 +97,7 @@ export const SparkleConfettiBurst: React.FC<SparkleConfettiBurstProps> = ({
               height: p.isStar ? `${p.size + 2}px` : `${Math.max(4, p.size - 2)}px`,
               backgroundColor: p.color,
               borderRadius: p.isStar ? '9999px' : '2px',
-              boxShadow: `0 0 10px ${p.color}`,
+              willChange: 'transform, opacity',
             }}
           />
         );

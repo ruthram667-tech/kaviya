@@ -112,9 +112,12 @@ export const WalkingCharacterSprite: React.FC<WalkingCharacterSpriteProps> = ({
             alt=""
             aria-hidden="true"
             loading="eager"
-            decoding="sync"
+            decoding="async"
             draggable={false}
-            style={{ opacity: idx === 3 ? 1 : 0 }}
+            style={{
+              opacity: idx === 3 ? 1 : 0,
+              willChange: isWalking ? 'opacity' : 'auto',
+            }}
             className="pointer-events-none absolute inset-0 h-full w-full object-contain object-bottom"
           />
         ))}

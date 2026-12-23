@@ -48,7 +48,7 @@ const CharacterPageAura: React.FC<{ characterId: TrioCharacter['id'] }> = ({
           <motion.span
             key={i}
             style={{ left: `${18 + i * 21}%`, bottom: '10%' }}
-            className="absolute h-1.5 w-1.5 rounded-full bg-[#d4af37] shadow-[0_0_8px_#f2d572]"
+            className="absolute h-1.5 w-1.5 rounded-full bg-[#d4af37]"
             animate={{ y: [0, -140], opacity: [0, 0.85, 0], scale: [0.6, 1.2, 0.4] }}
             transition={{ duration: 2.4, delay: i * 0.45, repeat: Infinity }}
           />
@@ -72,9 +72,13 @@ const CharacterPageAura: React.FC<{ characterId: TrioCharacter['id'] }> = ({
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
       <motion.div
-        animate={{ y: [14, -10, 14], opacity: [0.22, 0.45, 0.22] }}
+        animate={{ y: [10, -8, 10], opacity: [0.24, 0.48, 0.24] }}
         transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute -bottom-8 left-[-10%] h-28 w-[120%] rounded-full bg-[#1a472a]/35 blur-2xl"
+        className="absolute -bottom-8 left-[-10%] h-32 w-[120%] rounded-full"
+        style={{
+          background:
+            'radial-gradient(ellipse at center, rgba(26, 71, 42, 0.42) 0%, transparent 72%)',
+        }}
       />
     </div>
   );
@@ -367,10 +371,10 @@ export const SpellbookWishesSection: React.FC<SpellbookWishesSectionProps> = ({
                             initial={
                               shouldReduceMotion
                                 ? undefined
-                                : { opacity: 0, x: -10, filter: 'blur(3px)' }
+                                : { opacity: 0, x: -10 }
                             }
-                            animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
-                            transition={{ duration: 0.5, delay: 0.14 + i * 0.14 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ duration: 0.42, delay: 0.12 + i * 0.1 }}
                             className="font-body text-lg leading-relaxed text-[#2b1d12]/90"
                           >
                             {line}
@@ -434,7 +438,7 @@ export const SpellbookWishesSection: React.FC<SpellbookWishesSectionProps> = ({
                 onClick={onContinueToCake}
                 className="animate-gold-glow inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#d4af37] bg-gradient-to-r from-[#740001] via-[#911012] to-[#740001] px-6 py-2.5 font-display text-xs font-bold tracking-[0.15em] text-[#f4e8c1] uppercase shadow-lg transition-colors hover:border-[#f2d572]"
               >
-                <span>Next: Light the Candles</span>
+                <span>Next: Special Wishes</span>
                 <ChevronRight className="h-4 w-4 text-[#f2d572]" />
               </MagneticButton>
             )

@@ -8,6 +8,7 @@ import { HeroSection } from './components/HeroSection';
 import { SpellbookWishesSection } from './components/SpellbookWishesSection';
 import { BirthdayCakeSection } from './components/BirthdayCakeSection';
 import { SpecialBirthdayWishesSection } from './components/SpecialBirthdayWishesSection';
+import { FunQuizSection } from './components/FunQuizSection';
 import { LastWishAudioSection } from './components/LastWishAudioSection';
 import {
   ClosingLetterFooter,
@@ -23,14 +24,15 @@ import {
 import { HER_NAME } from './data/storyContent';
 
 type SiteStage = 'entrance' | 'story' | 'dismissed';
-type PageId = 'hero' | 'spellbook' | 'cake' | 'wishes' | 'finale';
+type PageId = 'hero' | 'spellbook' | 'wishes' | 'quiz' | 'cake' | 'finale';
 
 const PAGES: Array<{ id: PageId; label: string; shortLabel: string }> = [
   { id: 'hero', label: '1. Welcome', shortLabel: '1. Start' },
   { id: 'spellbook', label: '2. Spellbook', shortLabel: '2. Book' },
-  { id: 'cake', label: '3. Cake Spell', shortLabel: '3. Cake' },
-  { id: 'wishes', label: '4. Special Wishes', shortLabel: '4. Wishes' },
-  { id: 'finale', label: '5. Last Wish', shortLabel: '5. Last Wish' },
+  { id: 'wishes', label: '3. Wishes', shortLabel: '3. Wishes' },
+  { id: 'quiz', label: '4. Fun Quiz', shortLabel: '4. Quiz' },
+  { id: 'cake', label: '5. Cake', shortLabel: '5. Cake' },
+  { id: 'finale', label: '6. Last Wish', shortLabel: '6. Last' },
 ];
 
 function useFormattedClock() {
@@ -253,31 +255,15 @@ export function App() {
             {activePage === 'spellbook' && (
               <motion.div
                 key="page-spellbook"
-                initial={{ opacity: 0, y: 14 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -14 }}
-                transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
               >
                 <SpellbookWishesSection
                   onPageTurn={handleBookPageTurn}
                   onBackToHero={() => navigateToPage('hero')}
-                  onContinueToCake={() => navigateToPage('cake')}
-                />
-              </motion.div>
-            )}
-
-            {activePage === 'cake' && (
-              <motion.div
-                key="page-cake"
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -14 }}
-                transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <BirthdayCakeSection
-                  onLightCandles={handleLightCandles}
-                  onPrevPage={() => navigateToPage('spellbook')}
-                  onNextPage={() => navigateToPage('wishes')}
+                  onContinueToCake={() => navigateToPage('wishes')}
                 />
               </motion.div>
             )}
@@ -285,13 +271,44 @@ export function App() {
             {activePage === 'wishes' && (
               <motion.div
                 key="page-wishes"
-                initial={{ opacity: 0, y: 14 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -14 }}
-                transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
               >
                 <SpecialBirthdayWishesSection
-                  onPrevPage={() => navigateToPage('cake')}
+                  onPrevPage={() => navigateToPage('spellbook')}
+                  onNextPage={() => navigateToPage('quiz')}
+                />
+              </motion.div>
+            )}
+
+            {activePage === 'quiz' && (
+              <motion.div
+                key="page-quiz"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <FunQuizSection
+                  onPrevPage={() => navigateToPage('wishes')}
+                  onNextPage={() => navigateToPage('cake')}
+                />
+              </motion.div>
+            )}
+
+            {activePage === 'cake' && (
+              <motion.div
+                key="page-cake"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <BirthdayCakeSection
+                  onLightCandles={handleLightCandles}
+                  onPrevPage={() => navigateToPage('quiz')}
                   onNextPage={() => navigateToPage('finale')}
                 />
               </motion.div>
@@ -300,10 +317,10 @@ export function App() {
             {activePage === 'finale' && (
               <motion.div
                 key="page-finale"
-                initial={{ opacity: 0, y: 14 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -14 }}
-                transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
                 className="pt-14"
               >
                 <LastWishAudioSection
@@ -313,11 +330,11 @@ export function App() {
 
                 <div className="mx-auto mb-4 flex justify-center">
                   <MagneticButton
-                    onClick={() => navigateToPage('wishes')}
+                    onClick={() => navigateToPage('cake')}
                     className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#d4af37]/40 bg-[#131823]/80 px-5 py-2 font-display text-xs font-semibold tracking-[0.15em] text-[#f4e8c1]/85 uppercase transition-colors hover:border-[#f2d572]"
                   >
                     <ChevronLeft className="h-4 w-4 text-[#d4af37]" />
-                    <span>Back to Special Wishes</span>
+                    <span>Back to Cake Spell</span>
                   </MagneticButton>
                 </div>
 

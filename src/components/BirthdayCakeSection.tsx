@@ -164,8 +164,8 @@ export const BirthdayCakeSection: React.FC<BirthdayCakeSectionProps> = ({
             <SparkleConfettiBurst
               key={burstCount}
               active
-              count={26}
-              spread={195}
+              count={18}
+              spread={175}
               originY="36%"
             />
           )}
@@ -192,6 +192,7 @@ export const BirthdayCakeSection: React.FC<BirthdayCakeSectionProps> = ({
                 src={BIRTHDAY_CAKE_CONTENT.cakeImageSrc}
                 alt="Happee Birthdae Kaviya pink buttercream cake"
                 className="mx-auto h-auto w-[280px] select-none sm:w-[330px]"
+                decoding="async"
                 draggable={false}
               />
 
@@ -292,31 +293,33 @@ export const BirthdayCakeSection: React.FC<BirthdayCakeSectionProps> = ({
                       }}
                     />
 
-                    {/* Animated Fire Stream Particles Shooting Right Into the Candles */}
+                    {/* Animated Fire Stream Particles Shooting Right Into the Candles (GPU transform+opacity only) */}
                     {!shouldReduceMotion &&
-                      [0, 1, 2, 3, 4, 5, 6].map((ember) => (
+                      [0, 1, 2, 3, 4].map((ember) => (
                         <motion.span
                           key={ember}
                           initial={{ x: 0, y: 0, scale: 0.5, opacity: 0 }}
                           animate={{
-                            x: [0, 75 + ember * 16, 130 + ember * 20],
-                            y: [0, -18 + (ember % 3) * 10, 6 + (ember % 2) * 10],
-                            scale: [0.6, 1.5, 0.3],
+                            x: [0, 72 + ember * 20, 128 + ember * 24],
+                            y: [0, -16 + (ember % 3) * 10, 6 + (ember % 2) * 10],
+                            scale: [0.6, 1.45, 0.3],
                             opacity: [0, 1, 0],
                           }}
                           transition={{
-                            duration: 0.52,
-                            delay: 0.28 + ember * 0.06,
+                            duration: 0.5,
+                            delay: 0.25 + ember * 0.065,
                             ease: 'easeOut',
                           }}
                           style={{
                             right: '2px',
                             top: '6px',
+                            willChange: 'transform, opacity',
                             background:
-                              ember % 2 === 0 ? '#ffd56b' : '#ff6b2b',
-                            boxShadow: '0 0 10px #ff9e1b',
+                              ember % 2 === 0
+                                ? 'radial-gradient(circle, #fff3c4 0%, #ffbe3b 65%, transparent 100%)'
+                                : 'radial-gradient(circle, #ffd56b 0%, #ff6b2b 65%, transparent 100%)',
                           }}
-                          className="absolute h-3 w-3 rounded-full"
+                          className="absolute h-4 w-4 rounded-full"
                         />
                       ))}
                   </div>
@@ -414,7 +417,7 @@ export const BirthdayCakeSection: React.FC<BirthdayCakeSectionProps> = ({
                 className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#d4af37]/45 bg-[#131823]/90 px-5 py-2.5 font-display text-xs font-bold tracking-[0.15em] text-[#f4e8c1] uppercase transition-colors hover:border-[#f2d572]"
               >
                 <ChevronLeft className="h-4 w-4 text-[#d4af37]" />
-                <span>Back to Spellbook</span>
+                <span>Back to Quiz</span>
               </MagneticButton>
             ) : (
               <div />
@@ -425,7 +428,7 @@ export const BirthdayCakeSection: React.FC<BirthdayCakeSectionProps> = ({
                 onClick={onNextPage}
                 className="animate-gold-glow inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#d4af37] bg-gradient-to-r from-[#740001] to-[#8f0c0e] px-6 py-2.5 font-display text-xs font-bold tracking-[0.15em] text-[#f4e8c1] uppercase shadow-lg transition-colors hover:border-[#f2d572]"
               >
-                <span>Next: Special Wishes</span>
+                <span>Next: Unlock Last Wish</span>
                 <ChevronRight className="h-4 w-4 text-[#f2d572]" />
               </MagneticButton>
             )}
