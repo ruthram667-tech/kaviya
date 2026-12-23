@@ -50,33 +50,58 @@ export const BirthdayCakeSection: React.FC<BirthdayCakeSectionProps> = ({
     timersRef.current = [];
   };
 
-  const triggerSpellAudio = () => {
+  const triggerSpellAudioAndFire = () => {
     const audio = spellAudioRef.current;
+    const finishCast = () => {
+      magicalAudio.resumeAfterVoiceWish();
+      setPhase('lit');
+      setBurstCount((c) => c + 1);
+      onLightCandles?.();
+    };
+
     if (audio && !magicalAudio.getUserMuted()) {
-      audio.currentTime = 0;
-      void audio.play().catch(() => {
+      let handled = false;
+      const cleanup = () => {
+        audio.removeEventListener('ended', onAudioEnd);
+        audio.removeEventListener('error', onFallback);
+      };
+      const onAudioEnd = () => {
+        if (handled) return;
+        handled = true;
+        cleanup();
+        // Shoot wand fire right as the voice clip finishes, then ignite candles
+        const fireDelay = window.setTimeout(finishCast, shouldReduceMotion ? 120 : 520);
+        timersRef.current.push(fireDelay);
+      };
+      const onFallback = () => {
+        if (handled) return;
+        handled = true;
+        cleanup();
+        magicalAudio.resumeAfterVoiceWish();
         magicalAudio.playIncendioSpell();
+        const igniteTimer = window.setTimeout(finishCast, shouldReduceMotion ? 150 : 950);
+        timersRef.current.push(igniteTimer);
+      };
+
+      audio.addEventListener('ended', onAudioEnd);
+      audio.addEventListener('error', onFallback);
+      audio.currentTime = 0;
+      magicalAudio.pauseForVoiceWish();
+
+      void audio.play().catch(() => {
+        onFallback();
       });
     } else {
       magicalAudio.playIncendioSpell();
+      const igniteTimer = window.setTimeout(finishCast, shouldReduceMotion ? 150 : 950);
+      timersRef.current.push(igniteTimer);
     }
   };
 
   const handleCastWandFire = () => {
     clearTimers();
     setPhase('casting');
-    triggerSpellAudio();
-
-    // Shoot wand fire across ~900ms, then ignite candles cleanly
-    const igniteTimer = window.setTimeout(
-      () => {
-        setPhase('lit');
-        setBurstCount((c) => c + 1);
-        onLightCandles?.();
-      },
-      shouldReduceMotion ? 150 : 950,
-    );
-    timersRef.current.push(igniteTimer);
+    triggerSpellAudioAndFire();
   };
 
   const handleBlowCandles = () => {
