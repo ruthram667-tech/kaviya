@@ -11,6 +11,7 @@ import {
   Sparkles,
   Eye,
   EyeOff,
+  Feather,
 } from 'lucide-react';
 import { LAST_WISH_AUDIO } from '../data/storyContent';
 import { magicalAudio } from '../utils/magicalAudio';
@@ -157,7 +158,11 @@ export const LastWishAudioSection: React.FC<LastWishAudioSectionProps> = ({
           </p>
         </div>
 
-        <div className="relative mx-auto max-w-xl overflow-hidden rounded-3xl border-2 border-[#d4af37]/70 bg-gradient-to-b from-[#171d2d]/95 via-[#111521]/95 to-[#0b0e14]/95 p-6 text-center shadow-[0_24px_70px_rgba(0,0,0,0.75),0_0_42px_rgba(212,175,55,0.16)] sm:p-9">
+        <div
+          className={`relative mx-auto overflow-hidden rounded-3xl border-2 border-[#d4af37]/70 bg-gradient-to-b from-[#171d2d]/95 via-[#111521]/95 to-[#0b0e14]/95 p-6 text-center shadow-[0_24px_70px_rgba(0,0,0,0.75)] transition-all duration-500 sm:p-9 ${
+            unlocked ? 'max-w-2xl' : 'max-w-xl'
+          }`}
+        >
           <div className="pointer-events-none absolute inset-3 rounded-2xl border border-[#d4af37]/25" />
 
           {unlocked && (
@@ -266,10 +271,57 @@ export const LastWishAudioSection: React.FC<LastWishAudioSectionProps> = ({
                   <span>Unlocked • {LAST_WISH_AUDIO.privateReminder}</span>
                 </div>
 
+                {/* Personal Heartfelt Note: "Unakkaga Mattum" (Private inside 12 27 2007 vault) */}
+                <motion.div
+                  initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.55, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+                  className="parchment-surface relative mt-6 w-full rounded-2xl border-2 border-[#d4af37]/85 px-5 py-6 text-left sm:px-8 sm:py-7"
+                >
+                  <div className="flex items-center justify-center gap-2 border-b border-[#573d27]/20 pb-3 text-center">
+                    <Feather className="h-4 w-4 text-[#740001]" />
+                    <h3 className="font-serif-ornate text-2xl font-bold tracking-wide text-[#740001] sm:text-3xl">
+                      {LAST_WISH_AUDIO.personalLetter.title}
+                    </h3>
+                    <Feather className="h-4 w-4 -scale-x-100 text-[#740001]" />
+                  </div>
+
+                  <div className="mt-4 space-y-4">
+                    {LAST_WISH_AUDIO.personalLetter.paragraphs.map((para, idx) => (
+                      <motion.p
+                        key={idx}
+                        initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{
+                          duration: 0.5,
+                          delay: 0.3 + idx * 0.28,
+                          ease: 'easeOut',
+                        }}
+                        className="font-body text-base leading-relaxed font-medium text-[#2b1d12] sm:text-lg"
+                      >
+                        {para}
+                      </motion.p>
+                    ))}
+                  </div>
+
+                  <motion.p
+                    initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.55, delay: 0.9, ease: 'easeOut' }}
+                    className="font-serif-ornate mt-5 border-t border-[#573d27]/20 pt-4 text-center text-xl font-bold italic text-[#740001] sm:text-2xl"
+                  >
+                    {LAST_WISH_AUDIO.personalLetter.closingLine}
+                  </motion.p>
+                </motion.div>
+
+                <p className="font-body mt-6 text-sm italic text-[#f2d572]/90 sm:text-base">
+                  {LAST_WISH_AUDIO.personalLetter.voiceLeadIn}
+                </p>
+
                 {/* Animated Golden Waveform Visualizer */}
                 <div
                   aria-hidden="true"
-                  className="mt-7 flex h-12 items-center justify-center gap-1.5"
+                  className="mt-4 flex h-12 items-center justify-center gap-1.5"
                 >
                   {WAVE_BARS.map((baseH, idx) => (
                     <motion.span

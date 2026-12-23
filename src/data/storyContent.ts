@@ -190,6 +190,15 @@ export const LAST_WISH_AUDIO = {
   unlockButtonLabel: 'Unlock Final Wish',
   wrongPasswordText:
     'Not quite! Snape says: check the Month Day Year (MM DD YYYY) and try again.',
+  personalLetter: {
+    title: 'Unakkaga Mattum',
+    paragraphs: [
+      'Unkitta enna feel panrennu exact-ah words la solla enakku theriyala... aana oru vishayam mattum romba sure. In life-la evlo per vandhaalum, evlo per ponaalum, unakku irukkura place-ah vera yaaralayum replace panna mudiyadhu.',
+      'Unkooda pesura sila nimishangal kooda enakku romba special. Sometimes nee en kooda irundha podhum nu thonum... perusa edhuvum venam. Un smile, un voice, un presence... idhellam enakku romba precious. Nee happy-ah irukkanum nu naan unmaiyaave wish panra alavukku nee enakku important.',
+    ],
+    closingLine: 'I am so happy... I feel so happy, I am so happy...',
+    voiceLeadIn: 'Now keep your headphones on and hear the rest in my own voice.',
+  },
 };
 
 // ----------------------------------------------------------------------------
