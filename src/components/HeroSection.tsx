@@ -8,7 +8,6 @@ import { CinematicHogwartsFlight } from './CinematicHogwartsFlight';
 import { AnimatedLetterHeading, MagneticButton } from './ScrollEffects';
 import { GoldenSnitchEasterEgg } from './GoldenSnitchEasterEgg';
 import { HogwartsBirthdayTicket } from './HogwartsBirthdayTicket';
-import { SortingHatWidget } from './SortingHatWidget';
 
 interface HeroSectionProps {
   onNextPage?: () => void;
@@ -187,9 +186,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
         {/* Official Hogwarts Express Birthday Boarding Pass (3D Gold Tilt) */}
         <HogwartsBirthdayTicket />
-
-        {/* Interactive Talking Sorting Hat Ceremony */}
-        <SortingHatWidget />
 
         {/* Primary Next-Page CTA (Watch Hogwarts Owl Flight button removed per request) */}
         <motion.div

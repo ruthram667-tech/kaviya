@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   Sparkles,
   CheckCircle2,
   ChevronRight,
-  SmilePlus,
   RotateCcw,
 } from 'lucide-react';
 import { FUN_QUIZ_CONTENT, HER_NAME } from '../data/storyContent';
@@ -18,9 +17,11 @@ interface FunQuizSectionProps {
 
 export const FunQuizSection: React.FC<FunQuizSectionProps> = ({ onComplete }) => {
   const questions = FUN_QUIZ_CONTENT.questions;
+  const shouldReduceMotion = useReducedMotion();
   const [currentIdx, setCurrentIdx] = useState(0);
   const [selectedByQ, setSelectedByQ] = useState<Record<string, number>>({});
   const [phase, setPhase] = useState<'questions' | 'analyzing' | 'result'>('questions');
+  const [nodKey, setNodKey] = useState(0);
 
   const currentQ = questions[currentIdx];
   const chosenIdx = selectedByQ[currentQ.id];
@@ -52,21 +53,23 @@ export const FunQuizSection: React.FC<FunQuizSectionProps> = ({ onComplete }) =>
 
   const handleSelect = (optIdx: number) => {
     setSelectedByQ((prev) => ({ ...prev, [currentQ.id]: optIdx }));
+    setNodKey((k) => k + 1);
     magicalAudio.playCardFlip();
   };
 
   const handleNext = () => {
     if (chosenIdx === undefined) return;
+    setNodKey((k) => k + 1);
     if (currentIdx < questions.length - 1) {
       setCurrentIdx((i) => i + 1);
       magicalAudio.playCardFlip();
     } else {
       setPhase('analyzing');
-      magicalAudio.playCardFlip();
+      magicalAudio.playSnapeNote();
       window.setTimeout(() => {
         setPhase('result');
         magicalAudio.playAlohomora();
-      }, 1350);
+      }, 1500);
     }
   };
 
@@ -74,6 +77,7 @@ export const FunQuizSection: React.FC<FunQuizSectionProps> = ({ onComplete }) =>
     setSelectedByQ({});
     setCurrentIdx(0);
     setPhase('questions');
+    setNodKey((k) => k + 1);
     magicalAudio.playCardFlip();
   };
 
@@ -81,27 +85,73 @@ export const FunQuizSection: React.FC<FunQuizSectionProps> = ({ onComplete }) =>
     <section
       id="fun-quiz"
       aria-labelledby="fun-quiz-heading"
-      className="relative z-10 flex min-h-screen w-full flex-col items-center justify-center px-4 pt-14 pb-14 sm:px-6"
+      className="relative z-10 flex min-h-screen w-full flex-col items-center justify-center px-4 pt-10 pb-14 sm:px-6"
     >
-      {/* Header */}
-      <div className="mx-auto mb-7 max-w-xl text-center">
-        <span className="inline-flex items-center gap-2 rounded-full border border-[#d4af37]/45 bg-[#131823]/92 px-4 py-1 text-xs font-semibold tracking-[0.2em] text-[#d4af37] uppercase">
-          <SmilePlus className="h-3.5 w-3.5 text-[#f2d572]" />
-          {FUN_QUIZ_CONTENT.eyebrow}
-        </span>
-        <h1
-          id="fun-quiz-heading"
-          className="font-display mt-3 bg-gradient-to-b from-[#fff5d6] via-[#f2d572] to-[#d4af37] bg-clip-text text-3xl font-bold text-transparent sm:text-5xl"
+      {/* Compact Eyebrow */}
+      <span className="inline-flex items-center gap-2 rounded-full border border-[#d4af37]/45 bg-[#131823]/92 px-4 py-1 text-xs font-semibold tracking-[0.2em] text-[#d4af37] uppercase">
+        <Sparkles className="h-3.5 w-3.5 text-[#f2d572]" />
+        {phase === 'result' ? 'The Sorting Hat Has Spoken' : 'The Sorting Hat Asks • 3 Quick Qs'}
+      </span>
+
+      {/* Floating Real Sorting Hat hovering above the Question Speech Bubble */}
+      <div className="relative mt-4 mb-1 flex h-36 w-52 items-center justify-center sm:h-44 sm:w-60">
+        {/* Soft Warm Golden Glow Halo (pure radial gradient, zero CSS blur lag) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-full"
+          style={{
+            background:
+              phase === 'result'
+                ? 'radial-gradient(ellipse at center, rgba(242, 213, 114, 0.36) 0%, rgba(212, 175, 55, 0.14) 45%, transparent 72%)'
+                : 'radial-gradient(ellipse at center, rgba(212, 175, 55, 0.26) 0%, transparent 70%)',
+          }}
+        />
+
+        <motion.div
+          animate={
+            shouldReduceMotion
+              ? undefined
+              : phase === 'analyzing'
+                ? { y: [0, -10, 0], rotate: [-7, 7, -6, 6, -4], scale: [1, 1.05, 1] }
+                : { y: [0, -10, 0], rotate: [-2.2, 2.2, -2.2] }
+          }
+          transition={{
+            duration: phase === 'analyzing' ? 0.9 : 3.8,
+            repeat: Infinity,
+            ease: 'easeInOut',
+          }}
+          className="relative z-10 flex items-center justify-center"
         >
-          {FUN_QUIZ_CONTENT.title}
-        </h1>
-        <p className="font-body mt-2.5 text-base text-[#f4e8c1]/84 sm:text-lg">
-          {FUN_QUIZ_CONTENT.subtitle}
-        </p>
+          <motion.img
+            key={nodKey}
+            src="./images/sorting-hat.png"
+            alt="Floating Hogwarts Sorting Hat asking birthday quiz questions"
+            initial={
+              nodKey > 0 && !shouldReduceMotion
+                ? { scale: 1.09, rotate: -5 }
+                : { scale: 1, rotate: 0 }
+            }
+            animate={{ scale: 1, rotate: 0 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 16 }}
+            className="h-32 w-auto select-none object-contain sm:h-40"
+            decoding="async"
+            draggable={false}
+          />
+        </motion.div>
       </div>
 
-      {/* Main Card */}
-      <div className="parchment-surface relative mx-auto w-full max-w-xl overflow-hidden rounded-3xl border-2 border-[#d4af37]/85 px-5 py-7 sm:px-8 sm:py-9">
+      {/* Main Speech-Bubble Parchment Card Directly Beneath the Floating Hat */}
+      <div className="parchment-surface relative mx-auto w-full max-w-xl rounded-3xl border-2 border-[#d4af37]/85 px-5 py-6 sm:px-8 sm:py-8">
+        {/* Upward Speech Bubble Pointer Connecting Card to Floating Sorting Hat */}
+        <div
+          aria-hidden="true"
+          className="absolute -top-2.5 left-1/2 h-5 w-5 -translate-x-1/2 rotate-45 border-t-2 border-l-2 border-[#d4af37]/85 bg-[#f4e8c1]"
+        />
+
+        <h1 id="fun-quiz-heading" className="sr-only">
+          {FUN_QUIZ_CONTENT.title}
+        </h1>
+
         <AnimatePresence mode="wait">
           {phase === 'questions' && (
             <motion.div
@@ -131,7 +181,7 @@ export const FunQuizSection: React.FC<FunQuizSectionProps> = ({ onComplete }) =>
               </div>
 
               <h2 className="font-display mt-5 text-xl leading-snug font-bold text-[#2b1d12] sm:text-2xl">
-                {currentQ.question}
+                &ldquo;{currentQ.question}&rdquo;
               </h2>
 
               <div className="mt-5 space-y-3">
@@ -157,7 +207,7 @@ export const FunQuizSection: React.FC<FunQuizSectionProps> = ({ onComplete }) =>
                 })}
               </div>
 
-              {/* Instant witty reaction */}
+              {/* Instant witty reaction from the Sorting Hat */}
               <AnimatePresence mode="wait">
                 {chosenOpt && (
                   <motion.div
@@ -168,7 +218,10 @@ export const FunQuizSection: React.FC<FunQuizSectionProps> = ({ onComplete }) =>
                     transition={{ duration: 0.22 }}
                     className="mt-4 rounded-2xl border border-[#1a472a]/35 bg-[#1a472a]/10 px-4 py-3"
                   >
-                    <p className="font-body text-base italic text-[#1a472a]">
+                    <p className="font-display text-[10px] font-bold tracking-[0.16em] text-[#1a472a] uppercase">
+                      Sorting Hat chuckles
+                    </p>
+                    <p className="font-body mt-0.5 text-base italic text-[#1a472a]">
                       &ldquo;{chosenOpt.reaction}&rdquo;
                     </p>
                   </motion.div>
@@ -192,7 +245,7 @@ export const FunQuizSection: React.FC<FunQuizSectionProps> = ({ onComplete }) =>
                   }`}
                 >
                   <span>
-                    {currentIdx < questions.length - 1 ? 'Next Question' : 'Analyze My Vibe'}
+                    {currentIdx < questions.length - 1 ? 'Next Question' : 'Hear Hat Verdict'}
                   </span>
                   <ChevronRight className="h-4 w-4 text-[#f2d572]" />
                 </MagneticButton>
@@ -207,18 +260,18 @@ export const FunQuizSection: React.FC<FunQuizSectionProps> = ({ onComplete }) =>
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.3 }}
-              className="flex flex-col items-center py-10 text-center"
+              className="flex flex-col items-center py-9 text-center"
             >
               <motion.div
                 animate={{ rotate: 360 }}
                 transition={{ duration: 1.3, repeat: Infinity, ease: 'linear' }}
-                className="flex h-14 w-14 items-center justify-center rounded-full border-4 border-[#d4af37]/30 border-t-[#740001]"
+                className="flex h-12 w-12 items-center justify-center rounded-full border-4 border-[#d4af37]/30 border-t-[#740001]"
               />
-              <h2 className="font-display mt-5 text-xl font-bold text-[#2b1d12] sm:text-2xl">
-                Scanning {HER_NAME}&apos;s Vibes...
+              <h2 className="font-display mt-4 text-xl font-bold text-[#2b1d12] sm:text-2xl">
+                Hmm... Reading {HER_NAME}&apos;s Mind...
               </h2>
               <p className="font-body mt-2 text-base italic text-[#573d27]">
-                Checking honesty levels, snack reserves &amp; cake readiness...
+                Checking honesty levels, snack reserves &amp; Chapter 19 readiness...
               </p>
             </motion.div>
           )}
@@ -231,11 +284,7 @@ export const FunQuizSection: React.FC<FunQuizSectionProps> = ({ onComplete }) =>
               transition={{ duration: 0.38 }}
               className="flex flex-col items-center py-3 text-center"
             >
-              <div className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#d4af37] bg-[#740001] shadow-md">
-                <Sparkles className="h-7 w-7 text-[#f2d572]" />
-              </div>
-
-              <span className="mt-4 font-display text-xs font-bold tracking-[0.2em] text-[#740001] uppercase">
+              <span className="font-display text-xs font-bold tracking-[0.2em] text-[#740001] uppercase">
                 {FUN_QUIZ_CONTENT.resultBadgeTitle}
               </span>
 
@@ -251,7 +300,7 @@ export const FunQuizSection: React.FC<FunQuizSectionProps> = ({ onComplete }) =>
               </div>
 
               <p className="font-body mt-5 max-w-md text-lg leading-relaxed font-medium text-[#2b1d12] sm:text-xl">
-                {getCustomVerdict()}
+                &ldquo;{getCustomVerdict()}&rdquo;
               </p>
 
               <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
