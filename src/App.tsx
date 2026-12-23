@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { Sparkles, X, ChevronLeft } from 'lucide-react';
+import { Sparkles, ChevronLeft } from 'lucide-react';
 import { magicalAudio } from './utils/magicalAudio';
 import { MagicalAtmosphere } from './components/MagicalAtmosphere';
 import { EnchantedEntrance } from './components/EnchantedEntrance';
@@ -22,7 +22,7 @@ import {
 } from './components/ScrollEffects';
 import { HER_NAME } from './data/storyContent';
 
-type SiteStage = 'entrance' | 'quiz' | 'story' | 'dismissed';
+type SiteStage = 'entrance' | 'quiz' | 'owlFlight' | 'story' | 'dismissed';
 type PageId = 'hero' | 'wishes' | 'cake' | 'finale';
 
 const PAGES: Array<{ id: PageId; label: string; shortLabel: string }> = [
@@ -32,32 +32,9 @@ const PAGES: Array<{ id: PageId; label: string; shortLabel: string }> = [
   { id: 'finale', label: '4. Final Wish', shortLabel: '4. Final' },
 ];
 
-function useFormattedClock() {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(new Date()), 10000);
-    return () => window.clearInterval(id);
-  }, []);
-
-  const dateLabel = now.toLocaleDateString('en-US', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-  });
-  const timeLabel = now.toLocaleTimeString('en-US', {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  });
-
-  return { dateLabel, timeLabel };
-}
-
 export function App() {
   const [stage, setStage] = useState<SiteStage>('entrance');
   const [activePage, setActivePage] = useState<PageId>('hero');
-  const [cinemaOpen, setCinemaOpen] = useState(false);
-  const { dateLabel, timeLabel } = useFormattedClock();
   const shouldReduceMotion = useReducedMotion();
   const navTabRefs = useRef<Partial<Record<PageId, HTMLButtonElement | null>>>({});
 
@@ -80,14 +57,14 @@ export function App() {
 
   // Automatically glide the top chapter bar to center the active page pill
   useEffect(() => {
-    if (stage !== 'story' || cinemaOpen) return;
+    if (stage !== 'story') return;
     const activeBtn = navTabRefs.current[activePage];
     activeBtn?.scrollIntoView({
       behavior: 'smooth',
       inline: 'center',
       block: 'nearest',
     });
-  }, [activePage, stage, cinemaOpen]);
+  }, [activePage, stage]);
 
   const navigateToPage = (page: PageId) => {
     setActivePage(page);
@@ -106,8 +83,15 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
-  // Step 2 -> Step 3: Fun Quiz completes and transitions into the Welcome Page!
+  // Step 2 -> Automatic Owl Flight Transition arriving at Hogwarts -> Welcome Page!
   const handleQuizComplete = () => {
+    magicalAudio.playAlohomora();
+    setStage('owlFlight');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  // Called automatically right as the owl arrives and settles at Hogwarts
+  const handleOwlFlightComplete = () => {
     setStage('story');
     setActivePage('hero');
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -141,14 +125,14 @@ export function App() {
       <WandCursor />
 
       {/* Top Crimson-to-Gold Scroll Progress Beam */}
-      {stage === 'story' && !cinemaOpen && <ScrollProgressBeam />}
+      {stage === 'story' && <ScrollProgressBeam />}
 
       {/* Edge-Gliding Real Flapping Owl */}
-      <ScrollGlidingOwl visible={stage === 'story' && !cinemaOpen} />
+      <ScrollGlidingOwl visible={stage === 'story'} />
 
       {/* Auto-Moving Centered Chapter Bar (no stop/mute audio button anywhere!) */}
       <AnimatePresence>
-        {stage === 'story' && !cinemaOpen && (
+        {stage === 'story' && (
           <motion.nav
             initial={{ opacity: 0, y: -16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -227,6 +211,31 @@ export function App() {
             <FunQuizSection onComplete={handleQuizComplete} />
           </motion.div>
         )}
+
+        {/* Automatic Owl Flight Scene: Owl flies straight to Hogwarts, settles, then opens Welcome Page */}
+        {stage === 'owlFlight' && (
+          <motion.div
+            key="stage-owl-flight"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.65, ease: 'easeInOut' }}
+            className="fixed inset-0 z-50 flex flex-col items-center justify-end overflow-hidden bg-[#050a14] pb-12"
+          >
+            <CinematicHogwartsFlight
+              mode="intro"
+              onIntroComplete={handleOwlFlightComplete}
+            />
+            <motion.p
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: [0, 0.9, 0.9, 0.6] }}
+              transition={{ duration: 6.4, times: [0, 0.18, 0.8, 1] }}
+              className="relative z-10 font-serif-ornate px-4 text-center text-lg tracking-[0.2em] text-[#dff6ff] uppercase sm:text-xl"
+            >
+              Arriving at Hogwarts for {HER_NAME}...
+            </motion.p>
+          </motion.div>
+        )}
       </AnimatePresence>
 
       {/* Step 3 -> 4 -> 5: Welcome -> One-by-One Wishes -> Cake Spell -> Final Wish */}
@@ -253,10 +262,7 @@ export function App() {
                 exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
               >
-                <HeroSection
-                  onOpenCinema={() => setCinemaOpen(true)}
-                  onNextPage={() => navigateToPage('wishes')}
-                />
+                <HeroSection onNextPage={() => navigateToPage('wishes')} />
               </motion.div>
             )}
 
@@ -327,44 +333,6 @@ export function App() {
         visible={stage === 'dismissed'}
         onReopen={handleReopen}
       />
-
-      {/* Fullscreen Video-Style Hogwarts Owl Flight Cinema View */}
-      <AnimatePresence>
-        {cinemaOpen && (
-          <motion.div
-            key="hogwarts-cinema"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.45 }}
-            className="fixed inset-0 z-50 flex flex-col items-center justify-between bg-[#0b0e14] p-6"
-          >
-            <CinematicHogwartsFlight mode="cinema" />
-
-            <div className="relative z-10 mt-10 text-center select-none">
-              <p className="font-body text-sm font-medium tracking-[0.22em] text-[#f4e8c1]/75 uppercase sm:text-base">
-                {dateLabel} • Royal Hogwarts Birthday Decree
-              </p>
-              <p className="font-display mt-1 text-6xl font-bold tracking-wider text-[#f4e8c1]/85 sm:text-7xl">
-                {timeLabel}
-              </p>
-            </div>
-
-            <div className="relative z-10 mb-6 flex flex-col items-center gap-3">
-              <span className="rounded-full border border-[#d4af37]/30 bg-[#0b0e14]/70 px-4 py-1 text-xs font-medium tracking-[0.18em] text-[#f4e8c1]/80 uppercase">
-                Happy Birthday, {HER_NAME}!
-              </span>
-              <MagneticButton
-                onClick={() => setCinemaOpen(false)}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#d4af37]/70 bg-[#131823]/90 px-6 py-2.5 font-display text-xs font-bold tracking-[0.18em] text-[#f4e8c1] uppercase shadow-xl transition-colors hover:border-[#f2d572] hover:bg-[#1c2333]"
-              >
-                <X className="h-4 w-4 text-[#d4af37]" />
-                <span>Back to Celebration</span>
-              </MagneticButton>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
 }

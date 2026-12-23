@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
-import { Sparkles, ChevronRight, MapPin, ShieldCheck, Cake, Film, Headphones } from 'lucide-react';
+import { Sparkles, ChevronRight, MapPin, ShieldCheck, Cake, Headphones } from 'lucide-react';
 import { HERO_CONTENT, EXPERIENCE_DISCLAIMERS } from '../data/storyContent';
 import { FloatingCandle } from './MagicalAtmosphere';
 import { SparkleConfettiBurst } from './SparkleConfettiBurst';
@@ -8,7 +8,6 @@ import { CinematicHogwartsFlight } from './CinematicHogwartsFlight';
 import { AnimatedLetterHeading, MagneticButton } from './ScrollEffects';
 
 interface HeroSectionProps {
-  onOpenCinema?: () => void;
   onNextPage?: () => void;
 }
 
@@ -35,7 +34,6 @@ const pillItemVariants = {
 };
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
-  onOpenCinema,
   onNextPage,
 }) => {
   const heroRef = useRef<HTMLElement | null>(null);
@@ -181,7 +179,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           })}
         </motion.div>
 
-        {/* Primary Next-Page CTA + Optional Cinema View */}
+        {/* Primary Next-Page CTA (Watch Hogwarts Owl Flight button removed per request) */}
         <motion.div
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
@@ -196,16 +194,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <Sparkles className="h-4 w-4 text-[#f2d572]" />
               <span>Meet the Birthday Guests</span>
               <ChevronRight className="h-4 w-4 text-[#f2d572]" />
-            </MagneticButton>
-          )}
-
-          {onOpenCinema && (
-            <MagneticButton
-              onClick={onOpenCinema}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#d4af37]/50 bg-[#131823]/80 px-5 py-3 font-display text-xs font-semibold tracking-[0.16em] text-[#f2d572] uppercase shadow-lg backdrop-blur-sm transition-colors hover:border-[#f2d572] hover:bg-[#1c2333]"
-            >
-              <Film className="h-3.5 w-3.5 text-[#d4af37]" />
-              <span>Watch Hogwarts Owl Flight</span>
             </MagneticButton>
           )}
         </motion.div>

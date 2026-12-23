@@ -3,11 +3,13 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { RealisticSnowyOwl } from './RealisticSnowyOwl';
 
 interface CinematicHogwartsFlightProps {
-  /** 'backdrop' blends gently behind page text; 'cinema' shows full vivid 3D illusion view */
-  mode?: 'backdrop' | 'cinema';
+  /** 'backdrop' blends gently behind page text; 'cinema' shows full vivid 3D illusion; 'intro' plays one seamless flight to Hogwarts then calls onIntroComplete */
+  mode?: 'backdrop' | 'cinema' | 'intro';
+  onIntroComplete?: () => void;
 }
 
 const CYCLE_DURATION = 19; // Exact 19s pacing of the reference video
+const INTRO_DURATION = 6.8; // One crisp cinematic flight arriving at Hogwarts before Welcome Page
 
 const STEAM_PUFFS = [0, 1, 2, 3, 4];
 
@@ -23,11 +25,23 @@ const TUNNEL_TREES = [
 
 export const CinematicHogwartsFlight: React.FC<CinematicHogwartsFlightProps> = ({
   mode = 'backdrop',
+  onIntroComplete,
 }) => {
   const shouldReduceMotion = useReducedMotion();
-  const isCinema = mode === 'cinema';
+  const isIntro = mode === 'intro';
+  const isCinema = mode === 'cinema' || isIntro;
   const depthLayerRef = useRef<HTMLDivElement | null>(null);
   const fgLayerRef = useRef<HTMLDivElement | null>(null);
+
+  // Trigger Welcome page automatically once the owl reaches Hogwarts and settles
+  useEffect(() => {
+    if (!isIntro || !onIntroComplete) return;
+    const ms = shouldReduceMotion ? 1600 : INTRO_DURATION * 1000;
+    const id = window.setTimeout(() => {
+      onIntroComplete();
+    }, ms);
+    return () => window.clearTimeout(id);
+  }, [isIntro, onIntroComplete, shouldReduceMotion]);
 
   // Subtle 3D window-depth parallax illusion following pointer on desktop (GPU transform only)
   useEffect(() => {
@@ -66,6 +80,9 @@ export const CinematicHogwartsFlight: React.FC<CinematicHogwartsFlightProps> = (
     };
   }, [shouldReduceMotion]);
 
+  const activeDuration = isIntro ? INTRO_DURATION : CYCLE_DURATION;
+  const activeRepeat = isIntro ? 0 : Infinity;
+
   return (
     <div
       aria-hidden="true"
@@ -92,21 +109,26 @@ export const CinematicHogwartsFlight: React.FC<CinematicHogwartsFlightProps> = (
           animate={
             shouldReduceMotion
               ? { opacity: isCinema ? 0.88 : 0.46 }
-              : {
-                  opacity: [
-                    isCinema ? 0.9 : 0.48,
-                    0.22,
-                    0.26,
-                    isCinema ? 0.95 : 0.54,
-                    isCinema ? 0.92 : 0.5,
-                  ],
-                  scale: [1, 0.86, 0.92, 1.12, 1],
-                }
+              : isIntro
+                ? {
+                    opacity: [0.22, 0.35, 0.88, 0.98],
+                    scale: [0.78, 0.9, 1.06, 1.12],
+                  }
+                : {
+                    opacity: [
+                      isCinema ? 0.9 : 0.48,
+                      0.22,
+                      0.26,
+                      isCinema ? 0.95 : 0.54,
+                      isCinema ? 0.92 : 0.5,
+                    ],
+                    scale: [1, 0.86, 0.92, 1.12, 1],
+                  }
           }
           transition={{
-            duration: CYCLE_DURATION,
-            times: [0, 0.25, 0.52, 0.78, 1],
-            repeat: Infinity,
+            duration: activeDuration,
+            times: isIntro ? [0, 0.35, 0.72, 1] : [0, 0.25, 0.52, 0.78, 1],
+            repeat: activeRepeat,
             ease: 'easeInOut',
           }}
         />
@@ -117,15 +139,17 @@ export const CinematicHogwartsFlight: React.FC<CinematicHogwartsFlightProps> = (
           animate={
             shouldReduceMotion
               ? { opacity: isCinema ? 0.95 : 0.5 }
-              : {
-                  opacity: [isCinema ? 0.9 : 0.55, 0.08, 0.14, isCinema ? 1 : 0.65, isCinema ? 0.9 : 0.55],
-                  y: [0, 14, 8, -10, 0],
-                }
+              : isIntro
+                ? { opacity: [0.15, 0.3, 0.92, 1], y: [22, 14, -4, -10] }
+                : {
+                    opacity: [isCinema ? 0.9 : 0.55, 0.08, 0.14, isCinema ? 1 : 0.65, isCinema ? 0.9 : 0.55],
+                    y: [0, 14, 8, -10, 0],
+                  }
           }
           transition={{
-            duration: CYCLE_DURATION,
-            times: [0, 0.24, 0.52, 0.8, 1],
-            repeat: Infinity,
+            duration: activeDuration,
+            times: isIntro ? [0, 0.38, 0.74, 1] : [0, 0.24, 0.52, 0.8, 1],
+            repeat: activeRepeat,
             ease: 'easeInOut',
           }}
         />
@@ -136,22 +160,28 @@ export const CinematicHogwartsFlight: React.FC<CinematicHogwartsFlightProps> = (
           animate={
             shouldReduceMotion
               ? { opacity: isCinema ? 0.72 : 0.3 }
-              : {
-                  opacity: [
-                    isCinema ? 0.78 : 0.36,
-                    0.1,
-                    0.14,
-                    isCinema ? 0.88 : 0.42,
-                    isCinema ? 0.86 : 0.4,
-                  ],
-                  scale: [1.02, 1.1, 1.07, 1.0, 1.02],
-                  y: [0, 26, 18, -6, 0],
-                }
+              : isIntro
+                ? {
+                    opacity: [0.06, 0.22, 0.82, 0.96],
+                    scale: [1.14, 1.09, 1.02, 1.0],
+                    y: [34, 20, -2, -6],
+                  }
+                : {
+                    opacity: [
+                      isCinema ? 0.78 : 0.36,
+                      0.1,
+                      0.14,
+                      isCinema ? 0.88 : 0.42,
+                      isCinema ? 0.86 : 0.4,
+                    ],
+                    scale: [1.02, 1.1, 1.07, 1.0, 1.02],
+                    y: [0, 26, 18, -6, 0],
+                  }
           }
           transition={{
-            duration: CYCLE_DURATION,
-            times: [0, 0.24, 0.52, 0.78, 1],
-            repeat: Infinity,
+            duration: activeDuration,
+            times: isIntro ? [0, 0.38, 0.72, 1] : [0, 0.24, 0.52, 0.78, 1],
+            repeat: activeRepeat,
             ease: 'easeInOut',
           }}
         >
@@ -182,12 +212,14 @@ export const CinematicHogwartsFlight: React.FC<CinematicHogwartsFlightProps> = (
           animate={
             shouldReduceMotion
               ? { opacity: 0.5 }
-              : { opacity: [0.65, 0.14, 0.2, 0.85, 0.72] }
+              : isIntro
+                ? { opacity: [0.12, 0.28, 0.82, 0.94] }
+                : { opacity: [0.65, 0.14, 0.2, 0.85, 0.72] }
           }
           transition={{
-            duration: CYCLE_DURATION,
-            times: [0, 0.24, 0.52, 0.78, 1],
-            repeat: Infinity,
+            duration: activeDuration,
+            times: isIntro ? [0, 0.38, 0.74, 1] : [0, 0.24, 0.52, 0.78, 1],
+            repeat: activeRepeat,
             ease: 'easeInOut',
           }}
         >
@@ -214,15 +246,17 @@ export const CinematicHogwartsFlight: React.FC<CinematicHogwartsFlightProps> = (
         animate={
           shouldReduceMotion
             ? { opacity: 0 }
-            : {
-                opacity: [0, isCinema ? 0.9 : 0.44, isCinema ? 0.85 : 0.4, 0, 0],
-                scale: [0.95, 1.04, 1.12, 1.16, 0.95],
-              }
+            : isIntro
+              ? { opacity: [0.9, 0.92, 0.35, 0], scale: [1, 1.06, 1.12, 1.14] }
+              : {
+                  opacity: [0, isCinema ? 0.9 : 0.44, isCinema ? 0.85 : 0.4, 0, 0],
+                  scale: [0.95, 1.04, 1.12, 1.16, 0.95],
+                }
         }
         transition={{
-          duration: CYCLE_DURATION,
-          times: [0, 0.14, 0.28, 0.38, 1],
-          repeat: Infinity,
+          duration: isIntro ? 3.2 : CYCLE_DURATION,
+          times: isIntro ? [0, 0.42, 0.75, 1] : [0, 0.14, 0.28, 0.38, 1],
+          repeat: activeRepeat,
           ease: 'easeInOut',
         }}
       >
@@ -231,10 +265,10 @@ export const CinematicHogwartsFlight: React.FC<CinematicHogwartsFlightProps> = (
             className="absolute bottom-8 left-0 flex -rotate-6 items-end gap-1"
             animate={{ x: ['-36vw', '108vw'] }}
             transition={{
-              duration: 5.8,
-              delay: 1.5,
-              repeat: Infinity,
-              repeatDelay: CYCLE_DURATION - 5.8,
+              duration: isIntro ? 3.6 : 5.8,
+              delay: isIntro ? 0 : 1.5,
+              repeat: activeRepeat,
+              repeatDelay: isIntro ? 0 : CYCLE_DURATION - 5.8,
               ease: 'linear',
             }}
           >
@@ -291,13 +325,15 @@ export const CinematicHogwartsFlight: React.FC<CinematicHogwartsFlightProps> = (
         {!shouldReduceMotion && (
           <motion.div
             className="absolute inset-x-0 bottom-0 h-[55%]"
-            animate={{
-              opacity: [0, 0, isCinema ? 0.72 : 0.36, isCinema ? 0.75 : 0.38, 0, 0],
-            }}
+            animate={
+              isIntro
+                ? { opacity: [0.1, 0.85, 0.8, 0] }
+                : { opacity: [0, 0, isCinema ? 0.72 : 0.36, isCinema ? 0.75 : 0.38, 0, 0] }
+            }
             transition={{
-              duration: CYCLE_DURATION,
-              times: [0, 0.2, 0.32, 0.56, 0.68, 1],
-              repeat: Infinity,
+              duration: activeDuration,
+              times: isIntro ? [0, 0.25, 0.62, 1] : [0, 0.2, 0.32, 0.56, 0.68, 1],
+              repeat: activeRepeat,
               ease: 'easeInOut',
             }}
           >
@@ -314,71 +350,86 @@ export const CinematicHogwartsFlight: React.FC<CinematicHogwartsFlightProps> = (
 
         {/* Perspective Pines Sweeping Outward From Center Vanishing Point */}
         {!shouldReduceMotion &&
-          TUNNEL_TREES.map((tree, idx) => (
-            <motion.div
-              key={`tunnel-tree-${idx}`}
-              style={{ left: '50%', bottom: '-18px' }}
-              className="absolute -translate-x-1/2 origin-bottom"
-              animate={{
-                opacity: [0, 0, isCinema ? 0.94 : 0.66, 0, 0],
-                x: ['0vw', '0vw', tree.endX, tree.endX, '0vw'],
-                scale: [0.18, 0.18, tree.endScale, tree.endScale + 0.4, 0.18],
-              }}
-              transition={{
-                duration: CYCLE_DURATION,
-                times: [
-                  0,
-                  tree.delay / CYCLE_DURATION,
-                  (tree.delay + 2.8) / CYCLE_DURATION,
-                  (tree.delay + 4.4) / CYCLE_DURATION,
-                  1,
-                ],
-                repeat: Infinity,
-                ease: 'easeIn',
-              }}
-            >
-              <svg width="110" height={tree.h} viewBox="0 0 110 220">
-                <polygon
-                  points="55,0 15,85 38,85 10,150 34,150 2,220 108,220 76,150 100,150 72,85 95,85"
-                  fill="#040914"
-                />
-                {tree.lantern && (
-                  <>
-                    <circle
-                      cx={tree.side === 'left' ? 86 : 24}
-                      cy="168"
-                      r="4"
-                      fill="#fff0aa"
-                    />
-                    <circle
-                      cx={tree.side === 'left' ? 86 : 24}
-                      cy="168"
-                      r="14"
-                      fill="#4fd1ff"
-                      opacity="0.32"
-                    />
-                  </>
-                )}
-              </svg>
-            </motion.div>
-          ))}
+          TUNNEL_TREES.map((tree, idx) => {
+            const delaySec = isIntro ? 0.5 + idx * 0.32 : tree.delay;
+            const spanSec = isIntro ? 2.4 : 2.8;
+            const fadeSec = isIntro ? 3.5 : 4.4;
+            return (
+              <motion.div
+                key={`tunnel-tree-${idx}`}
+                style={{ left: '50%', bottom: '-18px' }}
+                className="absolute -translate-x-1/2 origin-bottom"
+                animate={{
+                  opacity: [0, 0, isCinema ? 0.94 : 0.66, 0, 0],
+                  x: ['0vw', '0vw', tree.endX, tree.endX, '0vw'],
+                  scale: [0.18, 0.18, tree.endScale, tree.endScale + 0.4, 0.18],
+                }}
+                transition={{
+                  duration: activeDuration,
+                  times: [
+                    0,
+                    Math.min(0.9, delaySec / activeDuration),
+                    Math.min(0.94, (delaySec + spanSec) / activeDuration),
+                    Math.min(0.98, (delaySec + fadeSec) / activeDuration),
+                    1,
+                  ],
+                  repeat: activeRepeat,
+                  ease: 'easeIn',
+                }}
+              >
+                <svg width="110" height={tree.h} viewBox="0 0 110 220">
+                  <polygon
+                    points="55,0 15,85 38,85 10,150 34,150 2,220 108,220 76,150 100,150 72,85 95,85"
+                    fill="#040914"
+                  />
+                  {tree.lantern && (
+                    <>
+                      <circle
+                        cx={tree.side === 'left' ? 86 : 24}
+                        cy="168"
+                        r="4"
+                        fill="#fff0aa"
+                      />
+                      <circle
+                        cx={tree.side === 'left' ? 86 : 24}
+                        cy="168"
+                        r="14"
+                        fill="#4fd1ff"
+                        opacity="0.32"
+                      />
+                    </>
+                  )}
+                </svg>
+              </motion.div>
+            );
+          })}
 
-        {/* Luminous Cyan-Backlit Snowy Owl Swooping Toward the Vanishing Point */}
+        {/* Luminous Cyan-Backlit Snowy Owl Flying Straight Into Hogwarts & Settling */}
         {!shouldReduceMotion && (
           <motion.div
             className="absolute z-10"
             style={{ left: '50%', top: '48%' }}
-            animate={{
-              x: ['38vw', '16vw', '0vw', '-6vw', '2vw', '-8vw', '-12vw'],
-              y: ['10vh', '0vh', '2vh', '-4vh', '-8vh', '-12vh', '-16vh'],
-              scale: [0.9, 1.24, 1.05, 0.92, 0.68, 0.44, 0.24],
-              rotate: [-4, -8, 4, -3, 3, -2, -4],
-              opacity: [0, 0.96, 1, 0.98, 0.9, 0.72, 0],
-            }}
+            animate={
+              isIntro
+                ? {
+                    x: ['34vw', '10vw', '0vw', '0vw', '0vw'],
+                    y: ['14vh', '4vh', '-2vh', '-13vh', '-14vh'],
+                    scale: [1.35, 1.15, 0.92, 0.44, 0.42],
+                    rotate: [-6, -2, 0, 0, 0],
+                    opacity: [0, 1, 1, 1, 1],
+                  }
+                : {
+                    x: ['38vw', '16vw', '0vw', '-6vw', '2vw', '-8vw', '-12vw'],
+                    y: ['10vh', '0vh', '2vh', '-4vh', '-8vh', '-12vh', '-16vh'],
+                    scale: [0.9, 1.24, 1.05, 0.92, 0.68, 0.44, 0.24],
+                    rotate: [-4, -8, 4, -3, 3, -2, -4],
+                    opacity: [0, 0.96, 1, 0.98, 0.9, 0.72, 0],
+                  }
+            }
             transition={{
-              duration: CYCLE_DURATION,
-              times: [0, 0.16, 0.36, 0.54, 0.72, 0.86, 0.98],
-              repeat: Infinity,
+              duration: activeDuration,
+              times: isIntro ? [0, 0.28, 0.56, 0.84, 1] : [0, 0.16, 0.36, 0.54, 0.72, 0.86, 0.98],
+              repeat: activeRepeat,
               ease: 'easeInOut',
             }}
           >
