@@ -6,6 +6,7 @@ import { MagicalAtmosphere } from './components/MagicalAtmosphere';
 import { AudioToggle } from './components/AudioToggle';
 import { EnchantedEntrance } from './components/EnchantedEntrance';
 import { HeroSection } from './components/HeroSection';
+import { SpecialBirthdayWishesSection } from './components/SpecialBirthdayWishesSection';
 import { SpellbookWishesSection } from './components/SpellbookWishesSection';
 import { BirthdayCakeSection } from './components/BirthdayCakeSection';
 import { LastWishAudioSection } from './components/LastWishAudioSection';
@@ -90,6 +91,16 @@ export function App() {
     setActivePage(page);
     magicalAudio.playCardFlip();
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleJumpToSpecialWishes = () => {
+    magicalAudio.playCardFlip();
+    const delayMs = activePage === 'hero' ? 40 : 480;
+    setActivePage('hero');
+    window.setTimeout(() => {
+      const el = document.getElementById('special-wishes');
+      el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, delayMs);
   };
 
   const handleToggleAudio = () => {
@@ -187,6 +198,14 @@ export function App() {
                 </button>
               );
             })}
+            <button
+              type="button"
+              onClick={handleJumpToSpecialWishes}
+              className="shrink-0 cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wider text-[#f2d572]/90 uppercase transition-colors hover:bg-[#d4af37]/15 hover:text-[#fff5d6] sm:px-3 sm:text-xs"
+            >
+              <span className="hidden sm:inline">Special Wishes</span>
+              <span className="sm:hidden">Guests</span>
+            </button>
           </motion.nav>
         )}
       </AnimatePresence>
@@ -234,6 +253,7 @@ export function App() {
                   onOpenCinema={() => setCinemaOpen(true)}
                   onNextPage={() => navigateToPage('spellbook')}
                 />
+                <SpecialBirthdayWishesSection />
               </motion.div>
             )}
 

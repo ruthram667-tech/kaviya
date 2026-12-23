@@ -193,7 +193,28 @@ export const LAST_WISH_AUDIO = {
 };
 
 // ----------------------------------------------------------------------------
-// 7. CLOSING SKY FOOTER ("MISCHIEF MANAGED")
+// 7. SPECIAL BIRTHDAY WISHES (Harry & Snape Stage Entrance)
+// ----------------------------------------------------------------------------
+export const SPECIAL_WISHES_CONTENT = {
+  eyebrow: 'Surprise Castle Arrivals',
+  heading: 'Special Birthday Wishes',
+  summonButtonLabel: 'Summon Guests',
+  replayButtonLabel: 'Replay Wishes',
+  harry: {
+    name: 'Harry Potter',
+    label: 'Harry Potter says',
+    message: `"Expecto Birthday-um! Happy Birthday, ${HER_NAME}! Wishing you a magical year ahead, zero bad days, and way too much cake!"`,
+  },
+  snape: {
+    name: 'Severus Snape',
+    label: 'Severus Snape remarks',
+    message:
+      '"Another year older... obviously. Try not to let the celebration go to your head. Ten points for surviving another year. Now go eat your cake."',
+  },
+};
+
+// ----------------------------------------------------------------------------
+// 8. CLOSING SKY FOOTER ("MISCHIEF MANAGED")
 // ----------------------------------------------------------------------------
 export const CLOSING_FOOTER = {
   promptNote: 'Ready to tuck the parchment back into the night sky?',
