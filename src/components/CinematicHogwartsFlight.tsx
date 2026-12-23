@@ -239,79 +239,201 @@ export const CinematicHogwartsFlight: React.FC<CinematicHogwartsFlightProps> = (
       </div>
 
       {/* =================================================================== */}
-      {/* SCENE 2 (frame_16): HOGWARTS EXPRESS + LUMINOUS CYAN STEAM          */}
+      {/* SCENE 2: REALISTIC HOGWARTS EXPRESS ON ARCHED STONE VIADUCT         */}
       {/* =================================================================== */}
       <motion.div
-        className="absolute inset-x-0 bottom-[16%] h-44 sm:h-56"
+        className="absolute inset-x-0 bottom-[10%] h-56 sm:bottom-[12%] sm:h-64"
         animate={
           shouldReduceMotion
             ? { opacity: 0 }
             : isIntro
-              ? { opacity: [0.9, 0.92, 0.35, 0], scale: [1, 1.06, 1.12, 1.14] }
+              ? { opacity: [0.92, 0.96, 0.42, 0], scale: [1, 1.03, 1.06, 1.08] }
               : {
-                  opacity: [0, isCinema ? 0.9 : 0.44, isCinema ? 0.85 : 0.4, 0, 0],
-                  scale: [0.95, 1.04, 1.12, 1.16, 0.95],
+                  opacity: [0, isCinema ? 0.94 : 0.62, isCinema ? 0.92 : 0.58, 0, 0],
+                  scale: [0.98, 1.02, 1.05, 1.07, 0.98],
                 }
         }
         transition={{
-          duration: isIntro ? 3.2 : CYCLE_DURATION,
-          times: isIntro ? [0, 0.42, 0.75, 1] : [0, 0.14, 0.28, 0.38, 1],
+          duration: isIntro ? 3.4 : CYCLE_DURATION,
+          times: isIntro ? [0, 0.45, 0.78, 1] : [0, 0.14, 0.28, 0.38, 1],
           repeat: activeRepeat,
           ease: 'easeInOut',
         }}
       >
+        {/* Grounded Glenfinnan Arched Stone Viaduct (so the train rides real tracks!) */}
+        <svg
+          viewBox="0 0 1200 180"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 h-32 w-full sm:h-36"
+        >
+          <defs>
+            <linearGradient id="viaductStone" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#1c273b" />
+              <stop offset="45%" stopColor="#0f1727" />
+              <stop offset="100%" stopColor="#070b14" />
+            </linearGradient>
+          </defs>
+          {/* Steel rail glint illuminated by cyan moonlight */}
+          <line x1="0" y1="15" x2="1200" y2="15" stroke="#7dd9ff" strokeOpacity="0.48" strokeWidth="2" />
+          <line x1="0" y1="18" x2="1200" y2="18" stroke="#d4af37" strokeOpacity="0.22" strokeWidth="1" />
+          {/* Parapet & classic tall stone arches */}
+          <path
+            d="M0,18 L1200,18 L1200,36 L1126,36 C1114,36 1102,52 1102,84 L1102,180 L1056,180 L1056,84 C1056,52 1044,36 1018,36 C992,36 980,52 980,84 L980,180 L934,180 L934,84 C934,52 922,36 896,36 C870,36 858,52 858,84 L858,180 L812,180 L812,84 C812,52 800,36 774,36 C748,36 736,52 736,84 L736,180 L690,180 L690,84 C690,52 678,36 652,36 C626,36 614,52 614,84 L614,180 L568,180 L568,84 C568,52 556,36 530,36 C504,36 492,52 492,84 L492,180 L446,180 L446,84 C446,52 434,36 408,36 C382,36 370,52 370,84 L370,180 L324,180 L324,84 C324,52 312,36 286,36 C260,36 248,52 248,84 L248,180 L202,180 L202,84 C202,52 190,36 164,36 C138,36 126,52 126,84 L126,180 L80,180 L80,84 C80,52 68,36 42,36 L0,36 Z"
+            fill="url(#viaductStone)"
+            stroke="#324667"
+            strokeOpacity="0.45"
+            strokeWidth="1.2"
+          />
+        </svg>
+
+        {/* Detailed 4-6-0 Steam Locomotive + Tender + 3 Arched-Roof Coaches */}
         {!shouldReduceMotion && (
           <motion.div
-            className="absolute bottom-8 left-0 flex -rotate-6 items-end gap-1"
-            animate={{ x: ['-36vw', '108vw'] }}
+            className="absolute bottom-[112px] left-0 sm:bottom-[126px]"
+            animate={{ x: ['-760px', '108vw'] }}
             transition={{
-              duration: isIntro ? 3.6 : 5.8,
-              delay: isIntro ? 0 : 1.5,
+              duration: isIntro ? 3.8 : 6.4,
+              delay: isIntro ? 0 : 1.2,
               repeat: activeRepeat,
-              repeatDelay: isIntro ? 0 : CYCLE_DURATION - 5.8,
+              repeatDelay: isIntro ? 0 : CYCLE_DURATION - 6.4,
               ease: 'linear',
             }}
           >
-            {[0, 1, 2, 3].map((car) => (
-              <div
-                key={car}
-                className="flex h-6 w-20 items-center justify-around rounded-xs border border-[#5ad3ff]/40 bg-[#3a0b0e] px-1.5 sm:h-7 sm:w-24"
-              >
-                {[0, 1, 2, 3].map((win) => (
-                  <span
-                    key={win}
-                    className="h-2.5 w-2.5 rounded-[1px] bg-[#ffe082]"
-                  />
-                ))}
-              </div>
-            ))}
-            <div className="relative flex h-8 w-24 items-end rounded-r-md border border-[#72ddff]/55 bg-[#5c0d11] px-2 sm:h-9 sm:w-28">
-              <div className="mb-2 h-3.5 w-4 rounded-xs bg-[#fff2a6]" />
-              {/* Luminous cyan-blue steam trail billowing into canyon (exact frame_16 hue!) */}
-              <div className="pointer-events-none absolute -top-6 right-2">
+            <div className="relative h-[84px] w-[620px]">
+              {/* Cyan-Blue Steam Plumes pouring straight out of the flared chimney mouth */}
+              <div className="pointer-events-none absolute top-[2px] right-[37px]">
                 {STEAM_PUFFS.map((puff) => (
                   <motion.span
                     key={puff}
                     className="absolute h-10 w-16 rounded-full"
                     style={{
                       background:
-                        'radial-gradient(circle, rgba(96, 206, 255, 0.62) 0%, rgba(28, 132, 232, 0.25) 52%, transparent 78%)',
+                        'radial-gradient(circle, rgba(130, 222, 255, 0.68) 0%, rgba(42, 146, 240, 0.28) 52%, transparent 78%)',
                     }}
                     animate={{
-                      x: [-10 - puff * 30, -85 - puff * 38],
-                      y: [0, -34 - puff * 8],
-                      scale: [0.55, 2.25],
-                      opacity: [0.75, 0],
+                      x: [-8 - puff * 34, -95 - puff * 44],
+                      y: [0, -32 - puff * 9],
+                      scale: [0.45, 2.3],
+                      opacity: [0.8, 0],
                     }}
                     transition={{
-                      duration: 2.0,
-                      delay: puff * 0.2,
+                      duration: 2.1,
+                      delay: puff * 0.22,
                       repeat: Infinity,
                       ease: 'easeOut',
                     }}
                   />
                 ))}
               </div>
+
+              {/* Headlamp Forward Light Cone slicing out of the front lamp lens */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute top-[13px] -right-[145px] h-[54px] w-[170px]"
+                style={{
+                  background:
+                    'linear-gradient(90deg, rgba(255, 232, 152, 0.52) 0%, rgba(255, 214, 112, 0.16) 45%, transparent 100%)',
+                  clipPath: 'polygon(0 40%, 100% 0, 100% 100%, 0 60%)',
+                }}
+              />
+
+              <svg
+                viewBox="0 0 620 84"
+                width="620"
+                height="84"
+                className="h-full w-full overflow-visible"
+              >
+                <defs>
+                  <linearGradient id="coachCrimson" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stopColor="#6a1216" />
+                    <stop offset="55%" stopColor="#450a0d" />
+                    <stop offset="100%" stopColor="#220608" />
+                  </linearGradient>
+                  <linearGradient id="roofRim" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stopColor="#587096" />
+                    <stop offset="100%" stopColor="#1b2333" />
+                  </linearGradient>
+                </defs>
+
+                {/* 3 Classic British Mk1 Passenger Coaches (with curved roofs, bellows, bogies, curtains) */}
+                {[0, 130, 260].map((cx) => (
+                  <g key={cx} transform={`translate(${cx}, 0)`}>
+                    {/* Gangway bellows coupling */}
+                    <rect x="122" y="34" width="10" height="32" rx="1" fill="#0d0f16" />
+                    {/* Curved steel roof + vents */}
+                    <path d="M2,34 Q61,21 120,34 Z" fill="url(#roofRim)" />
+                    <rect x="28" y="25" width="7" height="3" rx="1" fill="#101521" />
+                    <rect x="86" y="25" width="7" height="3" rx="1" fill="#101521" />
+                    {/* Crimson carriage body + cream waist stripe */}
+                    <rect x="2" y="34" width="118" height="34" rx="2" fill="url(#coachCrimson)" stroke="#7089b0" strokeOpacity="0.3" strokeWidth="0.8" />
+                    <line x1="2" y1="53" x2="120" y2="53" stroke="#d4af37" strokeOpacity="0.48" strokeWidth="1" />
+                    {/* Warm glowing arched passenger windows */}
+                    {[12, 34, 56, 78, 98].map((wx) => (
+                      <g key={wx}>
+                        <rect x={wx} y="40" width="14" height="11" rx="1.8" fill="#ffd982" opacity="0.88" />
+                        <rect x={wx} y="40" width="14" height="4" rx="1" fill="#fff4d1" opacity="0.65" />
+                        <line x1={wx + 7} y1="40" x2={wx + 7} y2="51" stroke="#5a3416" strokeWidth="0.8" opacity="0.55" />
+                      </g>
+                    ))}
+                    {/* Underframe chassis & twin bogie wheels */}
+                    <rect x="4" y="68" width="114" height="4" fill="#0b0d14" />
+                    {[18, 34, 86, 102].map((wcx) => (
+                      <circle key={wcx} cx={wcx} cy="76" r="5" fill="#141824" stroke="#647aa0" strokeWidth="1.2" />
+                    ))}
+                  </g>
+                ))}
+
+                {/* Drawbar & Coal Tender (x=390..462) */}
+                <g transform="translate(390, 0)">
+                  <rect x="0" y="66" width="8" height="4" fill="#0d0f16" />
+                  <path d="M8,36 L74,36 L74,66 L8,66 Z" fill="url(#coachCrimson)" stroke="#7089b0" strokeOpacity="0.35" strokeWidth="0.8" />
+                  {/* Heaped coal mound */}
+                  <path d="M12,36 Q32,26 50,31 Q64,28 70,36 Z" fill="#0e1118" />
+                  <line x1="8" y1="53" x2="74" y2="53" stroke="#d4af37" strokeOpacity="0.5" strokeWidth="1" />
+                  <rect x="10" y="66" width="62" height="5" fill="#0b0d14" />
+                  {[22, 41, 60].map((wcx) => (
+                    <circle key={wcx} cx={wcx} cy="75" r="5.5" fill="#141824" stroke="#647aa0" strokeWidth="1.2" />
+                  ))}
+                </g>
+
+                {/* 4-6-0 Steam Locomotive (Hogwarts Express style, x=468..618) */}
+                <g transform="translate(468, 0)">
+                  {/* Engineer Cab + curved roof + warm glowing cab window */}
+                  <path d="M0,26 L36,26 L36,64 L0,64 Z" fill="#4f0b0e" stroke="#7089b0" strokeOpacity="0.35" strokeWidth="0.8" />
+                  <path d="M-3,26 Q18,19 40,26 Z" fill="url(#roofRim)" />
+                  <rect x="8" y="33" width="16" height="13" rx="2" fill="#ffe194" opacity="0.92" />
+                  {/* Cylindrical boiler barrel + smokebox front */}
+                  <rect x="36" y="31" width="76" height="28" rx="3" fill="url(#coachCrimson)" stroke="#7ea2d0" strokeOpacity="0.35" strokeWidth="0.9" />
+                  {/* Brass steam dome */}
+                  <path d="M62,31 Q71,19 80,31 Z" fill="#d4af37" opacity="0.72" />
+                  {/* Black steel smokebox & flared chimney stack */}
+                  <rect x="104" y="29" width="22" height="31" rx="2" fill="#121622" stroke="#6d8eb8" strokeOpacity="0.45" strokeWidth="0.9" />
+                  <path d="M111,29 L109,11 L121,11 L119,29 Z" fill="#10141f" stroke="#6d8eb8" strokeOpacity="0.5" strokeWidth="0.8" />
+                  <rect x="107" y="9" width="16" height="3.5" rx="1" fill="#1c2436" />
+                  {/* Boiler gold handrail bands */}
+                  <line x1="56" y1="31" x2="56" y2="59" stroke="#d4af37" strokeOpacity="0.45" strokeWidth="1" />
+                  <line x1="84" y1="31" x2="84" y2="59" stroke="#d4af37" strokeOpacity="0.45" strokeWidth="1" />
+                  {/* Front headlamp glow */}
+                  <circle cx="127" cy="40" r="3.5" fill="#fff3c4" />
+                  {/* Running board & cylinder block & cowcatcher */}
+                  <rect x="0" y="59" width="132" height="6" fill="#1a1216" />
+                  <rect x="106" y="61" width="20" height="12" rx="1.5" fill="#1b2030" />
+                  <polygon points="126,64 146,78 126,78" fill="#111622" stroke="#5c79a2" strokeOpacity="0.4" strokeWidth="0.8" />
+                  {/* Large spoked driving wheels + coupling rod */}
+                  {[42, 66, 90].map((wcx) => (
+                    <g key={wcx}>
+                      <circle cx={wcx} cy="71" r="10.5" fill="#10141f" stroke="#7692ba" strokeWidth="1.6" />
+                      <circle cx={wcx} cy="71" r="3" fill="#d4af37" opacity="0.85" />
+                    </g>
+                  ))}
+                  <line x1="42" y1="74" x2="96" y2="74" stroke="#cbd5e1" strokeWidth="1.8" strokeLinecap="round" opacity="0.82" />
+                  {/* Front pony bogie wheels */}
+                  {[114, 127].map((wcx) => (
+                    <circle key={wcx} cx={wcx} cy="76" r="5" fill="#141824" stroke="#7692ba" strokeWidth="1.2" />
+                  ))}
+                </g>
+              </svg>
             </div>
           </motion.div>
         )}

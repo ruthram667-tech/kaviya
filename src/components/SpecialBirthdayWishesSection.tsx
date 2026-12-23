@@ -26,7 +26,8 @@ interface GuestConfig {
   label: string;
   message: string;
   enterFrom: 'left' | 'right';
-  frames: [string, string, string, string];
+  frames?: [string, string, string, string];
+  realPhotoSrc?: string;
   badgeClass: string;
   glowGradient: string;
   bubbleClass: string;
@@ -110,12 +111,7 @@ const GUESTS: GuestConfig[] = [
     label: SPECIAL_WISHES_CONTENT.ajith.label,
     message: SPECIAL_WISHES_CONTENT.ajith.message,
     enterFrom: 'right',
-    frames: [
-      './images/ajith-walk-1.png',
-      './images/ajith-walk-2.png',
-      './images/ajith-walk-3.png',
-      './images/ajith-walk-4.png',
-    ],
+    realPhotoSrc: './images/ajith-real.png',
     badgeClass: 'border-[#d4af37]/50 bg-[#172033] text-[#f4e8c1]',
     glowGradient:
       'radial-gradient(ellipse at center, rgba(164, 184, 214, 0.34) 0%, rgba(212, 175, 55, 0.16) 46%, transparent 74%)',
@@ -410,17 +406,40 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
             />
 
             <motion.div
-              initial={shouldReduceMotion ? { opacity: 1, x: 0 } : { opacity: 0, x: startX }}
-              animate={{ opacity: 1, x: 0 }}
+              initial={
+                shouldReduceMotion
+                  ? { opacity: 1, x: 0 }
+                  : { opacity: 0, x: startX, scale: guest.realPhotoSrc ? 0.92 : 1 }
+              }
+              animate={{ opacity: 1, x: 0, scale: 1 }}
               transition={{ duration: 1.32, ease: [0.22, 1, 0.36, 1] }}
-              className="relative z-10"
+              className="perspective-1200 relative z-10"
             >
-              <WalkingCharacterSprite
-                frames={guest.frames}
-                isWalking={isWalking}
-                alt={`${guest.name} walking in to deliver a birthday wish`}
-                className="h-60 w-60 sm:h-68 sm:w-68"
-              />
+              {guest.realPhotoSrc ? (
+                <motion.img
+                  src={guest.realPhotoSrc}
+                  alt={`${guest.name} stepping in to deliver a birthday wish`}
+                  animate={
+                    shouldReduceMotion
+                      ? undefined
+                      : { y: [0, -6, 0], rotateY: [-6, 6, -6] }
+                  }
+                  transition={{ duration: 4.4, repeat: Infinity, ease: 'easeInOut' }}
+                  style={{ transformStyle: 'preserve-3d' }}
+                  className="h-60 w-auto select-none object-contain object-bottom sm:h-68"
+                  decoding="async"
+                  draggable={false}
+                />
+              ) : (
+                guest.frames && (
+                  <WalkingCharacterSprite
+                    frames={guest.frames}
+                    isWalking={isWalking}
+                    alt={`${guest.name} walking in to deliver a birthday wish`}
+                    className="h-60 w-60 sm:h-68 sm:w-68"
+                  />
+                )
+              )}
 
               {/* SIGNATURE ENTRANCE: Harry Wand Spark + Expanding Shockwave Ring */}
               {guest.wandSpark && showWish && (
