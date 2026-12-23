@@ -6,6 +6,8 @@ import { FloatingCandle } from './MagicalAtmosphere';
 import { SparkleConfettiBurst } from './SparkleConfettiBurst';
 import { CinematicHogwartsFlight } from './CinematicHogwartsFlight';
 import { AnimatedLetterHeading, MagneticButton } from './ScrollEffects';
+import { GoldenSnitchEasterEgg } from './GoldenSnitchEasterEgg';
+import { HogwartsBirthdayTicket } from './HogwartsBirthdayTicket';
 
 interface HeroSectionProps {
   onNextPage?: () => void;
@@ -65,6 +67,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
       {/* Celebratory Birthday Confetti & Sparkle Burst on Reveal */}
       <SparkleConfettiBurst active count={46} spread={295} originY="36%" />
+
+      {/* Secret Interactive Golden Snitch Easter Egg */}
+      <GoldenSnitchEasterEgg />
 
       {/* Top Great Hall Candle Ceiling with Parallax */}
       <motion.div
@@ -178,6 +183,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             );
           })}
         </motion.div>
+
+        {/* Official Hogwarts Express Birthday Boarding Pass (3D Gold Tilt) */}
+        <HogwartsBirthdayTicket />
 
         {/* Primary Next-Page CTA (Watch Hogwarts Owl Flight button removed per request) */}
         <motion.div

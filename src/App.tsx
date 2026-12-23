@@ -35,6 +35,7 @@ const PAGES: Array<{ id: PageId; label: string; shortLabel: string }> = [
 export function App() {
   const [stage, setStage] = useState<SiteStage>('entrance');
   const [activePage, setActivePage] = useState<PageId>('hero');
+  const [quizTags, setQuizTags] = useState<string[]>([]);
   const shouldReduceMotion = useReducedMotion();
   const navTabRefs = useRef<Partial<Record<PageId, HTMLButtonElement | null>>>({});
 
@@ -84,7 +85,8 @@ export function App() {
   };
 
   // Step 2 -> Automatic Owl Flight Transition arriving at Hogwarts -> Welcome Page!
-  const handleQuizComplete = () => {
+  const handleQuizComplete = (tags: string[]) => {
+    setQuizTags(tags);
     magicalAudio.playAlohomora();
     setStage('owlFlight');
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -309,6 +311,7 @@ export function App() {
                 <LastWishAudioSection
                   onVoiceStart={() => magicalAudio.pauseForVoiceWish()}
                   onVoiceStop={() => magicalAudio.resumeAfterVoiceWish()}
+                  quizTags={quizTags}
                 />
 
                 <div className="mx-auto mb-4 flex justify-center">

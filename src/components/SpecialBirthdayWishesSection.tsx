@@ -13,6 +13,7 @@ import { SPECIAL_WISHES_CONTENT } from '../data/storyContent';
 import { magicalAudio } from '../utils/magicalAudio';
 import { MagneticButton } from './ScrollEffects';
 import { WalkingCharacterSprite } from './WalkingCharacterSprite';
+import { SparkleConfettiBurst } from './SparkleConfettiBurst';
 
 interface SpecialBirthdayWishesSectionProps {
   onPrevPage?: () => void;
@@ -339,10 +340,69 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
           animate={{ opacity: 1 }}
           exit={{ opacity: 0, x: guest.enterFrom === 'left' ? 75 : -75 }}
           transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
-          className="flex w-full max-w-lg flex-col items-center"
+          className="relative flex w-full max-w-lg flex-col items-center"
         >
+          {/* SIGNATURE ENTRANCE: Ajith Cool Cinematic Camera Flash */}
+          {guest.id === 'ajith' && showWish && !shouldReduceMotion && (
+            <motion.div
+              key={`ajith-flash-${runKey}`}
+              aria-hidden="true"
+              initial={{ opacity: 0.72, scale: 0.8 }}
+              animate={{ opacity: 0, scale: 1.5 }}
+              transition={{ duration: 0.65, ease: 'easeOut' }}
+              className="pointer-events-none fixed inset-0 z-30"
+              style={{
+                background:
+                  'radial-gradient(circle at 50% 42%, rgba(255, 250, 224, 0.7) 0%, rgba(212, 175, 55, 0.2) 38%, transparent 72%)',
+              }}
+            />
+          )}
+
           {/* Animated Character Sprite */}
           <div className="relative flex h-64 w-64 items-end justify-center sm:h-72 sm:w-72">
+            {/* SIGNATURE ENTRANCE: Ronaldo Stadium Floodlight Sweep + Confetti */}
+            {guest.id === 'ronaldo' && showWish && !shouldReduceMotion && (
+              <>
+                <div className="pointer-events-none absolute -inset-24">
+                  <SparkleConfettiBurst
+                    key={`siuuu-burst-${runKey}`}
+                    active
+                    count={20}
+                    spread={165}
+                    originY="48%"
+                  />
+                </div>
+                <motion.div
+                  key={`stadium-sweep-${runKey}`}
+                  aria-hidden="true"
+                  initial={{ opacity: 0, x: '-70%' }}
+                  animate={{ opacity: [0, 0.55, 0], x: ['-70%', '10%', '90%'] }}
+                  transition={{ duration: 1.15, ease: 'easeOut' }}
+                  className="pointer-events-none absolute -inset-x-10 inset-y-0 -skew-x-18"
+                  style={{
+                    background:
+                      'linear-gradient(90deg, transparent 0%, rgba(242, 213, 114, 0.45) 50%, transparent 100%)',
+                  }}
+                />
+              </>
+            )}
+
+            {/* SIGNATURE ENTRANCE: Snape Drifting Emerald Potions Mist */}
+            {guest.id === 'snape' && !shouldReduceMotion && (
+              <motion.div
+                key={`snape-mist-sig-${runKey}`}
+                aria-hidden="true"
+                initial={{ opacity: 0, x: 52, scale: 0.78 }}
+                animate={{ opacity: [0, 0.85, 0.55], x: [52, -8, 0], scale: [0.78, 1.12, 1.04] }}
+                transition={{ duration: 1.8, ease: 'easeOut' }}
+                className="pointer-events-none absolute -inset-4 rounded-full"
+                style={{
+                  background:
+                    'radial-gradient(ellipse at 50% 62%, rgba(45, 122, 74, 0.42) 0%, rgba(26, 71, 42, 0.25) 45%, transparent 74%)',
+                }}
+              />
+            )}
+
             <div
               aria-hidden="true"
               className="pointer-events-none absolute bottom-2 h-9 w-48 rounded-full"
@@ -362,12 +422,22 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
                 className="h-60 w-60 sm:h-68 sm:w-68"
               />
 
+              {/* SIGNATURE ENTRANCE: Harry Wand Spark + Expanding Shockwave Ring */}
               {guest.wandSpark && showWish && (
                 <div
                   aria-hidden="true"
                   style={{ left: '26.5%', top: '23%' }}
                   className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2"
                 >
+                  {!shouldReduceMotion && (
+                    <motion.span
+                      key={`harry-ring-${runKey}`}
+                      initial={{ scale: 0.3, opacity: 0.95 }}
+                      animate={{ scale: 3.1, opacity: 0 }}
+                      transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+                      className="absolute inset-0 m-auto h-8 w-8 rounded-full border-2 border-[#fff0aa]"
+                    />
+                  )}
                   <div className="relative flex h-11 w-11 items-center justify-center">
                     <span
                       className="absolute inset-0 rounded-full"
@@ -380,16 +450,53 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
                   </div>
                 </div>
               )}
+
+              {/* SIGNATURE POP: Ronaldo "SIUUU!" Banner */}
+              {guest.id === 'ronaldo' && showWish && (
+                <motion.span
+                  key={`siuuu-tag-${runKey}`}
+                  initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.55, y: 8 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  transition={{ type: 'spring', stiffness: 320, damping: 18 }}
+                  className="font-display absolute -top-2 left-1/2 -translate-x-1/2 rounded-full border border-[#f2d572] bg-gradient-to-r from-[#740001] via-[#a31215] to-[#740001] px-4 py-0.5 text-sm font-bold tracking-[0.2em] text-[#fff6cf] uppercase shadow-lg"
+                >
+                  SIUUU!
+                </motion.span>
+              )}
             </motion.div>
           </div>
 
-          {/* Character Nameplate */}
-          <span
-            className={`mt-2 inline-flex items-center gap-1.5 rounded-full border px-4 py-1 font-display text-xs font-bold tracking-[0.16em] uppercase ${guest.badgeClass}`}
-          >
-            <GuestIcon id={guest.id} />
-            {guest.name}
-          </span>
+          {/* Character Nameplate + Signature Badge */}
+          <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-1 font-display text-xs font-bold tracking-[0.16em] uppercase ${guest.badgeClass}`}
+            >
+              <GuestIcon id={guest.id} />
+              {guest.name}
+            </span>
+
+            {guest.id === 'snape' && showWish && (
+              <motion.span
+                initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 1.5, rotate: -10 }}
+                animate={{ opacity: 1, scale: 1, rotate: -4 }}
+                transition={{ delay: 0.45, type: 'spring', stiffness: 280, damping: 18 }}
+                className="rounded-md border border-[#84d9a2]/80 bg-[#0d2416] px-2.5 py-0.5 font-display text-[10px] font-bold tracking-[0.14em] text-[#84d9a2] uppercase"
+              >
+                +100 Points to Kaviya
+              </motion.span>
+            )}
+
+            {guest.id === 'ajith' && showWish && (
+              <motion.span
+                initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.35, duration: 0.38 }}
+                className="rounded-full border border-[#d4af37]/65 bg-[#0f172a] px-3 py-0.5 font-display text-[10px] font-bold tracking-[0.18em] text-[#f2d572] uppercase"
+              >
+                Live &amp; Let Live
+              </motion.span>
+            )}
+          </div>
 
           {/* Wish Speech Bubble */}
           <motion.div

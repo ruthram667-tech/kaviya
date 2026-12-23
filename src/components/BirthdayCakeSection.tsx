@@ -27,6 +27,15 @@ const CAKE_CANDLES = [
   { id: 5, left: '66%', top: '17%', height: 'h-9', delay: 0.32 },
 ];
 
+// 5 glowing sky lanterns released when Kaviya blows out the candles
+const WISH_LANTERNS = [
+  { id: 0, left: '16%', driftX: -24, delay: 0.1, duration: 6.2 },
+  { id: 1, left: '34%', driftX: 18, delay: 0.45, duration: 7.0 },
+  { id: 2, left: '52%', driftX: -12, delay: 0.25, duration: 6.6 },
+  { id: 3, left: '68%', driftX: 22, delay: 0.65, duration: 7.3 },
+  { id: 4, left: '84%', driftX: -18, delay: 0.35, duration: 6.8 },
+];
+
 export const BirthdayCakeSection: React.FC<BirthdayCakeSectionProps> = ({
   onLightCandles,
   onPrevPage,
@@ -169,6 +178,46 @@ export const BirthdayCakeSection: React.FC<BirthdayCakeSectionProps> = ({
               originY="36%"
             />
           )}
+
+          {/* Floating Wish Lanterns released into the night sky when candles are blown out */}
+          <AnimatePresence>
+            {isBlown && !shouldReduceMotion && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none fixed inset-0 z-30 overflow-hidden"
+              >
+                {WISH_LANTERNS.map((lantern) => (
+                  <motion.div
+                    key={lantern.id}
+                    initial={{ y: '86vh', x: 0, opacity: 0, scale: 0.72 }}
+                    animate={{
+                      y: '-18vh',
+                      x: [0, lantern.driftX, -lantern.driftX * 0.6, lantern.driftX * 0.4],
+                      opacity: [0, 0.96, 0.92, 0],
+                      scale: [0.72, 1.05, 0.94, 0.68],
+                    }}
+                    exit={{ opacity: 0 }}
+                    transition={{
+                      duration: lantern.duration,
+                      delay: lantern.delay,
+                      ease: 'easeOut',
+                    }}
+                    style={{ left: lantern.left }}
+                    className="absolute flex flex-col items-center"
+                  >
+                    <span
+                      className="h-10 w-8 rounded-t-lg rounded-b-sm border border-[#ffd875]/75"
+                      style={{
+                        background:
+                          'linear-gradient(180deg, #ffae42 0%, #ffe38f 58%, #fff6d1 100%)',
+                        boxShadow: '0 0 22px rgba(255, 198, 78, 0.65)',
+                      }}
+                    />
+                  </motion.div>
+                ))}
+              </div>
+            )}
+          </AnimatePresence>
 
           <div className="pointer-events-none absolute inset-3 rounded-2xl border border-[#d4af37]/25" />
 

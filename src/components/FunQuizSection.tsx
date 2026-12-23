@@ -12,8 +12,8 @@ import { magicalAudio } from '../utils/magicalAudio';
 import { MagneticButton } from './ScrollEffects';
 
 interface FunQuizSectionProps {
-  /** Called right after the 3-question vibe check analysis completes */
-  onComplete: () => void;
+  /** Called right after the 3-question vibe check analysis completes, passing her chosen tags */
+  onComplete: (tags: string[]) => void;
 }
 
 export const FunQuizSection: React.FC<FunQuizSectionProps> = ({ onComplete }) => {
@@ -258,7 +258,7 @@ export const FunQuizSection: React.FC<FunQuizSectionProps> = ({ onComplete }) =>
                 <MagneticButton
                   onClick={() => {
                     magicalAudio.playAlohomora();
-                    onComplete();
+                    onComplete(pickedTags);
                   }}
                   className="animate-gold-glow inline-flex cursor-pointer items-center gap-2.5 rounded-full border-2 border-[#d4af37] bg-gradient-to-r from-[#740001] via-[#8f0c0e] to-[#740001] px-7 py-3 font-display text-xs font-bold tracking-[0.16em] text-[#f4e8c1] uppercase sm:text-sm"
                 >
