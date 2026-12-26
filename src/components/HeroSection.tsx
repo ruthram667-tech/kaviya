@@ -8,6 +8,7 @@ import { CinematicHogwartsFlight } from './CinematicHogwartsFlight';
 import { AnimatedLetterHeading, MagneticButton } from './ScrollEffects';
 import { GoldenSnitchEasterEgg } from './GoldenSnitchEasterEgg';
 import { HogwartsBirthdayTicket } from './HogwartsBirthdayTicket';
+import { TimeTurnerCountdown } from './moments/TimeTurnerCountdown';
 import { useIsTouch } from '../hooks/useIsTouch';
 import { useDeviceTier } from '../hooks/useDeviceTier';
 
@@ -288,6 +289,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <HogwartsBirthdayTicket />
           </WingardiumLeviosa>
         </Suspense>
+
+        {/* Moment 1: Time-Turner Midnight Countdown to 27 December */}
+        <TimeTurnerCountdown />
 
         {/* Screaming Red Howler Birthday Shout Envelope */}
         <Suspense fallback={null}>

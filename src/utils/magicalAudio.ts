@@ -471,6 +471,82 @@ class MagicalAudioEngine {
       this.playCelestaTone(freq, 0.055, 0.75, 0.08 + idx * 0.08);
     });
   }
+
+  /** Soft antique hourglass tick for the Time-Turner countdown */
+  public playTick(): void {
+    if (this.userMuted || document.hidden) return;
+    const ctx = this.ensureSfxContext();
+    if (!ctx || !this.masterGain) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(1480, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.012, now + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.04);
+    osc.connect(gain);
+    gain.connect(this.masterGain);
+    osc.start(now);
+    osc.stop(now + 0.045);
+  }
+
+  /** Gentle airy breath whoosh when birthday candles are blown out */
+  public playWhooshSoft(): void {
+    if (this.userMuted) return;
+    const ctx = this.ensureSfxContext();
+    if (!ctx || !this.masterGain) return;
+    const now = ctx.currentTime;
+    const len = Math.floor(ctx.sampleRate * 0.65);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      ch[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buf;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(980, now);
+    filter.frequency.exponentialRampToValueAtTime(220, now + 0.62);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.16, now + 0.08);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.64);
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.masterGain);
+    noise.start(now);
+  }
+
+  /** Deep metallic rumble + golden coin shimmer for Gringotts Vault opening */
+  public playVaultRumble(): void {
+    if (this.userMuted) return;
+    const ctx = this.ensureSfxContext();
+    if (!ctx || !this.masterGain) return;
+    const now = ctx.currentTime;
+
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const filter = ctx.createBiquadFilter();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(62, now);
+    osc.frequency.linearRampToValueAtTime(44, now + 1.3);
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(160, now);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.22, now + 0.18);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 1.45);
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.masterGain);
+    osc.start(now);
+    osc.stop(now + 1.5);
+
+    [880, 1174.66, 1567.98, 2093].forEach((freq, idx) => {
+      this.playCelestaTone(freq, 0.05, 0.85, 0.55 + idx * 0.07);
+    });
+  }
 }
 
 export const magicalAudio = new MagicalAudioEngine();

@@ -7,6 +7,7 @@ import { CinematicIntro } from './components/intro/CinematicIntro';
 import { EnchantedEntrance } from './components/EnchantedEntrance';
 import { EnchantedPageTransition } from './components/EnchantedPageTransition';
 import { LastWishInterlude } from './components/LastWishInterlude';
+import { GringottsVault } from './components/moments/GringottsVault';
 import { LumosNoxAndPatronus } from './components/LumosNoxAndPatronus';
 import { AudioMuteButton } from './components/AudioMuteButton';
 import { LandscapeHint } from './components/LandscapeHint';
@@ -92,7 +93,7 @@ export function App() {
   const [aguamentiOn, setAguamentiOn] = useState(false);
   const [deluminatorOn, setDeluminatorOn] = useState(false);
   const [timeTurnerActive, setTimeTurnerActive] = useState(false);
-  const [finaleIntroDone, setFinaleIntroDone] = useState(false);
+  const [finaleStep, setFinaleStep] = useState<'vault' | 'interlude' | 'wish'>('vault');
   const shouldReduceMotion = useReducedMotion();
   const navTabRefs = useRef<Partial<Record<PageId, HTMLButtonElement | null>>>({});
 
@@ -479,8 +480,10 @@ export function App() {
                 transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
                 className="pt-14 pb-20"
               >
-                {!finaleIntroDone ? (
-                  <LastWishInterlude onDone={() => setFinaleIntroDone(true)} />
+                {finaleStep === 'vault' ? (
+                  <GringottsVault onComplete={() => setFinaleStep('interlude')} />
+                ) : finaleStep === 'interlude' ? (
+                  <LastWishInterlude onDone={() => setFinaleStep('wish')} />
                 ) : (
                   <Suspense fallback={<StageLoader label="Unlocking Final Vault..." />}>
                     <LastWishAudioSection

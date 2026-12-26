@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState, lazy, Suspense } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { Flame, Sparkles, Cake, Wind, Mic, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Flame, Sparkles, Cake, ChevronLeft, ChevronRight } from 'lucide-react';
 import { BIRTHDAY_CAKE_CONTENT } from '../data/storyContent';
 import { magicalAudio } from '../utils/magicalAudio';
 import { SparkleConfettiBurst } from './SparkleConfettiBurst';
+import { BlowCandlesController } from './moments/BlowCandlesController';
+import { WishLanterns } from './moments/WishLanterns';
 import {
   CinematicSectionReveal,
   AnimatedLetterHeading,
@@ -48,29 +50,12 @@ export const BirthdayCakeSection: React.FC<BirthdayCakeSectionProps> = ({
 }) => {
   const [phase, setPhase] = useState<CandlePhase>('idle');
   const [burstCount, setBurstCount] = useState(0);
-  const [micStatus, setMicStatus] = useState<'idle' | 'listening' | 'unavailable'>('idle');
+  const [blowIntensity, setBlowIntensity] = useState(0);
+  const [blownCount, setBlownCount] = useState(0);
+  const [showBlowFlash, setShowBlowFlash] = useState(false);
   const spellAudioRef = useRef<HTMLAudioElement | null>(null);
   const timersRef = useRef<number[]>([]);
-  const micStreamRef = useRef<MediaStream | null>(null);
-  const micCtxRef = useRef<AudioContext | null>(null);
-  const micRafRef = useRef<number>(0);
   const shouldReduceMotion = useReducedMotion();
-
-  const stopMicListening = () => {
-    if (micRafRef.current) {
-      cancelAnimationFrame(micRafRef.current);
-      micRafRef.current = 0;
-    }
-    if (micStreamRef.current) {
-      micStreamRef.current.getTracks().forEach((t) => t.stop());
-      micStreamRef.current = null;
-    }
-    if (micCtxRef.current) {
-      void micCtxRef.current.close().catch(() => {});
-      micCtxRef.current = null;
-    }
-    setMicStatus((s) => (s === 'listening' ? 'idle' : s));
-  };
 
   useEffect(() => {
     const onVisibility = () => {
@@ -84,7 +69,6 @@ export const BirthdayCakeSection: React.FC<BirthdayCakeSectionProps> = ({
       document.removeEventListener('visibilitychange', onVisibility);
       timersRef.current.forEach((id) => window.clearTimeout(id));
       timersRef.current = [];
-      stopMicListening();
     };
   }, []);
 
@@ -143,72 +127,42 @@ export const BirthdayCakeSection: React.FC<BirthdayCakeSectionProps> = ({
 
   const handleCastWandFire = () => {
     clearTimers();
+    setBlownCount(0);
+    setBlowIntensity(0);
+    setShowBlowFlash(false);
     setPhase('casting');
     triggerSpellAudioAndFire();
   };
 
   const handleBlowCandles = () => {
     clearTimers();
-    stopMicListening();
-    setPhase('blown');
-    setBurstCount((c) => c + 1);
-    magicalAudio.playCardFlip();
-  };
+    setBlowIntensity(0);
+    magicalAudio.playWhooshSoft();
 
-  const handleEnableMicBlow = async () => {
-    if (micStatus === 'listening') {
-      stopMicListening();
+    if (shouldReduceMotion) {
+      setBlownCount(CAKE_CANDLES.length);
+      setPhase('blown');
+      setBurstCount((c) => c + 1);
       return;
     }
-    if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
-      setMicStatus('unavailable');
-      return;
-    }
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const AudioCtx =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!AudioCtx) {
-        stream.getTracks().forEach((t) => t.stop());
-        setMicStatus('unavailable');
-        return;
-      }
-      const ctx = new AudioCtx();
-      const source = ctx.createMediaStreamSource(stream);
-      const analyser = ctx.createAnalyser();
-      analyser.fftSize = 256;
-      source.connect(analyser);
 
-      micStreamRef.current = stream;
-      micCtxRef.current = ctx;
-      setMicStatus('listening');
+    // Extinguish candles one by one with smoke wisps & embers, then flash gold
+    CAKE_CANDLES.forEach((_, idx) => {
+      const t = window.setTimeout(() => {
+        setBlownCount(idx + 1);
+      }, idx * 140);
+      timersRef.current.push(t);
+    });
 
-      const data = new Uint8Array(analyser.frequencyBinCount);
-      let loudFrames = 0;
-
-      const checkVolume = () => {
-        if (!micStreamRef.current) return;
-        analyser.getByteFrequencyData(data);
-        let sum = 0;
-        for (let i = 0; i < data.length; i++) sum += data[i];
-        const avg = sum / data.length;
-        if (avg > 48) {
-          loudFrames += 1;
-          if (loudFrames >= 4) {
-            handleBlowCandles();
-            return;
-          }
-        } else {
-          loudFrames = Math.max(0, loudFrames - 1);
-        }
-        micRafRef.current = requestAnimationFrame(checkVolume);
-      };
-
-      micRafRef.current = requestAnimationFrame(checkVolume);
-    } catch {
-      setMicStatus('unavailable');
-    }
+    const endTimer = window.setTimeout(() => {
+      setPhase('blown');
+      setBurstCount((c) => c + 1);
+      setShowBlowFlash(true);
+      magicalAudio.playAlohomora();
+      const hideFlash = window.setTimeout(() => setShowBlowFlash(false), 750);
+      timersRef.current.push(hideFlash);
+    }, CAKE_CANDLES.length * 140 + 120);
+    timersRef.current.push(endTimer);
   };
 
   const isLit = phase === 'lit';
@@ -371,29 +325,46 @@ export const BirthdayCakeSection: React.FC<BirthdayCakeSectionProps> = ({
                 </picture>
 
               {/* 5 Candles Mounted Along the Cake's Upper Rim */}
-              {CAKE_CANDLES.map((candle, idx) => (
+              {CAKE_CANDLES.map((candle, idx) => {
+                const candleExtinguished = isBlown || idx < blownCount;
+                const leanDeg = isLit && !candleExtinguished ? blowIntensity * 28 : 0;
+                return (
                 <div
                   key={candle.id}
                   style={{ left: candle.left, top: candle.top }}
                   className="pointer-events-none absolute -translate-x-1/2 -translate-y-full"
                 >
                   <div className="relative flex flex-col items-center">
-                    {/* Rising Smoke Wisps after Blowing Out */}
-                    {isBlown && !shouldReduceMotion && (
-                      <motion.span
-                        initial={{ opacity: 0.7, y: 0, scale: 0.6 }}
-                        animate={{ opacity: 0, y: -34, scale: 1.5 }}
-                        transition={{ duration: 1.4, delay: idx * 0.08 }}
-                        className="absolute -top-6 h-5 w-2.5 rounded-full bg-[#e5dcc8]/45"
-                      />
+                    {/* Rising Smoke Wisps + Ember after this candle goes out */}
+                    {candleExtinguished && !shouldReduceMotion && (
+                      <>
+                        <motion.span
+                          initial={{ opacity: 0.72, y: 0, scale: 0.6 }}
+                          animate={{ opacity: 0, y: -36, scale: 1.5 }}
+                          transition={{ duration: 1.4 }}
+                          className="absolute -top-6 h-5 w-2.5 rounded-full bg-[#e5dcc8]/50"
+                        />
+                        <motion.span
+                          initial={{ opacity: 1, y: 0, x: 0, scale: 0.9 }}
+                          animate={{ opacity: 0, y: -22, x: idx % 2 === 0 ? -8 : 8, scale: 0.2 }}
+                          transition={{ duration: 0.8 }}
+                          className="absolute -top-2 h-1.5 w-1.5 rounded-full bg-[#ffbe42]"
+                        />
+                      </>
                     )}
 
-                    {/* Lit Candle Flame */}
-                    {isLit && (
+                    {/* Lit Candle Flame (leans & flickers harder as blow intensifies) */}
+                    {isLit && !candleExtinguished && (
                       <motion.div
                         initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.2 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: 0.3, delay: candle.delay }}
+                        animate={{
+                          opacity: 1,
+                          scale: 1 + blowIntensity * 0.14,
+                          rotate: leanDeg,
+                          x: leanDeg * 0.14,
+                        }}
+                        transition={{ duration: blowIntensity > 0 ? 0.08 : 0.3, delay: blowIntensity > 0 ? 0 : candle.delay }}
+                        style={{ transformOrigin: 'bottom center' }}
                         className="relative -mb-0.5 flex flex-col items-center"
                       >
                         {/* Halo */}
@@ -431,7 +402,8 @@ export const BirthdayCakeSection: React.FC<BirthdayCakeSectionProps> = ({
                     />
                   </div>
                 </div>
-              ))}
+                );
+              })}
               </WingardiumLeviosa>
             </Suspense>
 
@@ -592,44 +564,42 @@ export const BirthdayCakeSection: React.FC<BirthdayCakeSectionProps> = ({
             <BirthdayFeastBanner />
           </Suspense>
 
-          {/* Action Buttons: Light with Wand Fire OR Blow Out Candles (Click or Mic!) */}
+          {/* Golden flash burst right as the last candle goes out */}
+          <AnimatePresence>
+            {showBlowFlash && !shouldReduceMotion && (
+              <motion.div
+                key="cake-blow-flash"
+                aria-hidden="true"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: [0, 0.72, 0] }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.72 }}
+                className="pointer-events-none fixed inset-0 z-30"
+                style={{
+                  background:
+                    'radial-gradient(circle, rgba(255, 243, 196, 0.85) 0%, rgba(212, 175, 55, 0.28) 45%, transparent 72%)',
+                }}
+              />
+            )}
+          </AnimatePresence>
+
+          {/* Action Buttons: Light with Wand Fire OR Calibrated Mic Blow / Tap Fallback */}
           <div className="relative z-10 mt-5 flex flex-wrap items-center justify-center gap-3">
             {isLit ? (
-              <>
-                <MagneticButton
-                  onClick={handleBlowCandles}
-                  className="animate-gold-glow inline-flex cursor-pointer items-center gap-2.5 rounded-full border-2 border-[#d4af37] bg-gradient-to-r from-[#1a472a] to-[#235e38] px-7 py-3.5 font-display text-sm font-bold tracking-[0.16em] text-[#f4e8c1] uppercase shadow-xl transition-colors hover:border-[#f2d572]"
-                >
-                  <Wind className="h-4 w-4 text-[#f2d572]" />
-                  <span>{BIRTHDAY_CAKE_CONTENT.buttonBlow}</span>
-                </MagneticButton>
-                <button
-                  type="button"
-                  onClick={handleEnableMicBlow}
-                  className={`inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border px-4 py-3 font-display text-xs font-semibold tracking-[0.14em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-[#f2d572] ${
-                    micStatus === 'listening'
-                      ? 'border-[#84d9a2] bg-[#1a472a]/70 text-[#d8ffe4]'
-                      : 'border-[#d4af37]/50 bg-[#131823]/92 text-[#f2d572] md:hover:border-[#f2d572]'
-                  }`}
-                >
-                  <Mic className="h-3.5 w-3.5" />
-                  <span>
-                    {micStatus === 'listening' ? 'Blow Now!' : 'Use Mic to Blow'}
-                  </span>
-                </button>
+              <div className="flex w-full flex-col items-center gap-3">
+                <BlowCandlesController
+                  onBlowComplete={handleBlowCandles}
+                  onIntensityChange={setBlowIntensity}
+                  fallbackLabel="Tap to blow"
+                />
                 <MagneticButton
                   onClick={handleCastWandFire}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#d4af37]/50 bg-[#131823]/90 px-5 py-3 font-display text-xs font-semibold tracking-[0.14em] text-[#f2d572] uppercase transition-colors hover:border-[#f2d572]"
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#d4af37]/50 bg-[#131823]/90 px-5 py-2.5 font-display text-xs font-semibold tracking-[0.14em] text-[#f2d572] uppercase transition-colors md:hover:border-[#f2d572]"
                 >
                   <Sparkles className="h-3.5 w-3.5" />
                   <span>{BIRTHDAY_CAKE_CONTENT.buttonRelight}</span>
                 </MagneticButton>
-                {micStatus === 'unavailable' && (
-                  <p className="w-full text-xs italic text-[#f4e8c1]/70">
-                    Microphone permission unavailable — tap &ldquo;{BIRTHDAY_CAKE_CONTENT.buttonBlow}&rdquo; above instead!
-                  </p>
-                )}
-              </>
+              </div>
             ) : (
               <MagneticButton
                 onClick={handleCastWandFire}
@@ -642,6 +612,9 @@ export const BirthdayCakeSection: React.FC<BirthdayCakeSectionProps> = ({
             )}
           </div>
         </div>
+
+        {/* Moment 3: Interactive Wish Lanterns (after the cake!) */}
+        <WishLanterns />
 
         {/* Multi-page navigation buttons */}
         {(onPrevPage || onNextPage) && (
