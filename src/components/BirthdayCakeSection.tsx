@@ -11,6 +11,7 @@ import {
 } from './ScrollEffects';
 
 const WingardiumLeviosa = lazy(() => import('./hp-fx/WingardiumLeviosa'));
+const BirthdayFeastBanner = lazy(() => import('./hp-fx-extra/BirthdayFeastBanner'));
 
 interface BirthdayCakeSectionProps {
   onLightCandles?: () => void;
@@ -547,6 +548,11 @@ export const BirthdayCakeSection: React.FC<BirthdayCakeSectionProps> = ({
               </div>
             )}
           </AnimatePresence>
+
+          {/* Great Hall Birthday Feast Dishes Popping In One-by-One */}
+          <Suspense fallback={null}>
+            <BirthdayFeastBanner />
+          </Suspense>
 
           {/* Action Buttons: Light with Wand Fire OR Blow Out Candles (Click or Mic!) */}
           <div className="relative z-10 mt-5 flex flex-wrap items-center justify-center gap-3">

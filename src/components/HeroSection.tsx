@@ -12,6 +12,8 @@ import { HogwartsBirthdayTicket } from './HogwartsBirthdayTicket';
 const GreatHallCeiling = lazy(() => import('./hp-fx/GreatHallCeiling'));
 const WingardiumLeviosa = lazy(() => import('./hp-fx/WingardiumLeviosa'));
 const HowlerEnvelopeFx = lazy(() => import('./hp-fx/HowlerEnvelopeFx'));
+const HouseBannerUnfurl = lazy(() => import('./hp-fx-extra/HouseBannerUnfurl'));
+const DiagonAlleySigns = lazy(() => import('./hp-fx-extra/DiagonAlleySigns'));
 
 interface HeroSectionProps {
   onNextPage?: () => void;
@@ -102,9 +104,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       {/* Living 19s Hogwarts Express, Forest Fly-Through, Owl Swoop & Castle Backdrop */}
       <CinematicHogwartsFlight mode="backdrop" />
 
-      {/* Great Hall Enchanted Starry Ceiling with Vaulted Gothic Arches */}
+      {/* Great Hall Enchanted Starry Ceiling + Unfurling House Banners */}
       <Suspense fallback={null}>
         <GreatHallCeiling />
+        <HouseBannerUnfurl />
       </Suspense>
 
       {/* Celebratory Birthday Confetti & Sparkle Burst on Reveal */}
@@ -257,6 +260,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         {/* Screaming Red Howler Birthday Shout Envelope */}
         <Suspense fallback={null}>
           <HowlerEnvelopeFx />
+          <DiagonAlleySigns />
         </Suspense>
 
         {/* Primary Next-Page CTA (Watch Hogwarts Owl Flight button removed per request) */}

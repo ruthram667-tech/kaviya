@@ -17,6 +17,8 @@ import { WalkingCharacterSprite } from './WalkingCharacterSprite';
 import { SparkleConfettiBurst } from './SparkleConfettiBurst';
 
 const DobbyPopIn = lazy(() => import('./hp-fx/DobbyPopIn'));
+const ReparoCard = lazy(() => import('./hp-fx-extra/ReparoCard'));
+const MovingPortraitCard = lazy(() => import('./hp-fx-extra/MovingPortraitCard'));
 
 interface SpecialBirthdayWishesSectionProps {
   onPrevPage?: () => void;
@@ -361,8 +363,10 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
       {/* ================================================================= */}
       <AnimatePresence mode="wait">
         {isTamilStep ? (
+          <Suspense key="tamil-birthday-note" fallback={null}>
+            <ReparoCard>
           <motion.div
-            key="tamil-birthday-note"
+            key="tamil-birthday-note-inner"
             initial={
               shouldReduceMotion
                 ? { opacity: 0 }
@@ -422,6 +426,8 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
               {SPECIAL_WISHES_CONTENT.tamilNote.transliteration}
             </p>
           </motion.div>
+            </ReparoCard>
+          </Suspense>
         ) : (
         <motion.div
           key={`${guest.id}-${runKey}`}
@@ -508,6 +514,8 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
               transition={{ duration: 1.32, ease: [0.22, 1, 0.36, 1] }}
               className="perspective-1200 relative z-10"
             >
+              <Suspense fallback={null}>
+                <MovingPortraitCard whisper={`"Happy 19th, Kaviya!" — ${guest.name}`}>
               {guest.realPhotoSrc ? (
                 <motion.img
                   src={guest.realPhotoSrc}
@@ -533,6 +541,8 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
                   />
                 )
               )}
+                </MovingPortraitCard>
+              </Suspense>
 
               {/* SIGNATURE ENTRANCE: Harry Red-Gold Spark Aura + Wand Shockwave Ring */}
               {guest.wandSpark && showWish && (

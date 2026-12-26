@@ -31,6 +31,16 @@ const QuidditchBroomsLayer = lazy(() => import('./components/hp-fx/QuidditchBroo
 const PatronusStagFx = lazy(() => import('./components/hp-fx/PatronusStagFx'));
 const LumosMaskOverlay = lazy(() => import('./components/hp-fx/LumosMaskOverlay'));
 
+// Lazy-loaded extra HP FX components
+const IncendioBurnTransition = lazy(() => import('./components/hp-fx-extra/IncendioBurnTransition'));
+const AguamentiCursor = lazy(() => import('./components/hp-fx-extra/AguamentiCursor'));
+const DeluminatorFx = lazy(() => import('./components/hp-fx-extra/DeluminatorFx'));
+const TimeTurnerFx = lazy(() => import('./components/hp-fx-extra/TimeTurnerFx'));
+const GringottsCartSparks = lazy(() => import('./components/hp-fx-extra/GringottsCartSparks'));
+const ForbiddenForestAmbience = lazy(() => import('./components/hp-fx-extra/ForbiddenForestAmbience'));
+const HogsmeadeSnowfall = lazy(() => import('./components/hp-fx-extra/HogsmeadeSnowfall'));
+const EnchantedSpellDrawer = lazy(() => import('./components/hp-fx-extra/EnchantedSpellDrawer'));
+
 type SiteStage =
   | 'preloader'
   | 'entrance'
@@ -53,8 +63,18 @@ export function App() {
   const [activePage, setActivePage] = useState<PageId>('hero');
   const [quizTags, setQuizTags] = useState<string[]>([]);
   const [lumosOn, setLumosOn] = useState(false);
+  const [aguamentiOn, setAguamentiOn] = useState(false);
+  const [deluminatorOn, setDeluminatorOn] = useState(false);
+  const [timeTurnerActive, setTimeTurnerActive] = useState(false);
   const shouldReduceMotion = useReducedMotion();
   const navTabRefs = useRef<Partial<Record<PageId, HTMLButtonElement | null>>>({});
+
+  const handleTimeTurnerDone = useCallback(() => {
+    setTimeTurnerActive(false);
+    setStage('story');
+    setActivePage('hero');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
 
   const handlePreloaderDone = useCallback(() => {
     setStage((prev) => (prev === 'preloader' ? 'entrance' : prev));
@@ -151,12 +171,17 @@ export function App() {
       {/* Global Wand Cursor Trail + Mobile Tap Ripple + Optional Haptics */}
       <WandCursor />
 
-      {/* Enchanted Fog & Gold Dust Page Transition Curtain (zero white flash) */}
+      {/* Enchanted Fog & Gold Dust + Incendio Fire-Edge Page Transition Curtain */}
       {stage !== 'preloader' && (
-        <EnchantedPageTransition transitionKey={`${stage}-${activePage}`} />
+        <>
+          <EnchantedPageTransition transitionKey={`${stage}-${activePage}`} />
+          <Suspense fallback={null}>
+            <IncendioBurnTransition transitionKey={`${stage}-${activePage}`} />
+          </Suspense>
+        </>
       )}
 
-      {/* Global Easter Eggs: Lumos/Nox Flashlight Mask + Long-Press Patronus Stag + Quidditch Brooms */}
+      {/* Global Easter Eggs: Lumos/Nox Mask, Patronus, Quidditch, Snow, Forest, Gringotts & Spell Drawer */}
       {stage !== 'preloader' && (
         <>
           <LumosNoxAndPatronus
@@ -166,7 +191,24 @@ export function App() {
           <Suspense fallback={null}>
             <LumosMaskOverlay noxActive={lumosOn} />
             <PatronusStagFx />
-            {stage === 'story' && <QuidditchBroomsLayer />}
+            <AguamentiCursor active={aguamentiOn} />
+            <DeluminatorFx lightsAbsorbed={deluminatorOn} />
+            <TimeTurnerFx active={timeTurnerActive} onComplete={handleTimeTurnerDone} />
+            {stage === 'story' && (
+              <>
+                <QuidditchBroomsLayer />
+                <HogsmeadeSnowfall />
+                <ForbiddenForestAmbience />
+                <GringottsCartSparks />
+                <EnchantedSpellDrawer
+                  aguamentiOn={aguamentiOn}
+                  onToggleAguamenti={() => setAguamentiOn((v) => !v)}
+                  deluminatorOn={deluminatorOn}
+                  onToggleDeluminator={() => setDeluminatorOn((v) => !v)}
+                  onTriggerTimeTurner={() => setTimeTurnerActive(true)}
+                />
+              </>
+            )}
           </Suspense>
         </>
       )}
