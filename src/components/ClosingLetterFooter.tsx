@@ -1,9 +1,10 @@
-import React, { useRef, lazy, Suspense } from 'react';
+import React, { useEffect, useRef, useState, lazy, Suspense } from 'react';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
-import { Wand2, Sparkles, RotateCcw } from 'lucide-react';
+import { Wand2, Sparkles, RotateCcw, Play } from 'lucide-react';
 import { CLOSING_FOOTER } from '../data/storyContent';
 import { CharacterPortraitArt } from './MagicalIllustrations';
 import { CinematicSectionReveal, MagneticButton } from './ScrollEffects';
+import { EndingVideoOverlay } from './EndingVideoOverlay';
 
 const FireworksCanvas = lazy(() =>
   import('./FireworksCanvas').then((m) => ({ default: m.FireworksCanvas })),
@@ -66,9 +67,24 @@ export const MischiefDismissedOverlay: React.FC<MischiefDismissedOverlayProps> =
   visible,
   onReopen,
 }) => {
+  const [showVideo, setShowVideo] = useState(false);
+
+  // Automatically play the final surprise video once "After all this time? -> Always." finishes
+  useEffect(() => {
+    if (!visible) {
+      setShowVideo(false);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setShowVideo(true);
+    }, 4800);
+    return () => window.clearTimeout(timer);
+  }, [visible]);
+
   return (
-    <AnimatePresence>
-      {visible && (
+    <>
+      <AnimatePresence>
+        {visible && (
         <motion.div
           key="mischief-dismissed"
           initial={{ opacity: 0 }}
@@ -155,11 +171,19 @@ export const MischiefDismissedOverlay: React.FC<MischiefDismissedOverlayProps> =
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.7, delay: 3.35 }}
-                className="mt-6"
+                className="mt-6 flex flex-col items-center gap-3"
               >
                 <MagneticButton
+                  onClick={() => setShowVideo(true)}
+                  className="animate-gold-glow inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border-2 border-[#d4af37] bg-gradient-to-r from-[#740001] via-[#8f0c0e] to-[#740001] px-6 py-2.5 font-display text-xs font-bold tracking-[0.16em] text-[#f4e8c1] uppercase transition-colors md:hover:border-[#f2d572]"
+                >
+                  <Play className="h-3.5 w-3.5 fill-[#f2d572] text-[#f2d572]" />
+                  <span>Replay Final Video</span>
+                </MagneticButton>
+
+                <MagneticButton
                   onClick={onReopen}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#d4af37]/70 bg-[#1a472a]/55 px-6 py-2.5 font-display text-xs font-bold tracking-[0.16em] text-[#f4e8c1] uppercase transition-colors hover:border-[#f2d572] hover:bg-[#1a472a]/85"
+                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-[#d4af37]/70 bg-[#1a472a]/55 px-6 py-2.5 font-display text-xs font-bold tracking-[0.16em] text-[#f4e8c1] uppercase transition-colors md:hover:border-[#f2d572] md:hover:bg-[#1a472a]/85"
                 >
                   <RotateCcw className="h-3.5 w-3.5 text-[#f2d572]" />
                   <span>{CLOSING_FOOTER.reopenButtonText}</span>
@@ -169,6 +193,10 @@ export const MischiefDismissedOverlay: React.FC<MischiefDismissedOverlayProps> =
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+      </AnimatePresence>
+
+      {/* Auto-playing Ending Video after she has seen everything */}
+      <EndingVideoOverlay visible={showVideo} onClose={() => setShowVideo(false)} />
+    </>
   );
 };
