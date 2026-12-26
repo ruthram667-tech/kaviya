@@ -2,41 +2,28 @@ import React, { useEffect, useRef } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { RealisticSnowyOwl } from './RealisticSnowyOwl';
 import { rafHub } from '../utils/rafHub';
-import { getDeviceTier, getTierDpr, scaleParticles } from '../hooks/useDeviceTier';
 
 interface CinematicHogwartsFlightProps {
-  /** 'backdrop' blends gently behind page text; 'cinema' shows full vivid scene; 'intro' plays a 4.0s flight arriving at Hogwarts then calls onIntroComplete */
+  /** 'backdrop' blends gently behind page text; 'cinema' shows full vivid 3D illusion; 'intro' plays one seamless flight to Hogwarts then calls onIntroComplete */
   mode?: 'backdrop' | 'cinema' | 'intro';
   onIntroComplete?: () => void;
 }
 
-const CYCLE_DURATION = 19;
-const INTRO_DURATION = 4.0; // Fast cinematic flight arriving straight at the castle tower
+const CYCLE_DURATION = 19; // Exact 19s pacing of the reference video
+const INTRO_DURATION = 6.8; // One crisp cinematic flight arriving at Hogwarts before Welcome Page
+
 const STEAM_PUFFS = [0, 1, 2, 3, 4];
 
-// Subtle ambient static film grain data URI (no animation cost)
-const FILM_GRAIN_BG =
-  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.45'/%3E%3C/svg%3E\")";
+// Perspective pairs rushing outward from the central vanishing point (optical depth tunnel)
+const TUNNEL_TREES = [
+  { side: 'left' as const, delay: 3.4, endX: '-36vw', endScale: 2.3, h: 240, lantern: true },
+  { side: 'right' as const, delay: 3.55, endX: '36vw', endScale: 2.3, h: 240, lantern: true },
+  { side: 'left' as const, delay: 4.35, endX: '-42vw', endScale: 2.5, h: 270, lantern: false },
+  { side: 'right' as const, delay: 4.5, endX: '42vw', endScale: 2.5, h: 270, lantern: false },
+  { side: 'left' as const, delay: 5.3, endX: '-34vw', endScale: 2.2, h: 230, lantern: true },
+  { side: 'right' as const, delay: 5.45, endX: '34vw', endScale: 2.2, h: 230, lantern: true },
+];
 
-interface DustMote {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  r: number;
-  phase: number;
-  warm: boolean;
-}
-
-/**
- * Believable multi-layer cinematic Hogwarts night flight built from real artwork:
- *  1. Deep navy-teal sky with moon glow, god-rays, twinkling stars & floating fireflies canvas
- *  2. Far layer: real painted Hogwarts castle matte on craggy cliffs above a misty lake
- *  3. Atmospheric drifting fog banks between depth layers
- *  4. Mid layer: real Glenfinnan stone viaduct cutout + Hogwarts Express aligned to the steel rails
- *  5. Near layer: real dark pine trunks and overhanging branches framing the viewport
- *  6. Snowy Owl flying across the moon and landing near the castle tower, with subtle vignette & grain
- */
 export const CinematicHogwartsFlight: React.FC<CinematicHogwartsFlightProps> = ({
   mode = 'backdrop',
   onIntroComplete,
@@ -44,22 +31,20 @@ export const CinematicHogwartsFlight: React.FC<CinematicHogwartsFlightProps> = (
   const shouldReduceMotion = useReducedMotion();
   const isIntro = mode === 'intro';
   const isCinema = mode === 'cinema' || isIntro;
+  const depthLayerRef = useRef<HTMLDivElement | null>(null);
+  const fgLayerRef = useRef<HTMLDivElement | null>(null);
 
-  const dustCanvasRef = useRef<HTMLCanvasElement | null>(null);
-  const castleParallaxRef = useRef<HTMLDivElement | null>(null);
-  const branchParallaxRef = useRef<HTMLDivElement | null>(null);
-
-  // Trigger Welcome page automatically once the owl lands (4.0s, or 1.0s under reduced motion)
+  // Trigger Welcome page automatically once the owl reaches Hogwarts and settles
   useEffect(() => {
     if (!isIntro || !onIntroComplete) return;
-    const ms = shouldReduceMotion ? 1000 : INTRO_DURATION * 1000;
+    const ms = shouldReduceMotion ? 1600 : INTRO_DURATION * 1000;
     const id = window.setTimeout(() => {
       onIntroComplete();
     }, ms);
     return () => window.clearTimeout(id);
   }, [isIntro, onIntroComplete, shouldReduceMotion]);
 
-  // Desktop fine-pointer parallax across castle & foreground branch layers
+  // Subtle 3D window-depth parallax illusion following pointer on desktop (GPU transform only)
   useEffect(() => {
     if (shouldReduceMotion || typeof window === 'undefined') return;
     if (!window.matchMedia('(pointer: fine)').matches) return;
@@ -78,93 +63,21 @@ export const CinematicHogwartsFlight: React.FC<CinematicHogwartsFlightProps> = (
       if (Math.abs(tx - cx) < 0.002 && Math.abs(ty - cy) < 0.002) return;
       cx += (tx - cx) * 0.06;
       cy += (ty - cy) * 0.06;
-      if (castleParallaxRef.current) {
-        castleParallaxRef.current.style.transform = `translate3d(${(-cx * 12).toFixed(1)}px, ${(-cy * 8).toFixed(1)}px, 0)`;
+      if (depthLayerRef.current) {
+        depthLayerRef.current.style.transform = `translate3d(${(-cx * 14).toFixed(1)}px, ${(-cy * 9).toFixed(1)}px, 0) scale(1.05)`;
       }
-      if (branchParallaxRef.current) {
-        branchParallaxRef.current.style.transform = `translate3d(${(cx * 22).toFixed(1)}px, ${(cy * 10).toFixed(1)}px, 0)`;
+      if (fgLayerRef.current) {
+        fgLayerRef.current.style.transform = `translate3d(${(cx * 20).toFixed(1)}px, ${(cy * 11).toFixed(1)}px, 0)`;
       }
     });
 
     window.addEventListener('pointermove', onMove, { passive: true });
+
     return () => {
       unsubscribe();
       window.removeEventListener('pointermove', onMove);
     };
   }, [shouldReduceMotion]);
-
-  // Floating fireflies, twinkling stars & dust particles on shared rafHub canvas (tier-scaled, DPR <= 1.5)
-  useEffect(() => {
-    if (shouldReduceMotion || typeof window === 'undefined') return;
-    const canvas = dustCanvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    let width = window.innerWidth;
-    let height = window.innerHeight;
-    let tier = getDeviceTier();
-    let dpr = Math.min(getTierDpr(tier), 1.5);
-    let motes: DustMote[] = [];
-    let lastDraw = 0;
-
-    const init = () => {
-      width = window.innerWidth;
-      height = window.innerHeight;
-      tier = getDeviceTier();
-      dpr = Math.min(getTierDpr(tier), 1.5);
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      const count = scaleParticles(isCinema ? 44 : 26, tier);
-      motes = Array.from({ length: count }, (_, i) => ({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 14,
-        vy: -6 - Math.random() * 14,
-        r: 0.9 + Math.random() * 1.9,
-        phase: Math.random() * Math.PI * 2,
-        warm: i % 3 !== 0,
-      }));
-    };
-
-    init();
-
-    const unsubscribe = rafHub.subscribe((now, dt) => {
-      if (tier === 'low' && now - lastDraw < 32) return;
-      lastDraw = now;
-      const t = now / 1000;
-      ctx.clearRect(0, 0, width, height);
-
-      for (const m of motes) {
-        m.x += m.vx * dt;
-        m.y += m.vy * dt;
-        if (m.y < -12) {
-          m.y = height + 10;
-          m.x = Math.random() * width;
-        }
-        if (m.x < -12) m.x = width + 10;
-        if (m.x > width + 12) m.x = -10;
-
-        const twinkle = 0.45 + 0.55 * Math.sin(t * 2.6 + m.phase);
-        ctx.fillStyle = m.warm
-          ? `rgba(242, 213, 114, ${(0.25 + twinkle * 0.55).toFixed(2)})`
-          : `rgba(176, 232, 255, ${(0.2 + twinkle * 0.48).toFixed(2)})`;
-        ctx.beginPath();
-        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    });
-
-    window.addEventListener('resize', init, { passive: true });
-    return () => {
-      unsubscribe();
-      window.removeEventListener('resize', init);
-    };
-  }, [shouldReduceMotion, isCinema]);
 
   const activeDuration = isIntro ? INTRO_DURATION : CYCLE_DURATION;
   const activeRepeat = isIntro ? 0 : Infinity;
@@ -172,387 +85,572 @@ export const CinematicHogwartsFlight: React.FC<CinematicHogwartsFlightProps> = (
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-[#050a14] select-none"
+      className="pointer-events-none absolute inset-0 z-0 overflow-hidden select-none"
     >
-      {/* 1. Deep navy-to-teal night sky base */}
+      {/* 1. Electric Sapphire-Cyan Night Sky Base (matches reference video palette!) */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(ellipse at 56% 24%, rgba(36, 134, 168, 0.34) 0%, rgba(11, 36, 68, 0.62) 38%, #050a14 82%)',
+            'radial-gradient(ellipse at 50% 34%, rgba(28, 178, 255, 0.34) 0%, rgba(12, 68, 148, 0.48) 34%, rgba(4, 18, 42, 0.94) 72%, #050a14 100%)',
         }}
       />
 
-      {/* 2. Far Layer: Real Painted Hogwarts Castle Matte on Rocky Cliff Above Misty Lake */}
-      <div ref={castleParallaxRef} className="absolute inset-0">
-        <motion.div
-          className="absolute inset-0"
-          initial={isIntro && !shouldReduceMotion ? { scale: 1.0, opacity: 0.9 } : false}
-          animate={
-            shouldReduceMotion
-              ? { opacity: isCinema ? 0.95 : 0.42, scale: 1 }
-              : isIntro
-                ? { scale: [1.0, 1.14], opacity: [0.92, 1] }
-                : { scale: [1.02, 1.08, 1.02], opacity: isCinema ? 0.94 : 0.46 }
-          }
-          transition={{
-            duration: activeDuration,
-            repeat: activeRepeat,
-            ease: isIntro ? [0.16, 1, 0.3, 1] : 'easeInOut',
-          }}
+      {/* Deep Parallax Plane: Moon, Far Mountains, Castle & Glowing Lake Reflection */}
+      <div ref={depthLayerRef} className="absolute inset-0 will-change-transform">
+        {/* Far Mountain Range Parallax Layer */}
+        <motion.svg
+          viewBox="0 0 1200 220"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          animate={shouldReduceMotion ? undefined : { y: [0, 12, 0] }}
+          transition={{ duration: activeDuration, repeat: activeRepeat, ease: 'easeInOut' }}
+          className="pointer-events-none absolute inset-x-0 bottom-[26%] h-40 w-full opacity-55"
         >
-          <img
-            src="./images/hogwarts-castle-night.webp"
-            width="1280"
-            height="720"
-            alt=""
-            decoding="sync"
-            loading="eager"
-            className="h-full w-full object-cover object-[48%_38%]"
+          <path
+            d="M0,220 L0,145 L140,80 L280,152 L430,68 L585,140 L740,58 L910,132 L1065,84 L1200,148 L1200,220 Z"
+            fill="#071326"
           />
-
-          {/* Subtle warm golden candlelit pulse radiating from Great Hall & turret windows */}
-          {!shouldReduceMotion && (
-            <motion.div
-              animate={{ opacity: [0.18, 0.42, 0.22] }}
-              transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
-              className="pointer-events-none absolute top-[32%] left-[22%] h-[32%] w-[42%] rounded-full"
-              style={{
-                background:
-                  'radial-gradient(ellipse at center, rgba(242, 213, 114, 0.36) 0%, rgba(212, 152, 46, 0.14) 46%, transparent 74%)',
-              }}
-            />
-          )}
-        </motion.div>
-
-        {/* Subtle volumetric moonlight god-rays slanting down from the moon */}
-        {!shouldReduceMotion && (
-          <motion.div
-            animate={{ opacity: [0.18, 0.32, 0.18] }}
-            transition={{ duration: 6.5, repeat: Infinity, ease: 'easeInOut' }}
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                'conic-gradient(from 192deg at 56% 22%, transparent 0deg, rgba(164, 224, 245, 0.18) 12deg, transparent 26deg, rgba(206, 242, 255, 0.12) 38deg, transparent 52deg)',
-            }}
-          />
-        )}
-      </div>
-
-      {/* 3. Drifting Atmospheric Fog Banks Between Lake & Midground Viaduct */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-[18%] h-[36%] overflow-hidden">
+        </motion.svg>
+        {/* Iconic Glowing Cyan-Blue Full Moon Halo (frame_4 & frame_70) */}
         <motion.div
-          animate={shouldReduceMotion ? undefined : { x: ['-12%', '8%', '-12%'] }}
-          transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute -inset-x-24 inset-y-0"
+          className="absolute top-[16%] left-1/2 h-48 w-48 -translate-x-1/2 rounded-full sm:h-72 sm:w-72"
           style={{
             background:
-              'radial-gradient(ellipse at 32% 62%, rgba(128, 186, 214, 0.22) 0%, transparent 56%), radial-gradient(ellipse at 74% 55%, rgba(72, 146, 178, 0.18) 0%, transparent 58%)',
+              'radial-gradient(circle, rgba(220, 250, 255, 0.92) 0%, rgba(62, 206, 255, 0.62) 18%, rgba(14, 118, 224, 0.34) 45%, transparent 74%)',
           }}
-        />
-      </div>
-
-      {/* 4. Mid Layer: Real Scottish Stone Viaduct Cutout + Hogwarts Express Aligned to Rails */}
-      <motion.div
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] flex justify-center overflow-hidden"
-        initial={isIntro && !shouldReduceMotion ? { opacity: 0.96, y: 0 } : false}
-        animate={
-          shouldReduceMotion
-            ? { opacity: isCinema ? 0.65 : 0.25 }
-            : isIntro
-              ? {
-                  opacity: [0.95, 0.88, 0.28],
-                  scale: [1, 1.06, 1.18],
-                  y: [0, 8, 28],
-                }
-              : {
-                  opacity: [0, isCinema ? 0.92 : 0.56, isCinema ? 0.92 : 0.56, 0, 0],
-                }
-        }
-        transition={{
-          duration: activeDuration,
-          times: isIntro ? [0, 0.52, 1] : [0, 0.12, 0.34, 0.44, 1],
-          repeat: activeRepeat,
-          ease: 'easeInOut',
-        }}
-      >
-        <div className="relative w-full min-w-[780px] max-w-[1680px]">
-          <img
-            src="./images/viaduct-bridge-night.webp"
-            width="1280"
-            height="245"
-            alt=""
-            decoding="sync"
-            loading="eager"
-            className="block h-auto w-full object-contain object-bottom"
-          />
-
-          {/* Detailed 4-6-0 Steam Locomotive + Tender + 3 Mk1 Coaches riding exact steel rail Y (4.9%) */}
-          {!shouldReduceMotion && (
-            <motion.div
-              className="absolute left-0"
-              style={{ top: '4.9%', transform: 'translateY(-94%)' }}
-              animate={{ x: ['-660px', '108%'] }}
-              transition={{
-                duration: isIntro ? 3.1 : 6.2,
-                delay: isIntro ? 0 : 0.8,
-                repeat: activeRepeat,
-                repeatDelay: isIntro ? 0 : CYCLE_DURATION - 6.2,
-                ease: 'linear',
-              }}
-            >
-              <div className="relative h-[46px] w-[340px] sm:h-[68px] sm:w-[500px]">
-                {/* Billowing Steam Plumes pouring straight out of the flared chimney mouth */}
-                <div className="pointer-events-none absolute top-[2px] right-[20px] sm:right-[28px]">
-                  {STEAM_PUFFS.map((puff) => (
-                    <motion.span
-                      key={puff}
-                      className="absolute h-7 w-12 rounded-full sm:h-9 sm:w-14"
-                      style={{
-                        background:
-                          'radial-gradient(circle, rgba(164, 224, 245, 0.62) 0%, rgba(44, 128, 178, 0.24) 52%, transparent 78%)',
-                      }}
-                      animate={{
-                        x: [-6 - puff * 26, -78 - puff * 34],
-                        y: [0, -24 - puff * 7],
-                        scale: [0.45, 2.2],
-                        opacity: [0.82, 0],
-                      }}
-                      transition={{
-                        duration: 1.85,
-                        delay: puff * 0.19,
-                        repeat: Infinity,
-                        ease: 'easeOut',
-                      }}
-                    />
-                  ))}
-                </div>
-
-                {/* Headlamp Forward Light Cone slicing along the rail */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-[18%] -right-[110px] h-[64%] w-[125px]"
-                  style={{
-                    background:
-                      'linear-gradient(90deg, rgba(255, 232, 152, 0.52) 0%, rgba(255, 214, 112, 0.16) 45%, transparent 100%)',
-                    clipPath: 'polygon(0 40%, 100% 0, 100% 100%, 0 60%)',
-                  }}
-                />
-
-                <svg
-                  viewBox="0 0 620 84"
-                  width="620"
-                  height="84"
-                  className="h-full w-full overflow-visible"
-                >
-                  <defs>
-                    <linearGradient id="coachCrimsonReal" x1="0%" y1="0%" x2="0%" y2="100%">
-                      <stop offset="0%" stopColor="#6e1418" />
-                      <stop offset="55%" stopColor="#450a0d" />
-                      <stop offset="100%" stopColor="#1e0507" />
-                    </linearGradient>
-                    <linearGradient id="roofRimReal" x1="0%" y1="0%" x2="0%" y2="100%">
-                      <stop offset="0%" stopColor="#5c799e" />
-                      <stop offset="100%" stopColor="#1a2232" />
-                    </linearGradient>
-                  </defs>
-
-                  {/* 3 Classic British Mk1 Passenger Coaches */}
-                  {[0, 130, 260].map((cx) => (
-                    <g key={cx} transform={`translate(${cx}, 0)`}>
-                      <rect x="122" y="34" width="10" height="32" rx="1" fill="#0d0f16" />
-                      <path d="M2,34 Q61,21 120,34 Z" fill="url(#roofRimReal)" />
-                      <rect x="2" y="34" width="118" height="34" rx="2" fill="url(#coachCrimsonReal)" stroke="#7089b0" strokeOpacity="0.3" strokeWidth="0.8" />
-                      <line x1="2" y1="53" x2="120" y2="53" stroke="#d4af37" strokeOpacity="0.52" strokeWidth="1" />
-                      {[12, 34, 56, 78, 98].map((wx) => (
-                        <g key={wx}>
-                          <rect x={wx} y="40" width="14" height="11" rx="1.8" fill="#ffd982" opacity="0.92" />
-                          <rect x={wx} y="40" width="14" height="4" rx="1" fill="#fff6d4" opacity="0.72" />
-                        </g>
-                      ))}
-                      <rect x="4" y="68" width="114" height="4" fill="#0b0d14" />
-                      {[18, 34, 86, 102].map((wcx) => (
-                        <circle key={wcx} cx={wcx} cy="76" r="5" fill="#141824" stroke="#6d86aa" strokeWidth="1.2" />
-                      ))}
-                    </g>
-                  ))}
-
-                  {/* Coal Tender */}
-                  <g transform="translate(390, 0)">
-                    <rect x="0" y="66" width="8" height="4" fill="#0d0f16" />
-                    <path d="M8,36 L74,36 L74,66 L8,66 Z" fill="url(#coachCrimsonReal)" stroke="#7089b0" strokeOpacity="0.35" strokeWidth="0.8" />
-                    <path d="M12,36 Q32,26 50,31 Q64,28 70,36 Z" fill="#0e1118" />
-                    <line x1="8" y1="53" x2="74" y2="53" stroke="#d4af37" strokeOpacity="0.52" strokeWidth="1" />
-                    <rect x="10" y="66" width="62" height="5" fill="#0b0d14" />
-                    {[22, 41, 60].map((wcx) => (
-                      <circle key={wcx} cx={wcx} cy="75" r="5.5" fill="#141824" stroke="#6d86aa" strokeWidth="1.2" />
-                    ))}
-                  </g>
-
-                  {/* 4-6-0 Steam Locomotive */}
-                  <g transform="translate(468, 0)">
-                    <path d="M0,26 L36,26 L36,64 L0,64 Z" fill="#520c0f" stroke="#7089b0" strokeOpacity="0.35" strokeWidth="0.8" />
-                    <path d="M-3,26 Q18,19 40,26 Z" fill="url(#roofRimReal)" />
-                    <rect x="8" y="33" width="16" height="13" rx="2" fill="#ffe194" opacity="0.94" />
-                    <rect x="36" y="31" width="76" height="28" rx="3" fill="url(#coachCrimsonReal)" stroke="#7ea2d0" strokeOpacity="0.35" strokeWidth="0.9" />
-                    <path d="M62,31 Q71,19 80,31 Z" fill="#d4af37" opacity="0.78" />
-                    <rect x="104" y="29" width="22" height="31" rx="2" fill="#121622" stroke="#6d8eb8" strokeOpacity="0.45" strokeWidth="0.9" />
-                    <path d="M111,29 L109,11 L121,11 L119,29 Z" fill="#10141f" stroke="#6d8eb8" strokeOpacity="0.5" strokeWidth="0.8" />
-                    <rect x="107" y="9" width="16" height="3.5" rx="1" fill="#1c2436" />
-                    <circle cx="127" cy="40" r="3.5" fill="#fff3c4" />
-                    <rect x="0" y="59" width="132" height="6" fill="#1a1216" />
-                    <rect x="106" y="61" width="20" height="12" rx="1.5" fill="#1b2030" />
-                    <polygon points="126,64 146,78 126,78" fill="#111622" stroke="#5c79a2" strokeOpacity="0.4" strokeWidth="0.8" />
-                    {[42, 66, 90].map((wcx) => (
-                      <g key={wcx}>
-                        <circle cx={wcx} cy="71" r="10.5" fill="#10141f" stroke="#7692ba" strokeWidth="1.6" />
-                        <circle cx={wcx} cy="71" r="3" fill="#d4af37" opacity="0.85" />
-                      </g>
-                    ))}
-                    <line x1="42" y1="74" x2="96" y2="74" stroke="#cbd5e1" strokeWidth="1.8" strokeLinecap="round" opacity="0.82" />
-                    {[114, 127].map((wcx) => (
-                      <circle key={wcx} cx={wcx} cy="76" r="5" fill="#141824" stroke="#7692ba" strokeWidth="1.2" />
-                    ))}
-                  </g>
-                </svg>
-              </div>
-            </motion.div>
-          )}
-        </div>
-      </motion.div>
-
-      {/* Misty Mid-Depth Pine Forest Layer (scaled offset real cutout — zero boxed edges!) */}
-      <motion.div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[6] opacity-40"
-        initial={isIntro && !shouldReduceMotion ? { scale: 1.06 } : false}
-        animate={
-          shouldReduceMotion
-            ? undefined
-            : isIntro
-              ? { scale: [1.06, 1.24] }
-              : { scale: [1.06, 1.12, 1.06] }
-        }
-        transition={{ duration: activeDuration, repeat: activeRepeat, ease: 'easeInOut' }}
-      >
-        <img
-          src="./images/foreground-branches.webp"
-          width="1280"
-          height="720"
-          alt=""
-          decoding="sync"
-          loading="eager"
-          className="h-full w-full object-cover object-center opacity-60"
-        />
-      </motion.div>
-
-      {/* 5. Near Foreground Real Dark Pine Trunks & Overhanging Branches */}
-      <div ref={branchParallaxRef} className="pointer-events-none absolute inset-0 z-[8]">
-        <motion.div
-          className="h-full w-full"
-          initial={isIntro && !shouldReduceMotion ? { scale: 1.0, opacity: 0.92 } : false}
           animate={
             shouldReduceMotion
-              ? { opacity: isCinema ? 0.72 : 0.4 }
+              ? { opacity: isCinema ? 0.88 : 0.46 }
               : isIntro
-                ? { scale: [1.0, 1.32], opacity: [0.92, 0.36] }
-                : { scale: [1.02, 1.08, 1.02], opacity: isCinema ? 0.85 : 0.44 }
+                ? {
+                    opacity: [0.22, 0.35, 0.88, 0.98],
+                    scale: [0.78, 0.9, 1.06, 1.12],
+                  }
+                : {
+                    opacity: [
+                      isCinema ? 0.9 : 0.48,
+                      0.22,
+                      0.26,
+                      isCinema ? 0.95 : 0.54,
+                      isCinema ? 0.92 : 0.5,
+                    ],
+                    scale: [1, 0.86, 0.92, 1.12, 1],
+                  }
           }
           transition={{
             duration: activeDuration,
+            times: isIntro ? [0, 0.35, 0.72, 1] : [0, 0.25, 0.52, 0.78, 1],
             repeat: activeRepeat,
-            ease: isIntro ? [0.16, 1, 0.3, 1] : 'easeInOut',
+            ease: 'easeInOut',
           }}
-        >
-          <img
-            src="./images/foreground-branches.webp"
-            width="1280"
-            height="720"
-            alt=""
-            decoding="sync"
-            loading="eager"
-            className="h-full w-full object-cover object-center"
-          />
-        </motion.div>
-      </div>
+        />
 
-      {/* 6. Floating Fireflies & Stars Canvas (shared rafHub, tier-scaled, DPR <= 1.5) */}
-      <canvas
-        ref={dustCanvasRef}
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[9]"
-      />
-
-      {/* Luminous Snowy Owl sweeping across the moon and landing near the castle tower */}
-      {!shouldReduceMotion && (
+        {/* Crisp Moon Disc */}
         <motion.div
-          className="pointer-events-none absolute z-[10]"
-          style={{ left: '50%', top: '42%' }}
+          className="absolute top-[20%] left-1/2 h-11 w-11 -translate-x-1/2 rounded-full bg-[#e6fbff] shadow-[0_0_28px_rgba(72,224,255,0.9)] sm:h-14 sm:w-14"
           animate={
-            isIntro
-              ? {
-                  x: ['34vw', '12vw', '-3vw', '-12vw', '-14vw'],
-                  y: ['-2vh', '-14vh', '-12vh', '-7vh', '-6vh'],
-                  scale: [1.18, 0.96, 0.68, 0.36, 0.3],
-                  rotate: [-8, -4, 3, 0, 0],
-                  opacity: [0, 1, 1, 1, 0.95],
-                }
-              : {
-                  x: ['38vw', '14vw', '-2vw', '-10vw', '4vw', '-6vw'],
-                  y: ['6vh', '-12vh', '-10vh', '-4vh', '-14vh', '-8vh'],
-                  scale: [0.85, 1.05, 0.88, 0.66, 0.44, 0.28],
-                  rotate: [-6, -8, 4, -2, 3, -2],
-                  opacity: [0, 0.95, 1, 0.9, 0.68, 0],
-                }
+            shouldReduceMotion
+              ? { opacity: isCinema ? 0.95 : 0.5 }
+              : isIntro
+                ? { opacity: [0.15, 0.3, 0.92, 1], y: [22, 14, -4, -10] }
+                : {
+                    opacity: [isCinema ? 0.9 : 0.55, 0.08, 0.14, isCinema ? 1 : 0.65, isCinema ? 0.9 : 0.55],
+                    y: [0, 14, 8, -10, 0],
+                  }
           }
           transition={{
             duration: activeDuration,
-            times: isIntro ? [0, 0.28, 0.58, 0.84, 1] : [0, 0.18, 0.4, 0.62, 0.82, 1],
+            times: isIntro ? [0, 0.38, 0.74, 1] : [0, 0.24, 0.52, 0.8, 1],
+            repeat: activeRepeat,
+            ease: 'easeInOut',
+          }}
+        />
+
+        {/* Hogwarts Castle Silhouette Rising Through Cyan Fog (frame_4, frame_56, frame_70) */}
+        <motion.div
+          className="absolute inset-0"
+          animate={
+            shouldReduceMotion
+              ? { opacity: isCinema ? 0.72 : 0.3 }
+              : isIntro
+                ? {
+                    opacity: [0.06, 0.22, 0.82, 0.96],
+                    scale: [1.14, 1.09, 1.02, 1.0],
+                    y: [34, 20, -2, -6],
+                  }
+                : {
+                    opacity: [
+                      isCinema ? 0.78 : 0.36,
+                      0.1,
+                      0.14,
+                      isCinema ? 0.88 : 0.42,
+                      isCinema ? 0.86 : 0.4,
+                    ],
+                    scale: [1.02, 1.1, 1.07, 1.0, 1.02],
+                    y: [0, 26, 18, -6, 0],
+                  }
+          }
+          transition={{
+            duration: activeDuration,
+            times: isIntro ? [0, 0.38, 0.72, 1] : [0, 0.24, 0.52, 0.78, 1],
             repeat: activeRepeat,
             ease: 'easeInOut',
           }}
         >
-          <div className="relative -translate-x-1/2 -translate-y-1/2">
+          <picture className="contents">
+            <source srcSet="./images/hogwarts.webp" type="image/webp" />
+            <img
+              src="./images/hogwarts.jpg"
+              width="240"
+              height="326"
+              alt=""
+              decoding="async"
+              className="h-full w-full object-cover object-center opacity-80 mix-blend-lighten"
+              style={{ filter: 'hue-rotate(12deg) saturate(1.35) brightness(0.95)' }}
+            />
+          </picture>
+          {/* Electric blue-cyan atmospheric glaze tying the castle to the moonlit sky */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(16, 114, 210, 0.28) 0%, rgba(12, 84, 168, 0.22) 55%, rgba(4, 16, 38, 0.78) 100%)',
+            }}
+          />
+        </motion.div>
+
+        {/* Vertical Shimmering Cyan Moonlight Reflection Over Misty Lake (frame_56 & frame_70) */}
+        <motion.div
+          className="absolute inset-x-0 bottom-0 h-[34%]"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(16, 108, 198, 0.16) 0%, rgba(8, 42, 92, 0.58) 45%, rgba(3, 12, 28, 0.94) 100%)',
+          }}
+          animate={
+            shouldReduceMotion
+              ? { opacity: 0.5 }
+              : isIntro
+                ? { opacity: [0.12, 0.28, 0.82, 0.94] }
+                : { opacity: [0.65, 0.14, 0.2, 0.85, 0.72] }
+          }
+          transition={{
+            duration: activeDuration,
+            times: isIntro ? [0, 0.38, 0.74, 1] : [0, 0.24, 0.52, 0.78, 1],
+            repeat: activeRepeat,
+            ease: 'easeInOut',
+          }}
+        >
+          {/* Central shimmering moonlight pillar */}
+          <motion.div
+            animate={
+              shouldReduceMotion ? undefined : { opacity: [0.55, 0.95, 0.55], scaleX: [0.92, 1.12, 0.92] }
+            }
+            transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
+            className="mx-auto h-full w-24 sm:w-32"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(160, 240, 255, 0.58) 0%, rgba(48, 178, 255, 0.34) 45%, rgba(16, 108, 210, 0.06) 100%)',
+            }}
+          />
+        </motion.div>
+      </div>
+
+      {/* =================================================================== */}
+      {/* SCENE 2: REALISTIC HOGWARTS EXPRESS ON ARCHED STONE VIADUCT         */}
+      {/* =================================================================== */}
+      <motion.div
+        className="absolute inset-x-0 bottom-[10%] h-56 sm:bottom-[12%] sm:h-64"
+        animate={
+          shouldReduceMotion
+            ? { opacity: 0 }
+            : isIntro
+              ? { opacity: [0.92, 0.96, 0.42, 0], scale: [1, 1.03, 1.06, 1.08] }
+              : {
+                  opacity: [0, isCinema ? 0.94 : 0.62, isCinema ? 0.92 : 0.58, 0, 0],
+                  scale: [0.98, 1.02, 1.05, 1.07, 0.98],
+                }
+        }
+        transition={{
+          duration: isIntro ? 3.4 : CYCLE_DURATION,
+          times: isIntro ? [0, 0.45, 0.78, 1] : [0, 0.14, 0.28, 0.38, 1],
+          repeat: activeRepeat,
+          ease: 'easeInOut',
+        }}
+      >
+        {/* Grounded Glenfinnan Arched Stone Viaduct (so the train rides real tracks!) */}
+        <svg
+          viewBox="0 0 1200 180"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 h-32 w-full sm:h-36"
+        >
+          <defs>
+            <linearGradient id="viaductStone" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#1c273b" />
+              <stop offset="45%" stopColor="#0f1727" />
+              <stop offset="100%" stopColor="#070b14" />
+            </linearGradient>
+          </defs>
+          {/* Steel rail glint illuminated by cyan moonlight */}
+          <line x1="0" y1="15" x2="1200" y2="15" stroke="#7dd9ff" strokeOpacity="0.48" strokeWidth="2" />
+          <line x1="0" y1="18" x2="1200" y2="18" stroke="#d4af37" strokeOpacity="0.22" strokeWidth="1" />
+          {/* Parapet & classic tall stone arches */}
+          <path
+            d="M0,18 L1200,18 L1200,36 L1126,36 C1114,36 1102,52 1102,84 L1102,180 L1056,180 L1056,84 C1056,52 1044,36 1018,36 C992,36 980,52 980,84 L980,180 L934,180 L934,84 C934,52 922,36 896,36 C870,36 858,52 858,84 L858,180 L812,180 L812,84 C812,52 800,36 774,36 C748,36 736,52 736,84 L736,180 L690,180 L690,84 C690,52 678,36 652,36 C626,36 614,52 614,84 L614,180 L568,180 L568,84 C568,52 556,36 530,36 C504,36 492,52 492,84 L492,180 L446,180 L446,84 C446,52 434,36 408,36 C382,36 370,52 370,84 L370,180 L324,180 L324,84 C324,52 312,36 286,36 C260,36 248,52 248,84 L248,180 L202,180 L202,84 C202,52 190,36 164,36 C138,36 126,52 126,84 L126,180 L80,180 L80,84 C80,52 68,36 42,36 L0,36 Z"
+            fill="url(#viaductStone)"
+            stroke="#324667"
+            strokeOpacity="0.45"
+            strokeWidth="1.2"
+          />
+        </svg>
+
+        {/* Detailed 4-6-0 Steam Locomotive + Tender + 3 Arched-Roof Coaches */}
+        {!shouldReduceMotion && (
+          <motion.div
+            className="absolute bottom-[112px] left-0 sm:bottom-[126px]"
+            animate={{ x: ['-760px', '108vw'] }}
+            transition={{
+              duration: isIntro ? 3.8 : 6.4,
+              delay: isIntro ? 0 : 1.2,
+              repeat: activeRepeat,
+              repeatDelay: isIntro ? 0 : CYCLE_DURATION - 6.4,
+              ease: 'linear',
+            }}
+          >
+            <div className="relative h-[84px] w-[620px]">
+              {/* Cyan-Blue Steam Plumes pouring straight out of the flared chimney mouth */}
+              <div className="pointer-events-none absolute top-[2px] right-[37px]">
+                {STEAM_PUFFS.map((puff) => (
+                  <motion.span
+                    key={puff}
+                    className="absolute h-10 w-16 rounded-full"
+                    style={{
+                      background:
+                        'radial-gradient(circle, rgba(130, 222, 255, 0.68) 0%, rgba(42, 146, 240, 0.28) 52%, transparent 78%)',
+                    }}
+                    animate={{
+                      x: [-8 - puff * 34, -95 - puff * 44],
+                      y: [0, -32 - puff * 9],
+                      scale: [0.45, 2.3],
+                      opacity: [0.8, 0],
+                    }}
+                    transition={{
+                      duration: 2.1,
+                      delay: puff * 0.22,
+                      repeat: Infinity,
+                      ease: 'easeOut',
+                    }}
+                  />
+                ))}
+              </div>
+
+              {/* Headlamp Forward Light Cone slicing out of the front lamp lens */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute top-[13px] -right-[145px] h-[54px] w-[170px]"
+                style={{
+                  background:
+                    'linear-gradient(90deg, rgba(255, 232, 152, 0.52) 0%, rgba(255, 214, 112, 0.16) 45%, transparent 100%)',
+                  clipPath: 'polygon(0 40%, 100% 0, 100% 100%, 0 60%)',
+                }}
+              />
+
+              <svg
+                viewBox="0 0 620 84"
+                width="620"
+                height="84"
+                className="h-full w-full overflow-visible"
+              >
+                <defs>
+                  <linearGradient id="coachCrimson" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stopColor="#6a1216" />
+                    <stop offset="55%" stopColor="#450a0d" />
+                    <stop offset="100%" stopColor="#220608" />
+                  </linearGradient>
+                  <linearGradient id="roofRim" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stopColor="#587096" />
+                    <stop offset="100%" stopColor="#1b2333" />
+                  </linearGradient>
+                </defs>
+
+                {/* 3 Classic British Mk1 Passenger Coaches (with curved roofs, bellows, bogies, curtains) */}
+                {[0, 130, 260].map((cx) => (
+                  <g key={cx} transform={`translate(${cx}, 0)`}>
+                    {/* Gangway bellows coupling */}
+                    <rect x="122" y="34" width="10" height="32" rx="1" fill="#0d0f16" />
+                    {/* Curved steel roof + vents */}
+                    <path d="M2,34 Q61,21 120,34 Z" fill="url(#roofRim)" />
+                    <rect x="28" y="25" width="7" height="3" rx="1" fill="#101521" />
+                    <rect x="86" y="25" width="7" height="3" rx="1" fill="#101521" />
+                    {/* Crimson carriage body + cream waist stripe */}
+                    <rect x="2" y="34" width="118" height="34" rx="2" fill="url(#coachCrimson)" stroke="#7089b0" strokeOpacity="0.3" strokeWidth="0.8" />
+                    <line x1="2" y1="53" x2="120" y2="53" stroke="#d4af37" strokeOpacity="0.48" strokeWidth="1" />
+                    {/* Warm glowing arched passenger windows */}
+                    {[12, 34, 56, 78, 98].map((wx) => (
+                      <g key={wx}>
+                        <rect x={wx} y="40" width="14" height="11" rx="1.8" fill="#ffd982" opacity="0.88" />
+                        <rect x={wx} y="40" width="14" height="4" rx="1" fill="#fff4d1" opacity="0.65" />
+                        <line x1={wx + 7} y1="40" x2={wx + 7} y2="51" stroke="#5a3416" strokeWidth="0.8" opacity="0.55" />
+                      </g>
+                    ))}
+                    {/* Underframe chassis & twin bogie wheels */}
+                    <rect x="4" y="68" width="114" height="4" fill="#0b0d14" />
+                    {[18, 34, 86, 102].map((wcx) => (
+                      <circle key={wcx} cx={wcx} cy="76" r="5" fill="#141824" stroke="#647aa0" strokeWidth="1.2" />
+                    ))}
+                  </g>
+                ))}
+
+                {/* Drawbar & Coal Tender (x=390..462) */}
+                <g transform="translate(390, 0)">
+                  <rect x="0" y="66" width="8" height="4" fill="#0d0f16" />
+                  <path d="M8,36 L74,36 L74,66 L8,66 Z" fill="url(#coachCrimson)" stroke="#7089b0" strokeOpacity="0.35" strokeWidth="0.8" />
+                  {/* Heaped coal mound */}
+                  <path d="M12,36 Q32,26 50,31 Q64,28 70,36 Z" fill="#0e1118" />
+                  <line x1="8" y1="53" x2="74" y2="53" stroke="#d4af37" strokeOpacity="0.5" strokeWidth="1" />
+                  <rect x="10" y="66" width="62" height="5" fill="#0b0d14" />
+                  {[22, 41, 60].map((wcx) => (
+                    <circle key={wcx} cx={wcx} cy="75" r="5.5" fill="#141824" stroke="#647aa0" strokeWidth="1.2" />
+                  ))}
+                </g>
+
+                {/* 4-6-0 Steam Locomotive (Hogwarts Express style, x=468..618) */}
+                <g transform="translate(468, 0)">
+                  {/* Engineer Cab + curved roof + warm glowing cab window */}
+                  <path d="M0,26 L36,26 L36,64 L0,64 Z" fill="#4f0b0e" stroke="#7089b0" strokeOpacity="0.35" strokeWidth="0.8" />
+                  <path d="M-3,26 Q18,19 40,26 Z" fill="url(#roofRim)" />
+                  <rect x="8" y="33" width="16" height="13" rx="2" fill="#ffe194" opacity="0.92" />
+                  {/* Cylindrical boiler barrel + smokebox front */}
+                  <rect x="36" y="31" width="76" height="28" rx="3" fill="url(#coachCrimson)" stroke="#7ea2d0" strokeOpacity="0.35" strokeWidth="0.9" />
+                  {/* Brass steam dome */}
+                  <path d="M62,31 Q71,19 80,31 Z" fill="#d4af37" opacity="0.72" />
+                  {/* Black steel smokebox & flared chimney stack */}
+                  <rect x="104" y="29" width="22" height="31" rx="2" fill="#121622" stroke="#6d8eb8" strokeOpacity="0.45" strokeWidth="0.9" />
+                  <path d="M111,29 L109,11 L121,11 L119,29 Z" fill="#10141f" stroke="#6d8eb8" strokeOpacity="0.5" strokeWidth="0.8" />
+                  <rect x="107" y="9" width="16" height="3.5" rx="1" fill="#1c2436" />
+                  {/* Boiler gold handrail bands */}
+                  <line x1="56" y1="31" x2="56" y2="59" stroke="#d4af37" strokeOpacity="0.45" strokeWidth="1" />
+                  <line x1="84" y1="31" x2="84" y2="59" stroke="#d4af37" strokeOpacity="0.45" strokeWidth="1" />
+                  {/* Front headlamp glow */}
+                  <circle cx="127" cy="40" r="3.5" fill="#fff3c4" />
+                  {/* Running board & cylinder block & cowcatcher */}
+                  <rect x="0" y="59" width="132" height="6" fill="#1a1216" />
+                  <rect x="106" y="61" width="20" height="12" rx="1.5" fill="#1b2030" />
+                  <polygon points="126,64 146,78 126,78" fill="#111622" stroke="#5c79a2" strokeOpacity="0.4" strokeWidth="0.8" />
+                  {/* Large spoked driving wheels + coupling rod */}
+                  {[42, 66, 90].map((wcx) => (
+                    <g key={wcx}>
+                      <circle cx={wcx} cy="71" r="10.5" fill="#10141f" stroke="#7692ba" strokeWidth="1.6" />
+                      <circle cx={wcx} cy="71" r="3" fill="#d4af37" opacity="0.85" />
+                    </g>
+                  ))}
+                  <line x1="42" y1="74" x2="96" y2="74" stroke="#cbd5e1" strokeWidth="1.8" strokeLinecap="round" opacity="0.82" />
+                  {/* Front pony bogie wheels */}
+                  {[114, 127].map((wcx) => (
+                    <circle key={wcx} cx={wcx} cy="76" r="5" fill="#141824" stroke="#7692ba" strokeWidth="1.2" />
+                  ))}
+                </g>
+              </svg>
+            </div>
+          </motion.div>
+        )}
+      </motion.div>
+
+      {/* =================================================================== */}
+      {/* SCENE 3 (frame_28 & frame_42): 3D PINE FOREST PERSPECTIVE ILLUSION  */}
+      {/* =================================================================== */}
+      <div ref={fgLayerRef} className="pointer-events-none absolute inset-0 overflow-hidden will-change-transform">
+        {/* Glowing Cyan Forest Avenue Leading to the Vanishing Point */}
+        {!shouldReduceMotion && (
+          <motion.div
+            className="absolute inset-x-0 bottom-0 h-[55%]"
+            animate={
+              isIntro
+                ? { opacity: [0.1, 0.85, 0.8, 0] }
+                : { opacity: [0, 0, isCinema ? 0.72 : 0.36, isCinema ? 0.75 : 0.38, 0, 0] }
+            }
+            transition={{
+              duration: activeDuration,
+              times: isIntro ? [0, 0.25, 0.62, 1] : [0, 0.2, 0.32, 0.56, 0.68, 1],
+              repeat: activeRepeat,
+              ease: 'easeInOut',
+            }}
+          >
             <div
-              className="pointer-events-none absolute -inset-8 rounded-full"
+              className="mx-auto h-full w-[78%]"
               style={{
                 background:
-                  'radial-gradient(ellipse at center, rgba(164, 224, 245, 0.38) 0%, rgba(36, 134, 168, 0.16) 48%, transparent 74%)',
+                  'radial-gradient(ellipse at 50% 10%, rgba(92, 224, 255, 0.45) 0%, rgba(16, 98, 186, 0.28) 42%, transparent 76%)',
+                clipPath: 'polygon(44% 0%, 56% 0%, 100% 100%, 0% 100%)',
               }}
             />
-            <RealisticSnowyOwl bankRotateY={-6} className="h-auto w-44 sm:w-64" />
-          </div>
-        </motion.div>
+          </motion.div>
+        )}
+
+        {/* Perspective Pines Sweeping Outward From Center Vanishing Point */}
+        {!shouldReduceMotion &&
+          TUNNEL_TREES.map((tree, idx) => {
+            const delaySec = isIntro ? 0.5 + idx * 0.32 : tree.delay;
+            const spanSec = isIntro ? 2.4 : 2.8;
+            const fadeSec = isIntro ? 3.5 : 4.4;
+            return (
+              <motion.div
+                key={`tunnel-tree-${idx}`}
+                style={{ left: '50%', bottom: '-18px' }}
+                className="absolute -translate-x-1/2 origin-bottom"
+                animate={{
+                  opacity: [0, 0, isCinema ? 0.94 : 0.66, 0, 0],
+                  x: ['0vw', '0vw', tree.endX, tree.endX, '0vw'],
+                  scale: [0.18, 0.18, tree.endScale, tree.endScale + 0.4, 0.18],
+                }}
+                transition={{
+                  duration: activeDuration,
+                  times: [
+                    0,
+                    Math.min(0.9, delaySec / activeDuration),
+                    Math.min(0.94, (delaySec + spanSec) / activeDuration),
+                    Math.min(0.98, (delaySec + fadeSec) / activeDuration),
+                    1,
+                  ],
+                  repeat: activeRepeat,
+                  ease: 'easeIn',
+                }}
+              >
+                <svg width="110" height={tree.h} viewBox="0 0 110 220">
+                  <polygon
+                    points="55,0 15,85 38,85 10,150 34,150 2,220 108,220 76,150 100,150 72,85 95,85"
+                    fill="#040914"
+                  />
+                  {tree.lantern && (
+                    <>
+                      <circle
+                        cx={tree.side === 'left' ? 86 : 24}
+                        cy="168"
+                        r="4"
+                        fill="#fff0aa"
+                      />
+                      <circle
+                        cx={tree.side === 'left' ? 86 : 24}
+                        cy="168"
+                        r="14"
+                        fill="#4fd1ff"
+                        opacity="0.32"
+                      />
+                    </>
+                  )}
+                </svg>
+              </motion.div>
+            );
+          })}
+
+        {/* Luminous Cyan-Backlit Snowy Owl Flying Straight Into Hogwarts & Settling */}
+        {!shouldReduceMotion && (
+          <motion.div
+            className="absolute z-10"
+            style={{ left: '50%', top: '48%' }}
+            animate={
+              isIntro
+                ? {
+                    x: ['34vw', '10vw', '0vw', '0vw', '0vw'],
+                    y: ['14vh', '4vh', '-2vh', '-13vh', '-14vh'],
+                    scale: [1.35, 1.15, 0.92, 0.44, 0.42],
+                    rotate: [-6, -2, 0, 0, 0],
+                    opacity: [0, 1, 1, 1, 1],
+                  }
+                : {
+                    x: ['38vw', '16vw', '0vw', '-6vw', '2vw', '-8vw', '-12vw'],
+                    y: ['10vh', '0vh', '2vh', '-4vh', '-8vh', '-12vh', '-16vh'],
+                    scale: [0.9, 1.24, 1.05, 0.92, 0.68, 0.44, 0.24],
+                    rotate: [-4, -8, 4, -3, 3, -2, -4],
+                    opacity: [0, 0.96, 1, 0.98, 0.9, 0.72, 0],
+                  }
+            }
+            transition={{
+              duration: activeDuration,
+              times: isIntro ? [0, 0.28, 0.56, 0.84, 1] : [0, 0.16, 0.36, 0.54, 0.72, 0.86, 0.98],
+              repeat: activeRepeat,
+              ease: 'easeInOut',
+            }}
+          >
+            <div className="relative -translate-x-1/2 -translate-y-1/2">
+              {/* Cyan backlight halo on owl wings matching frame_28 & frame_42 (pure gradient, 0 blur!) */}
+              <div
+                className="pointer-events-none absolute -inset-8 rounded-full"
+                style={{
+                  background:
+                    'radial-gradient(ellipse at center, rgba(84, 224, 255, 0.42) 0%, rgba(16, 118, 228, 0.18) 46%, transparent 74%)',
+                }}
+              />
+              <RealisticSnowyOwl bankRotateY={-6} className="h-auto w-52 sm:w-68" />
+            </div>
+          </motion.div>
+        )}
+      </div>
+
+      {/* Crisp Readability Vignette for Backdrop Mode */}
+      {!isCinema && (
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 48%, rgba(5, 10, 22, 0.28) 0%, rgba(5, 10, 22, 0.68) 68%, #050a14 100%)',
+          }}
+        />
       )}
 
-      {/* Readability Vignette (deeper in backdrop mode so cards/letters pop cleanly) */}
-      <div
-        className="pointer-events-none absolute inset-0 z-[11]"
-        style={{
-          background: isCinema
-            ? 'radial-gradient(circle at 50% 44%, transparent 32%, rgba(5, 10, 20, 0.48) 78%, rgba(3, 6, 14, 0.82) 100%)'
-            : 'radial-gradient(circle at 50% 46%, rgba(5, 10, 20, 0.34) 0%, rgba(5, 10, 20, 0.72) 70%, #050a14 100%)',
-        }}
-      />
+      {/* Drifting Floating Snowy Feathers & Foreground Branch Silhouette (Intro/Cinema) */}
+      {isCinema && !shouldReduceMotion && (
+        <>
+          {[0, 1, 2, 3].map((fIdx) => (
+            <motion.span
+              key={`feather-${fIdx}`}
+              initial={{ x: `${18 + fIdx * 20}vw`, y: '-8vh', opacity: 0, rotate: -20 }}
+              animate={{
+                x: [`${18 + fIdx * 20}vw`, `${12 + fIdx * 20}vw`, `${24 + fIdx * 18}vw`],
+                y: ['-8vh', '46vh', '108vh'],
+                opacity: [0, 0.72, 0],
+                rotate: [-20, 32, -16],
+              }}
+              transition={{
+                duration: 6.2 + fIdx * 0.7,
+                delay: fIdx * 0.9,
+                repeat: isIntro ? 0 : Infinity,
+                ease: 'easeInOut',
+              }}
+              className="pointer-events-none absolute top-0 left-0 h-2 w-6 rounded-full bg-gradient-to-r from-[#fff9ea] to-[#b5e8ff]"
+            />
+          ))}
 
-      {/* Subtle static cinematic film grain overlay */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[12] opacity-[0.045]"
-        style={{ backgroundImage: FILM_GRAIN_BG }}
-      />
+          {/* Foreground dark framing branches moving softly for depth */}
+          <svg
+            viewBox="0 0 240 160"
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-2 -left-4 h-36 w-52 opacity-70"
+          >
+            <path d="M0 0 L190 42 M40 10 L130 68 M18 32 L92 98" stroke="#030712" strokeWidth="7" strokeLinecap="round" />
+          </svg>
+          <svg
+            viewBox="0 0 240 160"
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-2 -right-4 h-36 w-52 -scale-x-100 opacity-70"
+          >
+            <path d="M0 0 L190 42 M40 10 L130 68 M18 32 L92 98" stroke="#030712" strokeWidth="7" strokeLinecap="round" />
+          </svg>
+        </>
+      )}
 
-      {/* Warm subtle golden bloom right as owl lands at the castle (Intro mode) */}
+      {/* Final Light Bloom Right as Owl Arrives & Settles at Hogwarts (Intro mode) */}
       {isIntro && !shouldReduceMotion && (
         <motion.div
           aria-hidden="true"
-          initial={{ opacity: 0, scale: 0.85 }}
-          animate={{ opacity: [0, 0, 0.46, 0.14], scale: [0.85, 0.95, 1.35, 1.85] }}
-          transition={{ duration: INTRO_DURATION, times: [0, 0.72, 0.92, 1], ease: [0.16, 1, 0.3, 1] }}
-          className="pointer-events-none absolute inset-0 z-[13]"
+          initial={{ opacity: 0, scale: 0.75 }}
+          animate={{ opacity: [0, 0, 0.72, 0.2], scale: [0.75, 0.9, 1.5, 2.2] }}
+          transition={{ duration: INTRO_DURATION, times: [0, 0.74, 0.91, 1], ease: [0.16, 1, 0.3, 1] }}
+          className="pointer-events-none absolute inset-0"
           style={{
             background:
-              'radial-gradient(circle at 38% 36%, rgba(242, 213, 114, 0.56) 0%, rgba(164, 224, 245, 0.22) 34%, transparent 68%)',
+              'radial-gradient(circle at 50% 34%, rgba(212, 248, 255, 0.78) 0%, rgba(242, 213, 114, 0.32) 34%, transparent 68%)',
           }}
         />
       )}
