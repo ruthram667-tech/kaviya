@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { Sparkles, ChevronLeft } from 'lucide-react';
+import { Sparkles, ChevronLeft, FastForward } from 'lucide-react';
 import { magicalAudio } from './utils/magicalAudio';
 import { MagicalAtmosphere } from './components/MagicalAtmosphere';
 import { CinematicIntro } from './components/intro/CinematicIntro';
@@ -122,13 +122,37 @@ export function App() {
     };
   }, []);
 
-  // Background preload next stage while user enjoys the current one
+  // Background preload & decode owl-flight artwork + next stage while user is on early screens
   useEffect(() => {
-    if (stage === 'entrance') {
+    const decodeBatch = (urls: string[]) => {
+      urls.forEach((src) => {
+        const img = new Image();
+        img.src = src;
+        if (typeof img.decode === 'function') {
+          void img.decode().catch(() => {});
+        }
+      });
+    };
+
+    if (stage === 'intro' || stage === 'entrance') {
+      decodeBatch([
+        './images/hogwarts-castle-night.webp',
+        './images/viaduct-bridge-night.webp',
+        './images/foreground-branches.webp',
+        './images/owl-frame-1.webp',
+        './images/owl-frame-2.webp',
+        './images/owl-frame-3.webp',
+        './images/owl-frame-4.webp',
+      ]);
       void loadQuiz();
       void loadPlatform934();
       void loadFlight();
     } else if (stage === 'quiz') {
+      decodeBatch([
+        './images/hogwarts-castle-night.webp',
+        './images/viaduct-bridge-night.webp',
+        './images/foreground-branches.webp',
+      ]);
       void loadHero();
       void loadWishes();
     } else if (stage === 'owlFlight') {
@@ -184,12 +208,25 @@ export function App() {
     setStage((prev) => (prev === 'platform934' ? 'owlFlight' : prev));
   }, []);
 
-  // Called automatically right as the owl arrives and settles at Hogwarts
-  const handleOwlFlightComplete = () => {
-    setStage('story');
+  // Called automatically (or on Skip/tap/Escape/Enter) right as the owl arrives at Hogwarts
+  const handleOwlFlightComplete = useCallback(() => {
+    setStage((prev) => (prev === 'owlFlight' ? 'story' : prev));
     setActivePage('hero');
     window.scrollTo({ top: 0, behavior: 'auto' });
-  };
+  }, []);
+
+  // Keyboard skip during Owl Flight (Escape or Enter)
+  useEffect(() => {
+    if (stage !== 'owlFlight') return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        handleOwlFlightComplete();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [stage, handleOwlFlightComplete]);
 
   const handleLightCandles = () => {
     magicalAudio.playAlohomora();
@@ -231,14 +268,16 @@ export function App() {
         </>
       )}
 
-      {/* Global Easter Eggs: Mute/Unmute, Lumos/Nox Mask, Patronus, Quidditch, Snow, Forest, Gringotts & Spell Drawer */}
+      {/* Global Easter Eggs: Mute/Unmute (always reachable), Lumos/Nox Mask, Patronus, Quidditch, Snow, Forest, Gringotts & Spell Drawer */}
       {stage !== 'intro' && (
         <>
-          <AudioMuteButton />
-          <LumosNoxAndPatronus
-            noxMaskOn={lumosOn}
-            onToggle={() => setLumosOn((v) => !v)}
-          />
+          <AudioMuteButton placement={stage === 'owlFlight' ? 'intro' : 'default'} />
+          {stage !== 'owlFlight' && (
+            <LumosNoxAndPatronus
+              noxMaskOn={lumosOn}
+              onToggle={() => setLumosOn((v) => !v)}
+            />
+          )}
           <Suspense fallback={null}>
             <LumosMaskOverlay noxActive={lumosOn} />
             <PatronusStagFx />
@@ -336,28 +375,37 @@ export function App() {
         )}
       </AnimatePresence>
 
-      {/* Step 0: Cinematic Golden Snitch Intro -> Step 1: Wax Seal Entrance */}
-      <AnimatePresence mode="wait">
+      {/* Crossfading Stage Flow: next stage starts fading in while previous fades out (<= 0.35s) */}
+      <AnimatePresence>
         {stage === 'intro' && (
           <CinematicIntro key="intro" onComplete={handleIntroDone} />
         )}
 
         {stage === 'entrance' && (
-          <EnchantedEntrance
+          <motion.div
             key="entrance"
-            onSealClick={handleSealClick}
-            onUnlock={handleUnlockToQuiz}
-          />
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.28, ease: 'easeOut' }}
+            className="fixed inset-0 z-10 overflow-y-auto"
+          >
+            <EnchantedEntrance
+              onSealClick={handleSealClick}
+              onUnlock={handleUnlockToQuiz}
+            />
+          </motion.div>
         )}
 
         {/* Step 2: 3-Question Casual Fun Quiz (right after opening the seal!) */}
         {stage === 'quiz' && (
           <motion.div
             key="stage-quiz"
-            initial={{ opacity: 0, scale: 0.96 }}
+            initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 1.03 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-0 z-20 overflow-y-auto"
           >
             <Suspense fallback={<StageLoader label="Summoning Sorting Hat..." />}>
               <FunQuizSection onComplete={handleQuizComplete} />
@@ -372,17 +420,22 @@ export function App() {
           </Suspense>
         )}
 
-        {/* Automatic Owl Flight Scene: Owl flies straight to Hogwarts, settles, then opens Welcome Page */}
+        {/* Fast 4.0s Owl Flight Scene (tap anywhere, Skip, Escape or Enter to jump straight to Welcome) */}
         {stage === 'owlFlight' && (
           <motion.div
             key="stage-owl-flight"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.65, ease: 'easeInOut' }}
-            className="fixed inset-0 z-50 flex flex-col items-center justify-end overflow-hidden bg-[#050a14] pb-12"
+            transition={{ duration: 0.3, ease: 'easeInOut' }}
+            onClick={handleOwlFlightComplete}
+            role="button"
+            tabIndex={0}
+            aria-label="Arriving at Hogwarts. Tap anywhere or press Skip to continue."
+            className="min-h-screen-dyn fixed inset-0 z-50 flex cursor-pointer flex-col items-center justify-end overflow-hidden bg-[#050a14] pb-12"
             style={{
-              paddingBottom: 'max(3rem, calc(env(safe-area-inset-bottom, 0px) + 2rem))',
+              paddingTop: 'env(safe-area-inset-top, 0px)',
+              paddingBottom: 'max(3.5rem, calc(env(safe-area-inset-bottom, 0px) + 2.75rem))',
             }}
           >
             <Suspense fallback={<StageLoader label="Taking flight to Hogwarts..." />}>
@@ -391,14 +444,29 @@ export function App() {
                 onIntroComplete={handleOwlFlightComplete}
               />
             </Suspense>
+
             <motion.p
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: [0, 0.9, 0.9, 0.6] }}
-              transition={{ duration: 6.4, times: [0, 0.18, 0.8, 1] }}
-              className="relative z-10 font-serif-ornate px-4 text-center text-lg tracking-[0.2em] text-[#dff6ff] uppercase sm:text-xl"
+              initial={{ opacity: 0.92, y: 0 }}
+              animate={{ opacity: [0.92, 1, 0.82] }}
+              transition={{ duration: 3.6, times: [0, 0.45, 1] }}
+              className="relative z-20 font-serif-ornate px-4 text-center text-base font-semibold tracking-[0.2em] text-[#eef9ff] uppercase drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)] sm:text-xl"
             >
               Arriving at Hogwarts for {HER_NAME}...
             </motion.p>
+
+            {/* Visible Skip Button (bottom-right safe area, >=44px target) */}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleOwlFlightComplete();
+              }}
+              aria-label="Skip owl flight and open Welcome page"
+              className="safe-bottom-bar safe-right-edge fixed z-[92] inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-[#d4af37]/55 bg-[#0b0e14]/92 px-4 py-2 font-display text-[11px] font-bold tracking-[0.18em] text-[#f4e8c1] uppercase shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f2d572] md:hover:border-[#f2d572] md:hover:text-[#f2d572]"
+            >
+              <span>Skip</span>
+              <FastForward className="h-3.5 w-3.5 text-[#f2d572]" aria-hidden="true" />
+            </button>
           </motion.div>
         )}
       </AnimatePresence>

@@ -54,7 +54,7 @@ export const EnchantedEntrance: React.FC<EnchantedEntranceProps> = ({
     setIsWarping(true);
     window.setTimeout(() => {
       onUnlock();
-    }, shouldReduceMotion ? 220 : 760);
+    }, shouldReduceMotion ? 160 : 420);
   };
 
   return (
@@ -69,7 +69,7 @@ export const EnchantedEntrance: React.FC<EnchantedEntranceProps> = ({
             ? { opacity: 1, scale: 1 }
             : { opacity: 1, scale: 1, filter: 'blur(0px)' }
       }
-      transition={{ duration: useLightFx ? 0.48 : 0.75, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: useLightFx ? 0.36 : 0.44, ease: [0.16, 1, 0.3, 1] }}
       className={`min-h-screen-safe compact-vh-pad relative z-10 flex w-full flex-col items-center justify-center overflow-hidden px-4 pt-14 pb-12 sm:pt-20 ${
         isShaking ? 'animate-camera-shake' : ''
       }`}
