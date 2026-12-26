@@ -1,10 +1,13 @@
-import React, { useRef } from 'react';
+import React, { useRef, lazy, Suspense } from 'react';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { Wand2, Sparkles, RotateCcw } from 'lucide-react';
 import { CLOSING_FOOTER } from '../data/storyContent';
 import { CharacterPortraitArt } from './MagicalIllustrations';
 import { FireworksCanvas } from './FireworksCanvas';
 import { CinematicSectionReveal, MagneticButton } from './ScrollEffects';
+
+const WeasleyDragonFx = lazy(() => import('./hp-fx/WeasleyDragonFx'));
+const FawkesPhoenixFx = lazy(() => import('./hp-fx/FawkesPhoenixFx'));
 
 interface ClosingLetterFooterProps {
   onMischiefManaged: () => void;
@@ -22,7 +25,12 @@ export const ClosingLetterFooter: React.FC<ClosingLetterFooterProps> = ({
       id="closing-footer"
       className="relative z-10 mx-auto max-w-4xl px-4 pt-8 pb-24 sm:px-6"
     >
-      {/* Night-sky fireworks behind the finale while in view */}
+      {/* Weasley Dragon Firework soaring across sky right before KAVIYA particle bursts */}
+      <Suspense fallback={null}>
+        <WeasleyDragonFx active={isInView} />
+      </Suspense>
+
+      {/* Night-sky fireworks (including "KAVIYA" particle text) behind finale */}
       <FireworksCanvas active={isInView} />
 
       <CinematicSectionReveal>
@@ -65,6 +73,11 @@ export const MischiefDismissedOverlay: React.FC<MischiefDismissedOverlayProps> =
           transition={{ duration: 1.15, ease: 'easeInOut' }}
           className="fixed inset-0 z-40 flex flex-col items-center justify-center bg-[#060912]/80 px-4 py-10 backdrop-blur-[2px]"
         >
+          {/* Fawkes the Phoenix bursts into flames and rises reborn */}
+          <Suspense fallback={null}>
+            <FawkesPhoenixFx active={visible} />
+          </Suspense>
+
           {/* Marauder's Map Footprints Stepping & Dissolving Across the Sky */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-10 flex justify-center gap-6 opacity-55">
             {[0, 1, 2, 3, 4, 5].map((step) => (

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, lazy, Suspense } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   Headphones,
@@ -22,6 +22,8 @@ import {
   AnimatedLetterHeading,
   MagneticButton,
 } from './ScrollEffects';
+
+const MaraudersMapInkBanner = lazy(() => import('./hp-fx/MaraudersMapInkBanner'));
 
 interface LastWishAudioSectionProps {
   onVoiceStart?: () => void;
@@ -264,6 +266,11 @@ export const LastWishAudioSection: React.FC<LastWishAudioSectionProps> = ({
         ))}
       </div>
       <CinematicSectionReveal>
+        {/* Marauder's Map Footprints & Self-Writing Ink Banner */}
+        <Suspense fallback={null}>
+          <MaraudersMapInkBanner />
+        </Suspense>
+
         <div className="mx-auto mb-8 max-w-2xl text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-[#d4af37]/40 bg-[#131823]/90 px-4 py-1 text-xs font-semibold tracking-[0.2em] text-[#d4af37] uppercase">
             <Headphones className="h-3.5 w-3.5 text-[#f2d572]" />

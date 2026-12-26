@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, lazy, Suspense } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Sparkles, KeyRound, Feather, Headphones, Lock } from 'lucide-react';
 import { ENTRANCE_CONTENT, EXPERIENCE_DISCLAIMERS } from '../data/storyContent';
@@ -7,18 +7,12 @@ import { SparkleConfettiBurst } from './SparkleConfettiBurst';
 import { CinematicHogwartsFlight } from './CinematicHogwartsFlight';
 import { MagneticButton } from './ScrollEffects';
 
+const SwirlingLettersCanvas = lazy(() => import('./hp-fx/SwirlingLettersCanvas'));
+
 interface EnchantedEntranceProps {
   onUnlock: () => void;
   onSealClick?: () => void;
 }
-
-const SWIRLING_LETTERS = [
-  { id: 0, left: '8%', delay: 0, dur: 9.5, rot: -18, scale: 0.8 },
-  { id: 1, left: '22%', delay: 1.8, dur: 11.2, rot: 14, scale: 0.68 },
-  { id: 2, left: '74%', delay: 0.8, dur: 10.4, rot: -12, scale: 0.76 },
-  { id: 3, left: '86%', delay: 2.6, dur: 11.8, rot: 20, scale: 0.64 },
-  { id: 4, left: '46%', delay: 3.4, dur: 12.4, rot: -8, scale: 0.56 },
-];
 
 const WAX_SHARDS = [
   { id: 0, x: -78, y: -48, rot: -140, w: 14, h: 10 },
@@ -76,37 +70,10 @@ export const EnchantedEntrance: React.FC<EnchantedEntranceProps> = ({
       {/* Living Hogwarts Express -> Forest -> Castle Owl Flight Backdrop */}
       <CinematicHogwartsFlight mode="backdrop" />
 
-      {/* Swirling Hogwarts Acceptance Letters drifting through the night sky */}
-      {!shouldReduceMotion && (
-        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[2] overflow-hidden">
-          {SWIRLING_LETTERS.map((letter) => (
-            <motion.div
-              key={letter.id}
-              style={{ left: letter.left, scale: letter.scale }}
-              initial={{ y: '108vh', rotate: letter.rot, opacity: 0 }}
-              animate={{
-                y: ['108vh', '52vh', '-16vh'],
-                x: [0, letter.id % 2 === 0 ? 28 : -28, letter.id % 2 === 0 ? -16 : 16],
-                rotate: [letter.rot, -letter.rot * 0.7, letter.rot * 1.4],
-                opacity: [0, 0.42, 0],
-              }}
-              transition={{
-                duration: letter.dur,
-                delay: letter.delay,
-                repeat: Infinity,
-                ease: 'easeInOut',
-              }}
-              className="absolute"
-            >
-              <svg width="46" height="30" viewBox="0 0 46 30">
-                <rect width="46" height="30" rx="2" fill="#f4e8c1" stroke="#b58b1f" strokeWidth="1" />
-                <path d="M1 1 L23 17 L45 1" fill="none" stroke="#8f6b18" strokeWidth="1" />
-                <circle cx="23" cy="17" r="3.4" fill="#740001" />
-              </svg>
-            </motion.div>
-          ))}
-        </div>
-      )}
+      {/* Hundreds of floating Hogwarts acceptance letters on shared rAF canvas */}
+      <Suspense fallback={null}>
+        <SwirlingLettersCanvas count={130} />
+      </Suspense>
 
       {/* Shockwave Ring & Light Burst on Wax Seal Crack */}
       <AnimatePresence>

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, lazy, Suspense } from 'react';
 import { motion, useScroll, useTransform, useMotionValue, useSpring, useReducedMotion } from 'framer-motion';
 import { Sparkles, ChevronRight, MapPin, ShieldCheck, Cake, Headphones } from 'lucide-react';
 import { HERO_CONTENT, EXPERIENCE_DISCLAIMERS } from '../data/storyContent';
@@ -8,6 +8,10 @@ import { CinematicHogwartsFlight } from './CinematicHogwartsFlight';
 import { AnimatedLetterHeading, MagneticButton } from './ScrollEffects';
 import { GoldenSnitchEasterEgg } from './GoldenSnitchEasterEgg';
 import { HogwartsBirthdayTicket } from './HogwartsBirthdayTicket';
+
+const GreatHallCeiling = lazy(() => import('./hp-fx/GreatHallCeiling'));
+const WingardiumLeviosa = lazy(() => import('./hp-fx/WingardiumLeviosa'));
+const HowlerEnvelopeFx = lazy(() => import('./hp-fx/HowlerEnvelopeFx'));
 
 interface HeroSectionProps {
   onNextPage?: () => void;
@@ -97,6 +101,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     >
       {/* Living 19s Hogwarts Express, Forest Fly-Through, Owl Swoop & Castle Backdrop */}
       <CinematicHogwartsFlight mode="backdrop" />
+
+      {/* Great Hall Enchanted Starry Ceiling with Vaulted Gothic Arches */}
+      <Suspense fallback={null}>
+        <GreatHallCeiling />
+      </Suspense>
 
       {/* Celebratory Birthday Confetti & Sparkle Burst on Reveal */}
       <SparkleConfettiBurst active count={46} spread={295} originY="36%" />
@@ -238,8 +247,17 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           })}
         </motion.div>
 
-        {/* Official Hogwarts Express Birthday Boarding Pass (3D Gold Tilt) */}
-        <HogwartsBirthdayTicket />
+        {/* Official Hogwarts Express Birthday Boarding Pass (3D Tilt + Wingardium Leviosa) */}
+        <Suspense fallback={<HogwartsBirthdayTicket />}>
+          <WingardiumLeviosa label="Wingardium Leviosa!">
+            <HogwartsBirthdayTicket />
+          </WingardiumLeviosa>
+        </Suspense>
+
+        {/* Screaming Red Howler Birthday Shout Envelope */}
+        <Suspense fallback={null}>
+          <HowlerEnvelopeFx />
+        </Suspense>
 
         {/* Primary Next-Page CTA (Watch Hogwarts Owl Flight button removed per request) */}
         <motion.div

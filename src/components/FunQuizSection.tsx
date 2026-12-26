@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, lazy, Suspense } from 'react';
 import { motion, AnimatePresence, useMotionValue, useSpring, useTransform, useReducedMotion } from 'framer-motion';
 import {
   Sparkles,
@@ -10,6 +10,8 @@ import { FUN_QUIZ_CONTENT, HER_NAME } from '../data/storyContent';
 import { magicalAudio } from '../utils/magicalAudio';
 import { MagneticButton } from './ScrollEffects';
 import { SparkleConfettiBurst } from './SparkleConfettiBurst';
+
+const SortingHatCeremony = lazy(() => import('./hp-fx/SortingHatCeremony'));
 
 interface FunQuizSectionProps {
   /** Called right after the 3-question vibe check analysis completes, passing her chosen tags */
@@ -364,6 +366,10 @@ export const FunQuizSection: React.FC<FunQuizSectionProps> = ({ onComplete }) =>
               <span className="font-display text-xs font-bold tracking-[0.2em] text-[#740001] uppercase">
                 {FUN_QUIZ_CONTENT.resultBadgeTitle}
               </span>
+
+              <Suspense fallback={null}>
+                <SortingHatCeremony active={phase === 'result'} />
+              </Suspense>
 
               <div className="mt-3 flex flex-wrap justify-center gap-2">
                 {pickedTags.map((tag) => (

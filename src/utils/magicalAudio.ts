@@ -206,6 +206,33 @@ class MagicalAudioEngine {
     this.playCelestaTone(1046.5, 0.03, 0.55, 0.05);
   }
 
+  /** Crisp magical finger-snap sound for Dobby's pop-in */
+  public playSnap(): void {
+    this.ensurePlaying();
+    const ctx = this.ensureSfxContext();
+    if (!ctx || !this.masterGain) return;
+    const now = ctx.currentTime;
+    const len = Math.floor(ctx.sampleRate * 0.08);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.014));
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buf;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'highpass';
+    filter.frequency.setValueAtTime(1600, now);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.32, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.masterGain);
+    noise.start(now);
+    this.playCelestaTone(1567.98, 0.04, 0.25, 0.02);
+  }
+
   public playSnapeNote(): void {
     this.ensurePlaying();
     if (this.userMuted) return;

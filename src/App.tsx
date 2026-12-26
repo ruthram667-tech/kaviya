@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Sparkles, ChevronLeft } from 'lucide-react';
 import { magicalAudio } from './utils/magicalAudio';
@@ -25,7 +25,20 @@ import {
 } from './components/ScrollEffects';
 import { HER_NAME } from './data/storyContent';
 
-type SiteStage = 'preloader' | 'entrance' | 'quiz' | 'owlFlight' | 'story' | 'dismissed';
+// Lazy-loaded reusable HP FX components
+const Platform934Transition = lazy(() => import('./components/hp-fx/Platform934Transition'));
+const QuidditchBroomsLayer = lazy(() => import('./components/hp-fx/QuidditchBroomsLayer'));
+const PatronusStagFx = lazy(() => import('./components/hp-fx/PatronusStagFx'));
+const LumosMaskOverlay = lazy(() => import('./components/hp-fx/LumosMaskOverlay'));
+
+type SiteStage =
+  | 'preloader'
+  | 'entrance'
+  | 'quiz'
+  | 'platform934'
+  | 'owlFlight'
+  | 'story'
+  | 'dismissed';
 type PageId = 'hero' | 'wishes' | 'cake' | 'finale';
 
 const PAGES: Array<{ id: PageId; label: string; shortLabel: string }> = [
@@ -92,13 +105,17 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
-  // Step 2 -> Automatic Owl Flight Transition arriving at Hogwarts -> Welcome Page!
+  // Step 2 -> Platform 9¾ Brick-Wall Run-Through -> Owl Flight -> Welcome Page!
   const handleQuizComplete = (tags: string[]) => {
     setQuizTags(tags);
     magicalAudio.playAlohomora();
-    setStage('owlFlight');
+    setStage('platform934');
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
+
+  const handlePlatform934Done = useCallback(() => {
+    setStage((prev) => (prev === 'platform934' ? 'owlFlight' : prev));
+  }, []);
 
   // Called automatically right as the owl arrives and settles at Hogwarts
   const handleOwlFlightComplete = () => {
@@ -139,12 +156,19 @@ export function App() {
         <EnchantedPageTransition transitionKey={`${stage}-${activePage}`} />
       )}
 
-      {/* Global Easter Eggs: Lumos/Nox Toggle + Long-Press Patronus Stag */}
+      {/* Global Easter Eggs: Lumos/Nox Flashlight Mask + Long-Press Patronus Stag + Quidditch Brooms */}
       {stage !== 'preloader' && (
-        <LumosNoxAndPatronus
-          lumosOn={lumosOn}
-          onToggleLumos={() => setLumosOn((v) => !v)}
-        />
+        <>
+          <LumosNoxAndPatronus
+            noxMaskOn={lumosOn}
+            onToggle={() => setLumosOn((v) => !v)}
+          />
+          <Suspense fallback={null}>
+            <LumosMaskOverlay noxActive={lumosOn} />
+            <PatronusStagFx />
+            {stage === 'story' && <QuidditchBroomsLayer />}
+          </Suspense>
+        </>
       )}
 
       {/* Top Crimson-to-Gold Scroll Progress Beam */}
@@ -244,6 +268,13 @@ export function App() {
           >
             <FunQuizSection onComplete={handleQuizComplete} />
           </motion.div>
+        )}
+
+        {/* Step 2 -> Platform 9¾ Brick-Wall Run-Through into Steam */}
+        {stage === 'platform934' && (
+          <Suspense key="stage-platform934" fallback={null}>
+            <Platform934Transition onComplete={handlePlatform934Done} />
+          </Suspense>
         )}
 
         {/* Automatic Owl Flight Scene: Owl flies straight to Hogwarts, settles, then opens Welcome Page */}

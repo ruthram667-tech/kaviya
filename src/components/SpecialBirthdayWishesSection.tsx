@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, lazy, Suspense } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   Sparkles,
@@ -15,6 +15,8 @@ import { magicalAudio } from '../utils/magicalAudio';
 import { MagneticButton } from './ScrollEffects';
 import { WalkingCharacterSprite } from './WalkingCharacterSprite';
 import { SparkleConfettiBurst } from './SparkleConfettiBurst';
+
+const DobbyPopIn = lazy(() => import('./hp-fx/DobbyPopIn'));
 
 interface SpecialBirthdayWishesSectionProps {
   onPrevPage?: () => void;
@@ -702,6 +704,11 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
           <ChevronRight className="h-4 w-4 text-[#f2d572]" />
         </MagneticButton>
       </div>
+
+      {/* Surprise Dobby Pop-In Easter Egg (Snap Sound + Funny Birthday Line) */}
+      <Suspense fallback={null}>
+        <DobbyPopIn />
+      </Suspense>
     </section>
   );
 };

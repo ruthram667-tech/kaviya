@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, lazy, Suspense } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Flame, Sparkles, Cake, Wind, Mic, ChevronLeft, ChevronRight } from 'lucide-react';
 import { BIRTHDAY_CAKE_CONTENT } from '../data/storyContent';
@@ -9,6 +9,8 @@ import {
   AnimatedLetterHeading,
   MagneticButton,
 } from './ScrollEffects';
+
+const WingardiumLeviosa = lazy(() => import('./hp-fx/WingardiumLeviosa'));
 
 interface BirthdayCakeSectionProps {
   onLightCandles?: () => void;
@@ -316,15 +318,28 @@ export const BirthdayCakeSection: React.FC<BirthdayCakeSectionProps> = ({
               }}
             />
 
-            {/* Extracted HAPPEE BIRTHDAE KAVIYA Cake Image */}
-            <div className="relative w-full">
-              <img
-                src={BIRTHDAY_CAKE_CONTENT.cakeImageSrc}
-                alt="Happee Birthdae Kaviya pink buttercream cake"
-                className="mx-auto h-auto w-[280px] select-none sm:w-[330px]"
-                decoding="async"
-                draggable={false}
-              />
+            {/* Extracted HAPPEE BIRTHDAE KAVIYA Cake + 5 Candles (tap to cast Wingardium Leviosa together!) */}
+            <Suspense
+              fallback={
+                <div className="relative w-full">
+                  <img
+                    src={BIRTHDAY_CAKE_CONTENT.cakeImageSrc}
+                    alt="Happee Birthdae Kaviya pink buttercream cake"
+                    className="mx-auto h-auto w-[280px] select-none sm:w-[330px]"
+                    decoding="async"
+                    draggable={false}
+                  />
+                </div>
+              }
+            >
+              <WingardiumLeviosa label="Wingardium Leviosa!" className="relative w-full">
+                <img
+                  src={BIRTHDAY_CAKE_CONTENT.cakeImageSrc}
+                  alt="Happee Birthdae Kaviya pink buttercream cake"
+                  className="mx-auto h-auto w-[280px] select-none sm:w-[330px]"
+                  decoding="async"
+                  draggable={false}
+                />
 
               {/* 5 Candles Mounted Along the Cake's Upper Rim */}
               {CAKE_CANDLES.map((candle, idx) => (
@@ -388,7 +403,8 @@ export const BirthdayCakeSection: React.FC<BirthdayCakeSectionProps> = ({
                   </div>
                 </div>
               ))}
-            </div>
+              </WingardiumLeviosa>
+            </Suspense>
 
             {/* ============================================================= */}
             {/* ANIMATED HARRY POTTER WAND + FIRE STREAM SHOOTING TO CANDLES  */}
