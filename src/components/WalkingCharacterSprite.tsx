@@ -1,58 +1,57 @@
 import React, { useEffect, useRef } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { rafHub } from '../utils/rafHub';
-import { useInView } from '../hooks/useInView';
 
 interface WalkingCharacterSpriteProps {
   /** [strideA, passing, strideB, standingFinalPose] */
   frames: [string, string, string, string];
   isWalking: boolean;
   alt: string;
+  enterFrom?: 'left' | 'right';
   className?: string;
 }
 
 const WALK_ORDER = [0, 1, 2, 1];
-const FRAME_MS = 175;
+const FRAME_MS = 165;
 
 /**
  * Displays a 4-frame transparent character sprite sheet with zero React re-renders:
- * - Cycles stride frames via requestAnimationFrame while `isWalking` is true.
+ * - Starts on stride frame 0 (never flashes standing pose first) while `isWalking` is true.
+ * - Cycles stride frames with subtle bounce & directional lean via the shared RAF hub.
  * - Snaps cleanly to frame 3 (standing facing viewer) once `isWalking` becomes false.
- * - Automatically pauses frame cycling when tab is hidden.
+ * - Automatically pauses frame cycling when the tab is hidden (via rafHub).
  */
 export const WalkingCharacterSprite: React.FC<WalkingCharacterSpriteProps> = ({
   frames,
   isWalking,
   alt,
+  enterFrom = 'left',
   className = 'w-48 h-48',
 }) => {
   const shouldReduceMotion = useReducedMotion();
-  const rootRef = useRef<HTMLDivElement | null>(null);
-  const inView = useInView(rootRef);
   const imgRefs = useRef<Array<HTMLImageElement | null>>([]);
   const bobRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const showFrame = (idx: number, bobY = 0) => {
+    const showFrame = (idx: number, bobY = 0, leanDeg = 0) => {
       imgRefs.current.forEach((el, i) => {
         if (el) el.style.opacity = i === idx ? '1' : '0';
       });
       if (bobRef.current) {
-        bobRef.current.style.transform = `translate3d(0, ${bobY}px, 0)`;
+        bobRef.current.style.transform = `translate3d(0, ${bobY}px, 0) rotate(${leanDeg}deg)`;
       }
     };
 
     if (!isWalking || shouldReduceMotion) {
-      showFrame(3, 0);
+      showFrame(3, 0, 0);
       return;
     }
 
-    if (!inView) return;
-
+    const dirSign = enterFrom === 'left' ? 1 : -1;
     let step = 0;
     let elapsed = 0;
 
-    showFrame(WALK_ORDER[0], -2);
+    showFrame(WALK_ORDER[0], -2, dirSign * 2.2);
 
     const unsubscribe = rafHub.subscribe((_now, dtSec) => {
       elapsed += dtSec * 1000;
@@ -60,26 +59,29 @@ export const WalkingCharacterSprite: React.FC<WalkingCharacterSpriteProps> = ({
         elapsed -= FRAME_MS;
         step = (step + 1) % WALK_ORDER.length;
         const frameIdx = WALK_ORDER[step];
-        // Slight lift on passing stride for lifelike walk cycle
-        const bobY = frameIdx === 1 ? -4 : 0;
-        showFrame(frameIdx, bobY);
+        // Subtle lift & rhythmic lean make every guest's walk cycle unmistakable
+        const bobY = frameIdx === 1 ? -6 : 0;
+        const leanDeg = dirSign * (frameIdx === 1 ? 1.2 : 2.6);
+        showFrame(frameIdx, bobY, leanDeg);
       }
     });
 
     return () => {
       unsubscribe();
     };
-  }, [isWalking, shouldReduceMotion, inView]);
+  }, [isWalking, shouldReduceMotion, enterFrom, frames]);
+
+  const initialFrame = isWalking && !shouldReduceMotion ? 0 : 3;
 
   return (
     <div
-      ref={rootRef}
       className={`relative aspect-square select-none ${className}`}
       role="img"
       aria-label={alt}
     >
       <div
         ref={bobRef}
+        style={{ transformOrigin: 'bottom center' }}
         className="relative h-full w-full transition-transform duration-150 ease-out"
       >
         {frames.map((src, idx) => (
@@ -95,10 +97,10 @@ export const WalkingCharacterSprite: React.FC<WalkingCharacterSpriteProps> = ({
               alt=""
               aria-hidden="true"
               loading="eager"
-              decoding="async"
+              decoding="sync"
               draggable={false}
               style={{
-                opacity: idx === 3 ? 1 : 0,
+                opacity: idx === initialFrame ? 1 : 0,
                 willChange: isWalking ? 'opacity' : 'auto',
               }}
               className="pointer-events-none absolute inset-0 h-full w-full object-contain object-bottom"

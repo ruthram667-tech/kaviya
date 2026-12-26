@@ -17,10 +17,10 @@ import { magicalAudio } from '../utils/magicalAudio';
 import { MagneticButton } from './ScrollEffects';
 import { WalkingCharacterSprite } from './WalkingCharacterSprite';
 import { SparkleConfettiBurst } from './SparkleConfettiBurst';
+import MovingPortraitCard from './hp-fx-extra/MovingPortraitCard';
 
 const DobbyPopIn = lazy(() => import('./hp-fx/DobbyPopIn'));
 const ReparoCard = lazy(() => import('./hp-fx-extra/ReparoCard'));
-const MovingPortraitCard = lazy(() => import('./hp-fx-extra/MovingPortraitCard'));
 
 interface SpecialBirthdayWishesSectionProps {
   onPrevPage?: () => void;
@@ -223,22 +223,401 @@ const computeTamilHoldMs = (): number => {
   return Math.max(7000, 2000 + 55 * totalChars);
 };
 
+const WALK_IN_MS = 1400;
+
+interface GuestStageItemProps {
+  guest: GuestConfig;
+  replayCount: number;
+  shouldReduceMotion: boolean;
+  onWishReady: () => void;
+  onReplay: () => void;
+}
+
+/**
+ * Self-contained guest entrance stage mounted inside `AnimatePresence mode="wait"`.
+ * Starting the walk timer inside this component guarantees the full walk-in animation
+ * begins ONLY after the previous guest finishes exiting — never cut short or frozen.
+ */
+const GuestStageItem: React.FC<GuestStageItemProps> = ({
+  guest,
+  replayCount,
+  shouldReduceMotion,
+  onWishReady,
+  onReplay,
+}) => {
+  const [isWalking, setIsWalking] = useState(!shouldReduceMotion);
+  const [showWish, setShowWish] = useState(shouldReduceMotion);
+  const onWishReadyRef = useRef(onWishReady);
+
+  useEffect(() => {
+    onWishReadyRef.current = onWishReady;
+  }, [onWishReady]);
+
+  useEffect(() => {
+    if (shouldReduceMotion) {
+      setIsWalking(false);
+      setShowWish(true);
+      onWishReadyRef.current();
+      return;
+    }
+
+    setIsWalking(true);
+    setShowWish(false);
+
+    const stopTimer = window.setTimeout(() => {
+      setIsWalking(false);
+      setShowWish(true);
+      if (guest.id === 'snape') {
+        magicalAudio.playSnapeNote();
+      } else {
+        magicalAudio.playAlohomora();
+      }
+      onWishReadyRef.current();
+    }, WALK_IN_MS);
+
+    return () => {
+      window.clearTimeout(stopTimer);
+    };
+  }, [guest.id, replayCount, shouldReduceMotion]);
+
+  const startX = guest.enterFrom === 'left' ? -170 : 170;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, x: guest.enterFrom === 'left' ? 75 : -75 }}
+      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+      className="relative flex w-full max-w-lg flex-col items-center"
+    >
+      {/* SIGNATURE ENTRANCE: Ajith Cool Cinematic Camera Flash */}
+      {guest.id === 'ajith' && showWish && !shouldReduceMotion && (
+        <motion.div
+          key={`ajith-flash-${replayCount}`}
+          aria-hidden="true"
+          initial={{ opacity: 0.85, scale: 0.78 }}
+          animate={{ opacity: 0, scale: 1.55 }}
+          transition={{ duration: 0.75, ease: 'easeOut' }}
+          className="pointer-events-none fixed inset-0 z-30"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 42%, rgba(255, 250, 224, 0.82) 0%, rgba(212, 175, 55, 0.26) 38%, transparent 72%)',
+          }}
+        />
+      )}
+
+      {/* Animated Character Sprite */}
+      <div className="relative flex h-64 w-64 items-end justify-center sm:h-72 sm:w-72">
+        {/* Soft Rim Spotlight so dark robes/suits (Snape, Ajith) stand out clearly against navy */}
+        <motion.div
+          aria-hidden="true"
+          initial={shouldReduceMotion ? { opacity: 0.8 } : { opacity: 0, scale: 0.7 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+          className="pointer-events-none absolute inset-x-2 top-3 bottom-4 rounded-full"
+          style={{
+            background:
+              guest.id === 'snape'
+                ? 'radial-gradient(ellipse at 50% 56%, rgba(62, 180, 108, 0.42) 0%, rgba(26, 71, 42, 0.28) 46%, transparent 74%)'
+                : guest.id === 'ajith'
+                  ? 'radial-gradient(ellipse at 50% 52%, rgba(196, 214, 240, 0.34) 0%, rgba(212, 175, 55, 0.16) 44%, transparent 74%)'
+                  : guest.id === 'ronaldo'
+                    ? 'radial-gradient(ellipse at 50% 54%, rgba(214, 40, 40, 0.34) 0%, rgba(242, 213, 114, 0.2) 48%, transparent 74%)'
+                    : 'radial-gradient(ellipse at 50% 54%, rgba(242, 213, 114, 0.28) 0%, rgba(116, 0, 1, 0.12) 48%, transparent 74%)',
+          }}
+        />
+
+        {/* SIGNATURE ENTRANCE: Ronaldo Stadium Floodlight Sweep + Confetti */}
+        {guest.id === 'ronaldo' && showWish && !shouldReduceMotion && (
+          <>
+            <div className="pointer-events-none absolute -inset-24">
+              <SparkleConfettiBurst
+                key={`siuuu-burst-${replayCount}`}
+                active
+                count={26}
+                spread={175}
+                originY="48%"
+              />
+            </div>
+            <motion.div
+              key={`stadium-sweep-${replayCount}`}
+              aria-hidden="true"
+              initial={{ opacity: 0, x: '-85%' }}
+              animate={{ opacity: [0, 0.78, 0], x: ['-85%', '8%', '95%'] }}
+              transition={{ duration: 1.15, ease: 'easeOut' }}
+              className="pointer-events-none absolute -inset-x-12 inset-y-0 -skew-x-18"
+              style={{
+                background:
+                  'linear-gradient(90deg, transparent 0%, rgba(242, 213, 114, 0.62) 50%, transparent 100%)',
+              }}
+            />
+          </>
+        )}
+
+        {/* SIGNATURE ENTRANCE: Snape Drifting Emerald Potions Mist + Rising Sparks */}
+        {guest.id === 'snape' && !shouldReduceMotion && (
+          <>
+            <motion.div
+              key={`snape-mist-sig-${replayCount}`}
+              aria-hidden="true"
+              initial={{ opacity: 0, x: 58, scale: 0.78 }}
+              animate={{ opacity: [0, 0.92, 0.68], x: [58, -8, 0], scale: [0.78, 1.16, 1.06] }}
+              transition={{ duration: 1.8, ease: 'easeOut' }}
+              className="pointer-events-none absolute -inset-6 rounded-full"
+              style={{
+                background:
+                  'radial-gradient(ellipse at 50% 62%, rgba(72, 186, 116, 0.5) 0%, rgba(26, 71, 42, 0.34) 46%, transparent 74%)',
+              }}
+            />
+            {[0, 1, 2, 3, 4, 5].map((idx) => (
+              <motion.span
+                key={`snape-ember-${idx}`}
+                aria-hidden="true"
+                initial={{ opacity: 0, y: 12, x: (idx - 2.5) * 28, scale: 0.4 }}
+                animate={{
+                  opacity: [0, 0.95, 0],
+                  y: [-8, -90 - idx * 12],
+                  x: (idx - 2.5) * 32,
+                  scale: [0.5, 1.1, 0.3],
+                }}
+                transition={{
+                  duration: 1.65,
+                  delay: 0.15 + idx * 0.14,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+                className="pointer-events-none absolute bottom-10 left-1/2 h-2 w-2 rounded-full bg-[#84d9a2]"
+              />
+            ))}
+          </>
+        )}
+
+        {/* SIGNATURE ENTRANCE: Ajith Cool Silver Spotlight Sweep & Embers */}
+        {guest.id === 'ajith' && !shouldReduceMotion && (
+          <motion.div
+            key={`ajith-sweep-${replayCount}`}
+            aria-hidden="true"
+            initial={{ opacity: 0, x: '80%' }}
+            animate={{ opacity: [0, 0.62, 0], x: ['80%', '0%', '-85%'] }}
+            transition={{ duration: 1.35, ease: 'easeOut' }}
+            className="pointer-events-none absolute -inset-x-10 inset-y-0 skew-x-12"
+            style={{
+              background:
+                'linear-gradient(90deg, transparent 0%, rgba(226, 236, 255, 0.48) 50%, transparent 100%)',
+            }}
+          />
+        )}
+
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-2 h-9 w-48 rounded-full"
+          style={{ background: guest.glowGradient }}
+        />
+
+        <motion.div
+          initial={
+            shouldReduceMotion
+              ? { opacity: 1, x: 0 }
+              : { opacity: 0.15, x: startX, scale: guest.realPhotoSrc ? 0.92 : 1 }
+          }
+          animate={{ opacity: 1, x: 0, scale: 1 }}
+          transition={{ duration: 1.34, ease: [0.22, 1, 0.36, 1] }}
+          className="perspective-1200 relative z-10"
+        >
+          <MovingPortraitCard whisper={`"Happy 19th, Kaviya!" — ${guest.name}`}>
+            {guest.realPhotoSrc ? (
+              <motion.img
+                src={guest.realPhotoSrc}
+                alt={`${guest.name} stepping in to deliver a birthday wish`}
+                animate={
+                  shouldReduceMotion
+                    ? undefined
+                    : { y: [0, -6, 0], rotateY: [-6, 6, -6] }
+                }
+                transition={{ duration: 4.4, repeat: Infinity, ease: 'easeInOut' }}
+                style={{ transformStyle: 'preserve-3d' }}
+                className="h-60 w-auto select-none object-contain object-bottom sm:h-68"
+                decoding="async"
+                draggable={false}
+              />
+            ) : (
+              guest.frames && (
+                <WalkingCharacterSprite
+                  frames={guest.frames}
+                  isWalking={isWalking}
+                  enterFrom={guest.enterFrom}
+                  alt={`${guest.name} walking in to deliver a birthday wish`}
+                  className="h-60 w-60 sm:h-68 sm:w-68"
+                />
+              )
+            )}
+          </MovingPortraitCard>
+
+          {/* SIGNATURE ENTRANCE: Harry Red-Gold Spark Aura + Wand Shockwave Ring */}
+          {guest.wandSpark && showWish && (
+            <div
+              aria-hidden="true"
+              style={{ left: '26.5%', top: '23%' }}
+              className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2"
+            >
+              {!shouldReduceMotion && (
+                <>
+                  <motion.span
+                    key={`harry-ring-${replayCount}`}
+                    initial={{ scale: 0.3, opacity: 0.95 }}
+                    animate={{ scale: 3.1, opacity: 0 }}
+                    transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+                    className="absolute inset-0 m-auto h-8 w-8 rounded-full border-2 border-[#fff0aa]"
+                  />
+                  {[0, 1, 2, 3, 4, 5].map((sp) => {
+                    const a = (sp / 6) * Math.PI * 2;
+                    return (
+                      <motion.span
+                        key={`hr-spark-${sp}`}
+                        initial={{ x: 0, y: 0, opacity: 1, scale: 0.6 }}
+                        animate={{
+                          x: Math.cos(a) * 44,
+                          y: Math.sin(a) * 44,
+                          opacity: 0,
+                          scale: 0.2,
+                        }}
+                        transition={{ duration: 0.72, delay: 0.05 + sp * 0.03, ease: [0.16, 1, 0.3, 1] }}
+                        className="absolute inset-0 m-auto h-2 w-2 rounded-full"
+                        style={{ backgroundColor: sp % 2 === 0 ? '#f2d572' : '#d62828' }}
+                      />
+                    );
+                  })}
+                </>
+              )}
+              <div className="relative flex h-11 w-11 items-center justify-center">
+                <span
+                  className="absolute inset-0 rounded-full"
+                  style={{
+                    background:
+                      'radial-gradient(circle, rgba(255, 250, 214, 0.94) 0%, rgba(242, 213, 114, 0.5) 42%, transparent 74%)',
+                  }}
+                />
+                <Sparkles className="relative z-10 h-4 w-4 text-[#fff9db]" />
+              </div>
+            </div>
+          )}
+
+          {/* SIGNATURE POP: Ronaldo "SIUUU!" Banner */}
+          {guest.id === 'ronaldo' && showWish && (
+            <motion.span
+              key={`siuuu-tag-${replayCount}`}
+              initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.55, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 18 }}
+              className="font-display absolute -top-2 left-1/2 -translate-x-1/2 rounded-full border border-[#f2d572] bg-gradient-to-r from-[#740001] via-[#a31215] to-[#740001] px-4 py-0.5 text-sm font-bold tracking-[0.2em] text-[#fff6cf] uppercase shadow-lg"
+            >
+              SIUUU!
+            </motion.span>
+          )}
+        </motion.div>
+      </div>
+
+      {/* Character Nameplate + Signature Badge */}
+      <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+        <span
+          className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-1 font-display text-xs font-bold tracking-[0.16em] uppercase ${guest.badgeClass}`}
+        >
+          <GuestIcon id={guest.id} />
+          {guest.name}
+        </span>
+
+        {guest.id === 'snape' && showWish && (
+          <motion.span
+            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 1.5, rotate: -10 }}
+            animate={{ opacity: 1, scale: 1, rotate: -4 }}
+            transition={{ delay: 0.45, type: 'spring', stiffness: 280, damping: 18 }}
+            className="rounded-md border border-[#84d9a2]/80 bg-[#0d2416] px-2.5 py-0.5 font-display text-[10px] font-bold tracking-[0.14em] text-[#84d9a2] uppercase"
+          >
+            +100 Points to Kaviya
+          </motion.span>
+        )}
+
+        {guest.id === 'ajith' && showWish && (
+          <motion.span
+            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.35, duration: 0.38 }}
+            className="rounded-full border border-[#d4af37]/65 bg-[#0f172a] px-3 py-0.5 font-display text-[10px] font-bold tracking-[0.18em] text-[#f2d572] uppercase"
+          >
+            Live &amp; Let Live
+          </motion.span>
+        )}
+      </div>
+
+      {/* Wish Speech Bubble (page-turn 3D lift + subtle curled-corner glow) */}
+      <motion.div
+        initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 12, rotateY: -12 }}
+        animate={showWish ? { opacity: 1, y: 0, rotateY: 0 } : { opacity: 0, y: 12, rotateY: -12 }}
+        transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+        style={{ transformStyle: 'preserve-3d' }}
+        className={`relative mt-4 w-full rounded-2xl border-2 px-5 py-4 text-left sm:px-7 sm:py-5 ${guest.bubbleClass}`}
+      >
+        <div
+          aria-hidden="true"
+          className={`absolute -top-2.5 left-1/2 h-4 w-4 -translate-x-1/2 rotate-45 border-t-2 border-l-2 ${guest.tailBgClass}`}
+        />
+        <p className={`font-display text-[11px] font-bold tracking-[0.18em] uppercase ${guest.labelClass}`}>
+          {guest.label}
+        </p>
+        <p className={`font-body mt-2 text-lg leading-relaxed sm:text-xl ${guest.textClass}`}>
+          <FastTypewriter
+            text={guest.message}
+            active={showWish}
+            runKey={replayCount}
+            cursorColorClass={guest.cursorClass}
+          />
+        </p>
+      </motion.div>
+
+      {/* Replay This Guest Button */}
+      <button
+        type="button"
+        onClick={onReplay}
+        className="mt-4 inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-[#d4af37]/45 bg-[#131823]/88 px-5 py-2 font-display text-[11px] font-bold tracking-[0.14em] text-[#f2d572] uppercase focus-visible:outline-2 focus-visible:outline-[#f2d572] md:hover:border-[#f2d572]"
+      >
+        <RotateCcw className="h-3 w-3" />
+        <span>Replay Entry</span>
+      </button>
+    </motion.div>
+  );
+};
+
 export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSectionProps> = ({
   onPrevPage,
   onNextPage,
 }) => {
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = Boolean(useReducedMotion());
   const [guestIdx, setGuestIdx] = useState(0);
-  const [isWalking, setIsWalking] = useState(true);
-  const [showWish, setShowWish] = useState(false);
-  const [runKey, setRunKey] = useState(0);
+  const [wishReady, setWishReady] = useState(false);
+  const [replayCount, setReplayCount] = useState(0);
   const [autoPlay, setAutoPlay] = useState(true);
-  const timersRef = useRef<number[]>([]);
   const onNextPageRef = useRef(onNextPage);
 
   useEffect(() => {
     onNextPageRef.current = onNextPage;
   }, [onNextPage]);
+
+  // Preload & decode all 16 walk frames (~70 KB WebP total) so Snape, Ronaldo, and Ajith never stall
+  useEffect(() => {
+    const preloaded: HTMLImageElement[] = [];
+    GUESTS.forEach((g) => {
+      g.frames?.forEach((src) => {
+        const img = new Image();
+        img.src = src.replace(/\.png$/i, '.webp');
+        if (typeof img.decode === 'function') {
+          void img.decode().catch(() => {});
+        }
+        preloaded.push(img);
+      });
+    });
+    return () => {
+      preloaded.length = 0;
+    };
+  }, []);
 
   const guest = GUESTS[Math.min(guestIdx, GUESTS.length - 1)];
   const isTamilStep = guestIdx === GUESTS.length;
@@ -248,57 +627,24 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
     ? computeTamilHoldMs()
     : computeGuestHoldMs(guest.message);
 
-  const clearTimers = () => {
-    timersRef.current.forEach((id) => window.clearTimeout(id));
-    timersRef.current = [];
-  };
-
   useEffect(() => {
-    clearTimers();
-    setRunKey((k) => k + 1);
-
     if (isTamilStep) {
-      setIsWalking(false);
-      setShowWish(true);
+      setWishReady(true);
       magicalAudio.playAlohomora();
-      return;
+    } else if (shouldReduceMotion) {
+      setWishReady(true);
+    } else {
+      setWishReady(false);
     }
-
-    if (shouldReduceMotion) {
-      setIsWalking(false);
-      setShowWish(true);
-      return;
-    }
-
-    setIsWalking(true);
-    setShowWish(false);
-
-    // Character stops walking and opens wish bubble
-    const stopTimer = window.setTimeout(() => {
-      setIsWalking(false);
-      setShowWish(true);
-      if (guest.id === 'snape') {
-        magicalAudio.playSnapeNote();
-      } else {
-        magicalAudio.playAlohomora();
-      }
-    }, 1350);
-
-    timersRef.current.push(stopTimer);
-
-    return () => clearTimers();
-  }, [guestIdx, shouldReduceMotion, guest.id, isTamilStep]);
+  }, [guestIdx, isTamilStep, shouldReduceMotion]);
 
   useEffect(() => {
-    if (!autoPlay || !showWish) return;
+    if (!autoPlay || !wishReady) return;
 
     const advanceTimer = window.setTimeout(() => {
       if (!isLastStep) {
         const nextIdx = guestIdx + 1;
-        if (nextIdx < GUESTS.length && !shouldReduceMotion) {
-          setIsWalking(true);
-          setShowWish(false);
-        }
+        setWishReady(nextIdx === GUESTS.length || shouldReduceMotion);
         setGuestIdx(nextIdx);
       } else {
         onNextPageRef.current?.();
@@ -306,14 +652,11 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
     }, holdDurationMs);
 
     return () => window.clearTimeout(advanceTimer);
-  }, [autoPlay, showWish, guestIdx, runKey, holdDurationMs, isLastStep, shouldReduceMotion]);
+  }, [autoPlay, wishReady, guestIdx, replayCount, holdDurationMs, isLastStep, shouldReduceMotion]);
 
   const handleSelectGuest = (idx: number) => {
-    if (idx < 0 || idx >= totalSteps) return;
-    if (idx < GUESTS.length && !shouldReduceMotion) {
-      setIsWalking(true);
-      setShowWish(false);
-    }
+    if (idx < 0 || idx >= totalSteps || idx === guestIdx) return;
+    setWishReady(idx === GUESTS.length || shouldReduceMotion);
     setGuestIdx(idx);
     magicalAudio.playCardFlip();
   };
@@ -321,10 +664,7 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
   const handleNextGuest = () => {
     if (!isLastStep) {
       const nextIdx = guestIdx + 1;
-      if (nextIdx < GUESTS.length && !shouldReduceMotion) {
-        setIsWalking(true);
-        setShowWish(false);
-      }
+      setWishReady(nextIdx === GUESTS.length || shouldReduceMotion);
       setGuestIdx(nextIdx);
       magicalAudio.playCardFlip();
     } else {
@@ -333,23 +673,13 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
   };
 
   const handleReplay = () => {
-    clearTimers();
-    setRunKey((k) => k + 1);
+    setReplayCount((c) => c + 1);
     if (isTamilStep || shouldReduceMotion) {
-      setIsWalking(false);
-      setShowWish(true);
+      setWishReady(true);
       return;
     }
-    setIsWalking(true);
-    setShowWish(false);
-    const stopTimer = window.setTimeout(() => {
-      setIsWalking(false);
-      setShowWish(true);
-    }, 1350);
-    timersRef.current.push(stopTimer);
+    setWishReady(false);
   };
-
-  const startX = guest.enterFrom === 'left' ? -155 : 155;
 
   return (
     <section
@@ -423,9 +753,9 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
             aria-hidden="true"
             className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-[#f4e8c1]/16"
           >
-            {autoPlay && showWish ? (
+            {autoPlay && wishReady ? (
               <motion.div
-                key={`progress-${guestIdx}-${runKey}`}
+                key={`progress-${guestIdx}-${replayCount}`}
                 initial={{ scaleX: 0 }}
                 animate={{ scaleX: 1 }}
                 transition={{ duration: holdDurationMs / 1000, ease: 'linear' }}
@@ -539,252 +869,14 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
             </ReparoCard>
           </Suspense>
         ) : (
-        <motion.div
-          key={`${guest.id}-${runKey}`}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0, x: guest.enterFrom === 'left' ? 75 : -75 }}
-          transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
-          className="relative flex w-full max-w-lg flex-col items-center"
-        >
-          {/* SIGNATURE ENTRANCE: Ajith Cool Cinematic Camera Flash */}
-          {guest.id === 'ajith' && showWish && !shouldReduceMotion && (
-            <motion.div
-              key={`ajith-flash-${runKey}`}
-              aria-hidden="true"
-              initial={{ opacity: 0.72, scale: 0.8 }}
-              animate={{ opacity: 0, scale: 1.5 }}
-              transition={{ duration: 0.65, ease: 'easeOut' }}
-              className="pointer-events-none fixed inset-0 z-30"
-              style={{
-                background:
-                  'radial-gradient(circle at 50% 42%, rgba(255, 250, 224, 0.7) 0%, rgba(212, 175, 55, 0.2) 38%, transparent 72%)',
-              }}
-            />
-          )}
-
-          {/* Animated Character Sprite */}
-          <div className="relative flex h-64 w-64 items-end justify-center sm:h-72 sm:w-72">
-            {/* SIGNATURE ENTRANCE: Ronaldo Stadium Floodlight Sweep + Confetti */}
-            {guest.id === 'ronaldo' && showWish && !shouldReduceMotion && (
-              <>
-                <div className="pointer-events-none absolute -inset-24">
-                  <SparkleConfettiBurst
-                    key={`siuuu-burst-${runKey}`}
-                    active
-                    count={20}
-                    spread={165}
-                    originY="48%"
-                  />
-                </div>
-                <motion.div
-                  key={`stadium-sweep-${runKey}`}
-                  aria-hidden="true"
-                  initial={{ opacity: 0, x: '-70%' }}
-                  animate={{ opacity: [0, 0.55, 0], x: ['-70%', '10%', '90%'] }}
-                  transition={{ duration: 1.15, ease: 'easeOut' }}
-                  className="pointer-events-none absolute -inset-x-10 inset-y-0 -skew-x-18"
-                  style={{
-                    background:
-                      'linear-gradient(90deg, transparent 0%, rgba(242, 213, 114, 0.45) 50%, transparent 100%)',
-                  }}
-                />
-              </>
-            )}
-
-            {/* SIGNATURE ENTRANCE: Snape Drifting Emerald Potions Mist */}
-            {guest.id === 'snape' && !shouldReduceMotion && (
-              <motion.div
-                key={`snape-mist-sig-${runKey}`}
-                aria-hidden="true"
-                initial={{ opacity: 0, x: 52, scale: 0.78 }}
-                animate={{ opacity: [0, 0.85, 0.55], x: [52, -8, 0], scale: [0.78, 1.12, 1.04] }}
-                transition={{ duration: 1.8, ease: 'easeOut' }}
-                className="pointer-events-none absolute -inset-4 rounded-full"
-                style={{
-                  background:
-                    'radial-gradient(ellipse at 50% 62%, rgba(45, 122, 74, 0.42) 0%, rgba(26, 71, 42, 0.25) 45%, transparent 74%)',
-                }}
-              />
-            )}
-
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute bottom-2 h-9 w-48 rounded-full"
-              style={{ background: guest.glowGradient }}
-            />
-
-            <motion.div
-              initial={
-                shouldReduceMotion
-                  ? { opacity: 1, x: 0 }
-                  : { opacity: 0, x: startX, scale: guest.realPhotoSrc ? 0.92 : 1 }
-              }
-              animate={{ opacity: 1, x: 0, scale: 1 }}
-              transition={{ duration: 1.32, ease: [0.22, 1, 0.36, 1] }}
-              className="perspective-1200 relative z-10"
-            >
-              <Suspense fallback={null}>
-                <MovingPortraitCard whisper={`"Happy 19th, Kaviya!" — ${guest.name}`}>
-              {guest.realPhotoSrc ? (
-                <motion.img
-                  src={guest.realPhotoSrc}
-                  alt={`${guest.name} stepping in to deliver a birthday wish`}
-                  animate={
-                    shouldReduceMotion
-                      ? undefined
-                      : { y: [0, -6, 0], rotateY: [-6, 6, -6] }
-                  }
-                  transition={{ duration: 4.4, repeat: Infinity, ease: 'easeInOut' }}
-                  style={{ transformStyle: 'preserve-3d' }}
-                  className="h-60 w-auto select-none object-contain object-bottom sm:h-68"
-                  decoding="async"
-                  draggable={false}
-                />
-              ) : (
-                guest.frames && (
-                  <WalkingCharacterSprite
-                    frames={guest.frames}
-                    isWalking={isWalking}
-                    alt={`${guest.name} walking in to deliver a birthday wish`}
-                    className="h-60 w-60 sm:h-68 sm:w-68"
-                  />
-                )
-              )}
-                </MovingPortraitCard>
-              </Suspense>
-
-              {/* SIGNATURE ENTRANCE: Harry Red-Gold Spark Aura + Wand Shockwave Ring */}
-              {guest.wandSpark && showWish && (
-                <div
-                  aria-hidden="true"
-                  style={{ left: '26.5%', top: '23%' }}
-                  className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2"
-                >
-                  {!shouldReduceMotion && (
-                    <>
-                      <motion.span
-                        key={`harry-ring-${runKey}`}
-                        initial={{ scale: 0.3, opacity: 0.95 }}
-                        animate={{ scale: 3.1, opacity: 0 }}
-                        transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-                        className="absolute inset-0 m-auto h-8 w-8 rounded-full border-2 border-[#fff0aa]"
-                      />
-                      {[0, 1, 2, 3, 4, 5].map((sp) => {
-                        const a = (sp / 6) * Math.PI * 2;
-                        return (
-                          <motion.span
-                            key={`hr-spark-${sp}`}
-                            initial={{ x: 0, y: 0, opacity: 1, scale: 0.6 }}
-                            animate={{
-                              x: Math.cos(a) * 44,
-                              y: Math.sin(a) * 44,
-                              opacity: 0,
-                              scale: 0.2,
-                            }}
-                            transition={{ duration: 0.72, delay: 0.05 + sp * 0.03, ease: [0.16, 1, 0.3, 1] }}
-                            className="absolute inset-0 m-auto h-2 w-2 rounded-full"
-                            style={{ backgroundColor: sp % 2 === 0 ? '#f2d572' : '#d62828' }}
-                          />
-                        );
-                      })}
-                    </>
-                  )}
-                  <div className="relative flex h-11 w-11 items-center justify-center">
-                    <span
-                      className="absolute inset-0 rounded-full"
-                      style={{
-                        background:
-                          'radial-gradient(circle, rgba(255, 250, 214, 0.94) 0%, rgba(242, 213, 114, 0.5) 42%, transparent 74%)',
-                      }}
-                    />
-                    <Sparkles className="relative z-10 h-4 w-4 text-[#fff9db]" />
-                  </div>
-                </div>
-              )}
-
-              {/* SIGNATURE POP: Ronaldo "SIUUU!" Banner */}
-              {guest.id === 'ronaldo' && showWish && (
-                <motion.span
-                  key={`siuuu-tag-${runKey}`}
-                  initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.55, y: 8 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  transition={{ type: 'spring', stiffness: 320, damping: 18 }}
-                  className="font-display absolute -top-2 left-1/2 -translate-x-1/2 rounded-full border border-[#f2d572] bg-gradient-to-r from-[#740001] via-[#a31215] to-[#740001] px-4 py-0.5 text-sm font-bold tracking-[0.2em] text-[#fff6cf] uppercase shadow-lg"
-                >
-                  SIUUU!
-                </motion.span>
-              )}
-            </motion.div>
-          </div>
-
-          {/* Character Nameplate + Signature Badge */}
-          <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-1 font-display text-xs font-bold tracking-[0.16em] uppercase ${guest.badgeClass}`}
-            >
-              <GuestIcon id={guest.id} />
-              {guest.name}
-            </span>
-
-            {guest.id === 'snape' && showWish && (
-              <motion.span
-                initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 1.5, rotate: -10 }}
-                animate={{ opacity: 1, scale: 1, rotate: -4 }}
-                transition={{ delay: 0.45, type: 'spring', stiffness: 280, damping: 18 }}
-                className="rounded-md border border-[#84d9a2]/80 bg-[#0d2416] px-2.5 py-0.5 font-display text-[10px] font-bold tracking-[0.14em] text-[#84d9a2] uppercase"
-              >
-                +100 Points to Kaviya
-              </motion.span>
-            )}
-
-            {guest.id === 'ajith' && showWish && (
-              <motion.span
-                initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.35, duration: 0.38 }}
-                className="rounded-full border border-[#d4af37]/65 bg-[#0f172a] px-3 py-0.5 font-display text-[10px] font-bold tracking-[0.18em] text-[#f2d572] uppercase"
-              >
-                Live &amp; Let Live
-              </motion.span>
-            )}
-          </div>
-
-          {/* Wish Speech Bubble (page-turn 3D lift + subtle curled-corner glow) */}
-          <motion.div
-            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 12, rotateY: -12 }}
-            animate={showWish ? { opacity: 1, y: 0, rotateY: 0 } : { opacity: 0, y: 12, rotateY: -12 }}
-            transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
-            style={{ transformStyle: 'preserve-3d' }}
-            className={`relative mt-4 w-full rounded-2xl border-2 px-5 py-4 text-left sm:px-7 sm:py-5 ${guest.bubbleClass}`}
-          >
-            <div
-              aria-hidden="true"
-              className={`absolute -top-2.5 left-1/2 h-4 w-4 -translate-x-1/2 rotate-45 border-t-2 border-l-2 ${guest.tailBgClass}`}
-            />
-            <p className={`font-display text-[11px] font-bold tracking-[0.18em] uppercase ${guest.labelClass}`}>
-              {guest.label}
-            </p>
-            <p className={`font-body mt-2 text-lg leading-relaxed sm:text-xl ${guest.textClass}`}>
-              <FastTypewriter
-                text={guest.message}
-                active={showWish}
-                runKey={runKey}
-                cursorColorClass={guest.cursorClass}
-              />
-            </p>
-          </motion.div>
-
-          {/* Replay This Guest Button */}
-          <button
-            type="button"
-            onClick={handleReplay}
-            className="mt-4 inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-[#d4af37]/45 bg-[#131823]/88 px-5 py-2 font-display text-[11px] font-bold tracking-[0.14em] text-[#f2d572] uppercase focus-visible:outline-2 focus-visible:outline-[#f2d572] md:hover:border-[#f2d572]"
-          >
-            <RotateCcw className="h-3 w-3" />
-            <span>Replay Entry</span>
-          </button>
-        </motion.div>
+          <GuestStageItem
+            key={`${guest.id}-${replayCount}`}
+            guest={guest}
+            replayCount={replayCount}
+            shouldReduceMotion={shouldReduceMotion}
+            onWishReady={() => setWishReady(true)}
+            onReplay={handleReplay}
+          />
         )}
       </AnimatePresence>
 
