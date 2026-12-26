@@ -43,6 +43,7 @@ function formatTime(sec: number): string {
 }
 
 const WAVE_BARS = [14, 24, 18, 32, 22, 36, 20, 28, 16, 30, 24, 18, 28, 14];
+const connectedAudioNodes = new WeakMap<HTMLAudioElement, { ctx: AudioContext; analyser: AnalyserNode }>();
 
 export const LastWishAudioSection: React.FC<LastWishAudioSectionProps> = ({
   onVoiceStart,
@@ -50,6 +51,7 @@ export const LastWishAudioSection: React.FC<LastWishAudioSectionProps> = ({
   quizTags = [],
 }) => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const barRefs = useRef<Array<HTMLSpanElement | null>>([]);
   const onVoiceStartRef = useRef(onVoiceStart);
   const onVoiceStopRef = useRef(onVoiceStop);
   const burstSeqRef = useRef(0);
@@ -118,6 +120,62 @@ export const LastWishAudioSection: React.FC<LastWishAudioSectionProps> = ({
       magicalAudio.playSnapeNote();
     }
   };
+
+  // Safe Web Audio AnalyserNode pulse driving waveform bars while voice plays (fallback-safe)
+  useEffect(() => {
+    if (!isPlaying || shouldReduceMotion) return;
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    let analyser: AnalyserNode | null = null;
+    try {
+      const existing = connectedAudioNodes.get(audio);
+      if (existing) {
+        analyser = existing.analyser;
+        if (existing.ctx.state === 'suspended') {
+          void existing.ctx.resume().catch(() => {});
+        }
+      } else {
+        const AudioCtx =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+        if (AudioCtx) {
+          const ctx = new AudioCtx();
+          const src = ctx.createMediaElementSource(audio);
+          const node = ctx.createAnalyser();
+          node.fftSize = 64;
+          src.connect(node);
+          node.connect(ctx.destination);
+          connectedAudioNodes.set(audio, { ctx, analyser: node });
+          analyser = node;
+        }
+      }
+    } catch {
+      analyser = null;
+    }
+
+    const bins = analyser ? new Uint8Array(analyser.frequencyBinCount) : null;
+    let rafId = 0;
+
+    const tick = (now: number) => {
+      if (analyser && bins) {
+        analyser.getByteFrequencyData(bins);
+      }
+      barRefs.current.forEach((bar, i) => {
+        if (!bar) return;
+        const val = bins
+          ? bins[i % bins.length] / 255
+          : 0.35 + 0.55 * Math.abs(Math.sin(now * 0.006 + i * 0.55));
+        const scale = 0.32 + val * 0.95;
+        bar.style.transform = `scaleY(${scale.toFixed(2)})`;
+        bar.style.opacity = (0.5 + val * 0.5).toFixed(2);
+      });
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [isPlaying, shouldReduceMotion]);
 
   const handleTogglePlay = async () => {
     const audio = audioRef.current;
@@ -382,30 +440,24 @@ export const LastWishAudioSection: React.FC<LastWishAudioSectionProps> = ({
                   {LAST_WISH_AUDIO.personalLetter.voiceLeadIn}
                 </p>
 
-                {/* Animated Golden Waveform Visualizer */}
+                {/* Audio-Reactive Golden Waveform Visualizer (AnalyserNode with safe fallback) */}
                 <div
                   aria-hidden="true"
                   className="mt-4 flex h-12 items-center justify-center gap-1.5"
                 >
                   {WAVE_BARS.map((baseH, idx) => (
-                    <motion.span
+                    <span
                       key={idx}
-                      animate={
-                        isPlaying && !shouldReduceMotion
-                          ? {
-                              scaleY: [0.35, 1.15, 0.5, 1, 0.4],
-                              opacity: [0.65, 1, 0.75, 1, 0.65],
-                            }
-                          : { scaleY: 0.42, opacity: 0.45 }
-                      }
-                      transition={{
-                        duration: 0.9 + (idx % 4) * 0.16,
-                        delay: idx * 0.05,
-                        repeat: isPlaying ? Infinity : 0,
-                        ease: 'easeInOut',
+                      ref={(el) => {
+                        barRefs.current[idx] = el;
                       }}
-                      style={{ height: `${baseH}px`, transformOrigin: 'center' }}
-                      className="w-1.5 rounded-full bg-gradient-to-t from-[#d4af37] to-[#fff2ba]"
+                      style={{
+                        height: `${baseH}px`,
+                        transformOrigin: 'center',
+                        transform: 'scaleY(0.42)',
+                        opacity: 0.45,
+                      }}
+                      className="w-1.5 rounded-full bg-gradient-to-t from-[#d4af37] to-[#fff2ba] transition-[transform,opacity] duration-100"
                     />
                   ))}
                 </div>

@@ -361,12 +361,37 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
         {isTamilStep ? (
           <motion.div
             key="tamil-birthday-note"
-            initial={{ opacity: 0, y: 18, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -14 }}
-            transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+            initial={
+              shouldReduceMotion
+                ? { opacity: 0 }
+                : { opacity: 0, rotateY: -22, y: 18, scale: 0.95 }
+            }
+            animate={{ opacity: 1, rotateY: 0, y: 0, scale: 1 }}
+            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, rotateY: 18, y: -14 }}
+            transition={{ duration: 0.56, ease: [0.16, 1, 0.3, 1] }}
+            style={{ transformStyle: 'preserve-3d' }}
             className="parchment-surface relative mx-auto my-6 w-full max-w-xl rounded-3xl border-2 border-[#d4af37]/85 px-6 py-8 text-center shadow-[0_22px_55px_rgba(0,0,0,0.65)] sm:px-10 sm:py-10"
           >
+            {/* Subtle curled-corner highlight */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 right-0 h-10 w-10 rounded-tr-3xl"
+              style={{
+                background:
+                  'linear-gradient(225deg, rgba(176, 134, 67, 0.28) 0%, transparent 58%)',
+              }}
+            />
+
+            {/* Animated crimson wax-stamp seal slamming in softly on the Tamil Decree card */}
+            <motion.div
+              aria-hidden="true"
+              initial={shouldReduceMotion ? { opacity: 1 } : { scale: 1.85, rotate: -18, opacity: 0 }}
+              animate={{ scale: 1, rotate: -6, opacity: 0.92 }}
+              transition={{ delay: 0.55, type: 'spring', stiffness: 180, damping: 14 }}
+              className="absolute right-4 bottom-4 flex h-11 w-11 items-center justify-center rounded-full border border-[#d4af37]/75 bg-gradient-to-br from-[#a81c1e] to-[#520001] font-display text-sm font-bold text-[#f4e8c1] shadow-md sm:right-6 sm:bottom-6 sm:h-12 sm:w-12"
+            >
+              K
+            </motion.div>
             <div className="pointer-events-none absolute inset-3 rounded-2xl border border-[#740001]/20" />
 
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#740001]/35 bg-[#740001]/10 px-4 py-1 text-xs font-bold tracking-[0.14em] text-[#740001] uppercase">
@@ -507,7 +532,7 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
                 )
               )}
 
-              {/* SIGNATURE ENTRANCE: Harry Wand Spark + Expanding Shockwave Ring */}
+              {/* SIGNATURE ENTRANCE: Harry Red-Gold Spark Aura + Wand Shockwave Ring */}
               {guest.wandSpark && showWish && (
                 <div
                   aria-hidden="true"
@@ -515,13 +540,33 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
                   className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2"
                 >
                   {!shouldReduceMotion && (
-                    <motion.span
-                      key={`harry-ring-${runKey}`}
-                      initial={{ scale: 0.3, opacity: 0.95 }}
-                      animate={{ scale: 3.1, opacity: 0 }}
-                      transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-                      className="absolute inset-0 m-auto h-8 w-8 rounded-full border-2 border-[#fff0aa]"
-                    />
+                    <>
+                      <motion.span
+                        key={`harry-ring-${runKey}`}
+                        initial={{ scale: 0.3, opacity: 0.95 }}
+                        animate={{ scale: 3.1, opacity: 0 }}
+                        transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+                        className="absolute inset-0 m-auto h-8 w-8 rounded-full border-2 border-[#fff0aa]"
+                      />
+                      {[0, 1, 2, 3, 4, 5].map((sp) => {
+                        const a = (sp / 6) * Math.PI * 2;
+                        return (
+                          <motion.span
+                            key={`hr-spark-${sp}`}
+                            initial={{ x: 0, y: 0, opacity: 1, scale: 0.6 }}
+                            animate={{
+                              x: Math.cos(a) * 44,
+                              y: Math.sin(a) * 44,
+                              opacity: 0,
+                              scale: 0.2,
+                            }}
+                            transition={{ duration: 0.72, delay: 0.05 + sp * 0.03, ease: [0.16, 1, 0.3, 1] }}
+                            className="absolute inset-0 m-auto h-2 w-2 rounded-full"
+                            style={{ backgroundColor: sp % 2 === 0 ? '#f2d572' : '#d62828' }}
+                          />
+                        );
+                      })}
+                    </>
                   )}
                   <div className="relative flex h-11 w-11 items-center justify-center">
                     <span
@@ -583,11 +628,12 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
             )}
           </div>
 
-          {/* Wish Speech Bubble */}
+          {/* Wish Speech Bubble (page-turn 3D lift + subtle curled-corner glow) */}
           <motion.div
-            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
-            animate={showWish ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-            transition={{ duration: 0.34 }}
+            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 12, rotateY: -12 }}
+            animate={showWish ? { opacity: 1, y: 0, rotateY: 0 } : { opacity: 0, y: 12, rotateY: -12 }}
+            transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+            style={{ transformStyle: 'preserve-3d' }}
             className={`relative mt-4 w-full rounded-2xl border-2 px-5 py-4 text-left sm:px-7 sm:py-5 ${guest.bubbleClass}`}
           >
             <div

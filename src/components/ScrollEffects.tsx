@@ -353,7 +353,7 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
       style={shouldReduceMotion ? undefined : { x: springX, y: springY }}
       whileHover={shouldReduceMotion ? undefined : { scale: 1.04 }}
       whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
-      className={className}
+      className={`btn-gold-shine focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f2d572] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b0e14] ${className}`}
     >
       {children}
     </motion.button>

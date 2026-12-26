@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { useReducedMotion } from 'framer-motion';
+import { rafHub } from '../utils/rafHub';
 
 interface SparkParticle {
   x: number;
@@ -12,32 +13,38 @@ interface SparkParticle {
   gold: boolean;
 }
 
-const MAX_SPARKS = 85;
+interface TapRipple {
+  x: number;
+  y: number;
+  life: number;
+  maxLife: number;
+}
+
+const MAX_SPARKS_DESKTOP = 80;
+const MAX_SPARKS_MOBILE = 36;
 
 export const WandCursor: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
-    if (shouldReduceMotion) return;
-    if (typeof window === 'undefined') return;
-
-    const isFinePointer = window.matchMedia('(pointer: fine)').matches;
-    if (!isFinePointer) return;
-
+    if (shouldReduceMotion || typeof window === 'undefined') return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    const isFinePointer = window.matchMedia('(pointer: fine)').matches;
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let isMobile = width < 768;
+    let dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 2);
 
     const resize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      isMobile = width < 768;
+      dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 2);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       canvas.style.width = `${width}px`;
@@ -48,6 +55,7 @@ export const WandCursor: React.FC = () => {
     resize();
 
     const sparks: SparkParticle[] = [];
+    const ripples: TapRipple[] = [];
     let pointerX = -100;
     let pointerY = -100;
     let ringX = -100;
@@ -64,23 +72,15 @@ export const WandCursor: React.FC = () => {
       size: number,
       maxLife: number,
     ) => {
-      if (sparks.length >= MAX_SPARKS) {
+      const cap = isMobile ? MAX_SPARKS_MOBILE : MAX_SPARKS_DESKTOP;
+      if (sparks.length >= cap) {
         sparks.shift();
       }
-      sparks.push({
-        x,
-        y,
-        vx,
-        vy,
-        size,
-        life: 0,
-        maxLife,
-        gold: Math.random() > 0.25,
-      });
+      sparks.push({ x, y, vx, vy, size, life: 0, maxLife, gold: Math.random() > 0.25 });
     };
 
     const handlePointerMove = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse') return;
+      if (!isFinePointer || e.pointerType !== 'mouse') return;
       const prevX = pointerX;
       const prevY = pointerY;
       pointerX = e.clientX;
@@ -95,7 +95,7 @@ export const WandCursor: React.FC = () => {
       const isInteractive = Boolean(
         target?.closest('button, a, [role="button"], input, textarea, select'),
       );
-      targetRingRadius = isInteractive ? 22 : 14;
+      targetRingRadius = isInteractive ? 24 : 14;
 
       const dist = Math.hypot(pointerX - prevX, pointerY - prevY);
       const count = Math.min(3, Math.max(1, Math.floor(dist / 12)));
@@ -105,62 +105,86 @@ export const WandCursor: React.FC = () => {
           pointerY + (Math.random() - 0.5) * 6,
           (Math.random() - 0.5) * 28,
           12 + Math.random() * 24,
-          1.2 + Math.random() * 2.1,
+          1.2 + Math.random() * 2.0,
           0.35 + Math.random() * 0.35,
         );
       }
     };
 
     const handlePointerDown = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse') return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('button, a, [role="button"]') && navigator.vibrate) {
+        try {
+          navigator.vibrate(8);
+        } catch {
+          // ignore unsupported vibration API
+        }
+      }
+
+      if (e.pointerType === 'touch') {
+        // Mobile tap ripple + compact gold sparks
+        if (ripples.length >= 4) ripples.shift();
+        ripples.push({ x: e.clientX, y: e.clientY, life: 0, maxLife: 0.55 });
+        for (let i = 0; i < 6; i++) {
+          const angle = (i / 6) * Math.PI * 2;
+          pushSpark(
+            e.clientX,
+            e.clientY,
+            Math.cos(angle) * 55,
+            Math.sin(angle) * 55,
+            1.6,
+            0.38,
+          );
+        }
+        return;
+      }
+
       targetRingRadius = 28;
-      const burstCount = 16;
+      const burstCount = 14;
       for (let i = 0; i < burstCount; i++) {
         const angle = (i / burstCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.3;
-        const speed = 60 + Math.random() * 110;
+        const speed = 60 + Math.random() * 105;
         pushSpark(
           e.clientX,
           e.clientY,
           Math.cos(angle) * speed,
           Math.sin(angle) * speed,
-          1.6 + Math.random() * 2.2,
-          0.42 + Math.random() * 0.35,
+          1.5 + Math.random() * 2.1,
+          0.4 + Math.random() * 0.34,
         );
       }
     };
 
     const handlePointerUp = () => {
-      targetRingRadius = 15;
+      targetRingRadius = 14;
     };
 
     const handlePointerLeave = () => {
       pointerActive = false;
     };
 
-    let rafId = 0;
-    let lastTime = performance.now();
-    let isPaused = document.hidden;
-
-    const handleVisibility = () => {
-      if (document.hidden) {
-        isPaused = true;
-        if (rafId) cancelAnimationFrame(rafId);
-        rafId = 0;
-      } else {
-        isPaused = false;
-        lastTime = performance.now();
-        rafId = requestAnimationFrame(tick);
-      }
-    };
-
-    const tick = (now: number) => {
-      if (isPaused) return;
-      const dt = Math.min((now - lastTime) / 1000, 0.05);
-      lastTime = now;
+    const unsubscribe = rafHub.subscribe((_now, dt) => {
+      if (sparks.length === 0 && ripples.length === 0 && !pointerActive) return;
 
       ctx.clearRect(0, 0, width, height);
 
-      // Update & draw sparks
+      // Mobile tap ripples
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const rp = ripples[i];
+        rp.life += dt;
+        if (rp.life >= rp.maxLife) {
+          ripples.splice(i, 1);
+          continue;
+        }
+        const p = rp.life / rp.maxLife;
+        ctx.strokeStyle = `rgba(242, 213, 114, ${(1 - p) * 0.65})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(rp.x, rp.y, 8 + p * 42, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Sparks
       for (let i = sparks.length - 1; i >= 0; i--) {
         const s = sparks[i];
         s.life += dt;
@@ -183,8 +207,8 @@ export const WandCursor: React.FC = () => {
         ctx.fill();
       }
 
-      // Draw soft wand glow ring & core star
-      if (pointerActive) {
+      // Desktop wand glow ring
+      if (pointerActive && isFinePointer) {
         ringX += (pointerX - ringX) * Math.min(1, dt * 16);
         ringY += (pointerY - ringY) * Math.min(1, dt * 16);
         ringRadius += (targetRingRadius - ringRadius) * Math.min(1, dt * 12);
@@ -197,7 +221,7 @@ export const WandCursor: React.FC = () => {
           ringY,
           ringRadius * 1.9,
         );
-        glow.addColorStop(0, 'rgba(242, 213, 114, 0.25)');
+        glow.addColorStop(0, 'rgba(242, 213, 114, 0.24)');
         glow.addColorStop(0.55, 'rgba(212, 175, 55, 0.08)');
         glow.addColorStop(1, 'rgba(212, 175, 55, 0)');
         ctx.fillStyle = glow;
@@ -216,29 +240,21 @@ export const WandCursor: React.FC = () => {
         ctx.arc(pointerX, pointerY, 2.2, 0, Math.PI * 2);
         ctx.fill();
       }
-
-      rafId = requestAnimationFrame(tick);
-    };
+    });
 
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     window.addEventListener('pointerdown', handlePointerDown, { passive: true });
     window.addEventListener('pointerup', handlePointerUp, { passive: true });
     document.addEventListener('mouseleave', handlePointerLeave);
     window.addEventListener('resize', resize);
-    document.addEventListener('visibilitychange', handleVisibility);
-
-    if (!isPaused) {
-      rafId = requestAnimationFrame(tick);
-    }
 
     return () => {
-      if (rafId) cancelAnimationFrame(rafId);
+      unsubscribe();
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('pointerup', handlePointerUp);
       document.removeEventListener('mouseleave', handlePointerLeave);
       window.removeEventListener('resize', resize);
-      document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, [shouldReduceMotion]);
 

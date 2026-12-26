@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { Flame, Sparkles, Cake, Wind, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Flame, Sparkles, Cake, Wind, Mic, ChevronLeft, ChevronRight } from 'lucide-react';
 import { BIRTHDAY_CAKE_CONTENT } from '../data/storyContent';
 import { magicalAudio } from '../utils/magicalAudio';
 import { SparkleConfettiBurst } from './SparkleConfettiBurst';
@@ -18,14 +18,16 @@ interface BirthdayCakeSectionProps {
 
 type CandlePhase = 'idle' | 'casting' | 'lit' | 'blown';
 
-// 5 candles arched naturally along the upper rim of the round pink Hagrid cake
+// 5 candles arched naturally along the upper rim of the round pink Hagrid cake (lights one by one)
 const CAKE_CANDLES = [
   { id: 1, left: '34%', top: '17%', height: 'h-9', delay: 0 },
-  { id: 2, left: '42%', top: '13%', height: 'h-10', delay: 0.08 },
-  { id: 3, left: '50%', top: '11%', height: 'h-11', delay: 0.16 },
-  { id: 4, left: '58%', top: '13%', height: 'h-10', delay: 0.24 },
-  { id: 5, left: '66%', top: '17%', height: 'h-9', delay: 0.32 },
+  { id: 2, left: '42%', top: '13%', height: 'h-10', delay: 0.14 },
+  { id: 3, left: '50%', top: '11%', height: 'h-11', delay: 0.28 },
+  { id: 4, left: '58%', top: '13%', height: 'h-10', delay: 0.42 },
+  { id: 5, left: '66%', top: '17%', height: 'h-9', delay: 0.56 },
 ];
+
+const FLOATING_HB_LETTERS = 'HAPPY BIRTHDAY'.split('');
 
 // 5 glowing sky lanterns released when Kaviya blows out the candles
 const WISH_LANTERNS = [
@@ -43,14 +45,35 @@ export const BirthdayCakeSection: React.FC<BirthdayCakeSectionProps> = ({
 }) => {
   const [phase, setPhase] = useState<CandlePhase>('idle');
   const [burstCount, setBurstCount] = useState(0);
+  const [micStatus, setMicStatus] = useState<'idle' | 'listening' | 'unavailable'>('idle');
   const spellAudioRef = useRef<HTMLAudioElement | null>(null);
   const timersRef = useRef<number[]>([]);
+  const micStreamRef = useRef<MediaStream | null>(null);
+  const micCtxRef = useRef<AudioContext | null>(null);
+  const micRafRef = useRef<number>(0);
   const shouldReduceMotion = useReducedMotion();
+
+  const stopMicListening = () => {
+    if (micRafRef.current) {
+      cancelAnimationFrame(micRafRef.current);
+      micRafRef.current = 0;
+    }
+    if (micStreamRef.current) {
+      micStreamRef.current.getTracks().forEach((t) => t.stop());
+      micStreamRef.current = null;
+    }
+    if (micCtxRef.current) {
+      void micCtxRef.current.close().catch(() => {});
+      micCtxRef.current = null;
+    }
+    setMicStatus((s) => (s === 'listening' ? 'idle' : s));
+  };
 
   useEffect(() => {
     return () => {
       timersRef.current.forEach((id) => window.clearTimeout(id));
       timersRef.current = [];
+      stopMicListening();
     };
   }, []);
 
@@ -115,8 +138,66 @@ export const BirthdayCakeSection: React.FC<BirthdayCakeSectionProps> = ({
 
   const handleBlowCandles = () => {
     clearTimers();
+    stopMicListening();
     setPhase('blown');
+    setBurstCount((c) => c + 1);
     magicalAudio.playCardFlip();
+  };
+
+  const handleEnableMicBlow = async () => {
+    if (micStatus === 'listening') {
+      stopMicListening();
+      return;
+    }
+    if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
+      setMicStatus('unavailable');
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtx) {
+        stream.getTracks().forEach((t) => t.stop());
+        setMicStatus('unavailable');
+        return;
+      }
+      const ctx = new AudioCtx();
+      const source = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 256;
+      source.connect(analyser);
+
+      micStreamRef.current = stream;
+      micCtxRef.current = ctx;
+      setMicStatus('listening');
+
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      let loudFrames = 0;
+
+      const checkVolume = () => {
+        if (!micStreamRef.current) return;
+        analyser.getByteFrequencyData(data);
+        let sum = 0;
+        for (let i = 0; i < data.length; i++) sum += data[i];
+        const avg = sum / data.length;
+        if (avg > 48) {
+          loudFrames += 1;
+          if (loudFrames >= 4) {
+            handleBlowCandles();
+            return;
+          }
+        } else {
+          loudFrames = Math.max(0, loudFrames - 1);
+        }
+        micRafRef.current = requestAnimationFrame(checkVolume);
+      };
+
+      micRafRef.current = requestAnimationFrame(checkVolume);
+    } catch {
+      setMicStatus('unavailable');
+    }
   };
 
   const isLit = phase === 'lit';
@@ -425,7 +506,33 @@ export const BirthdayCakeSection: React.FC<BirthdayCakeSectionProps> = ({
             </AnimatePresence>
           </div>
 
-          {/* Action Buttons: Light with Wand Fire OR Blow Out Candles */}
+          {/* Floating "HAPPY BIRTHDAY" letters + Wish Lanterns on Blow */}
+          <AnimatePresence>
+            {isBlown && !shouldReduceMotion && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none fixed inset-x-0 top-1/4 z-30 flex justify-center gap-1 px-2 sm:gap-2"
+              >
+                {FLOATING_HB_LETTERS.map((ch, idx) => (
+                  <motion.span
+                    key={`${ch}-${idx}`}
+                    initial={{ y: 50, opacity: 0, scale: 0.7 }}
+                    animate={{ y: -90, opacity: [0, 1, 1, 0], scale: [0.75, 1.15, 1] }}
+                    transition={{
+                      duration: 3.4,
+                      delay: idx * 0.055,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                    className="font-display text-xl font-bold text-[#f2d572] sm:text-3xl"
+                  >
+                    {ch === ' ' ? '\u00A0' : ch}
+                  </motion.span>
+                ))}
+              </div>
+            )}
+          </AnimatePresence>
+
+          {/* Action Buttons: Light with Wand Fire OR Blow Out Candles (Click or Mic!) */}
           <div className="relative z-10 mt-5 flex flex-wrap items-center justify-center gap-3">
             {isLit ? (
               <>
@@ -436,6 +543,20 @@ export const BirthdayCakeSection: React.FC<BirthdayCakeSectionProps> = ({
                   <Wind className="h-4 w-4 text-[#f2d572]" />
                   <span>{BIRTHDAY_CAKE_CONTENT.buttonBlow}</span>
                 </MagneticButton>
+                <button
+                  type="button"
+                  onClick={handleEnableMicBlow}
+                  className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-3 font-display text-xs font-semibold tracking-[0.14em] uppercase transition-colors ${
+                    micStatus === 'listening'
+                      ? 'border-[#84d9a2] bg-[#1a472a]/70 text-[#d8ffe4]'
+                      : 'border-[#d4af37]/50 bg-[#131823]/90 text-[#f2d572] hover:border-[#f2d572]'
+                  }`}
+                >
+                  <Mic className="h-3.5 w-3.5" />
+                  <span>
+                    {micStatus === 'listening' ? 'Blow Now!' : 'Use Mic to Blow'}
+                  </span>
+                </button>
                 <MagneticButton
                   onClick={handleCastWandFire}
                   className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#d4af37]/50 bg-[#131823]/90 px-5 py-3 font-display text-xs font-semibold tracking-[0.14em] text-[#f2d572] uppercase transition-colors hover:border-[#f2d572]"
@@ -443,6 +564,11 @@ export const BirthdayCakeSection: React.FC<BirthdayCakeSectionProps> = ({
                   <Sparkles className="h-3.5 w-3.5" />
                   <span>{BIRTHDAY_CAKE_CONTENT.buttonRelight}</span>
                 </MagneticButton>
+                {micStatus === 'unavailable' && (
+                  <p className="w-full text-xs italic text-[#f4e8c1]/70">
+                    Microphone permission unavailable — tap &ldquo;{BIRTHDAY_CAKE_CONTENT.buttonBlow}&rdquo; above instead!
+                  </p>
+                )}
               </>
             ) : (
               <MagneticButton

@@ -1,7 +1,10 @@
 import React from 'react';
 import { LivingSkyCanvas } from './LivingSkyCanvas';
 
-export const MagicalAtmosphere: React.FC<{ dimmed?: boolean }> = ({ dimmed = false }) => {
+export const MagicalAtmosphere: React.FC<{ dimmed?: boolean; lumosBoost?: boolean }> = ({
+  dimmed = false,
+  lumosBoost = false,
+}) => {
   return (
     <div
       aria-hidden="true"
@@ -18,7 +21,7 @@ export const MagicalAtmosphere: React.FC<{ dimmed?: boolean }> = ({ dimmed = fal
       />
 
       {/* 60fps Canvas Living Sky: parallax stars, shooting stars, fog, embers & lightning */}
-      <LivingSkyCanvas brightenStars={dimmed} />
+      <LivingSkyCanvas brightenStars={dimmed} lumosBoost={lumosBoost} />
     </div>
   );
 };

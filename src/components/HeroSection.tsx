@@ -1,5 +1,5 @@
-import React, { useRef } from 'react';
-import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
+import React, { useEffect, useRef } from 'react';
+import { motion, useScroll, useTransform, useMotionValue, useSpring, useReducedMotion } from 'framer-motion';
 import { Sparkles, ChevronRight, MapPin, ShieldCheck, Cake, Headphones } from 'lucide-react';
 import { HERO_CONTENT, EXPERIENCE_DISCLAIMERS } from '../data/storyContent';
 import { FloatingCandle } from './MagicalAtmosphere';
@@ -51,6 +51,39 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   const textParallaxY = useTransform(scrollYProgress, [0, 1], [0, 60]);
   const textOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.25]);
 
+  // Subtle mouse (desktop) + gyroscope (mobile) parallax shift on floating candles
+  const tiltX = useMotionValue(0);
+  const tiltY = useMotionValue(0);
+  const smoothTiltX = useSpring(tiltX, { stiffness: 120, damping: 14 });
+  const smoothTiltY = useSpring(tiltY, { stiffness: 120, damping: 14 });
+
+  useEffect(() => {
+    if (shouldReduceMotion || typeof window === 'undefined') return;
+
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      const nx = e.clientX / Math.max(window.innerWidth, 1) - 0.5;
+      const ny = e.clientY / Math.max(window.innerHeight, 1) - 0.5;
+      tiltX.set(nx * -22);
+      tiltY.set(ny * -14);
+    };
+
+    const onOrient = (e: DeviceOrientationEvent) => {
+      if (e.gamma === null || e.beta === null) return;
+      const gx = Math.max(-25, Math.min(25, e.gamma)) / 25;
+      const gy = Math.max(-25, Math.min(25, e.beta - 45)) / 25;
+      tiltX.set(gx * -16);
+      tiltY.set(gy * -12);
+    };
+
+    window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('deviceorientation', onOrient, { passive: true });
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('deviceorientation', onOrient);
+    };
+  }, [shouldReduceMotion, tiltX, tiltY]);
+
   const badges = [
     { icon: Cake, iconClass: 'text-[#f2d572]', pillClass: 'border-[#d4af37]/30 bg-[#131823]/85', text: HERO_CONTENT.badgeLeft, floatDelay: 0 },
     { icon: ShieldCheck, iconClass: 'text-[#d4af37]', pillClass: 'border-[#d4af37]/30 bg-[#131823]/85', text: HERO_CONTENT.badgeMiddle, floatDelay: 0.5 },
@@ -71,9 +104,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       {/* Secret Interactive Golden Snitch Easter Egg */}
       <GoldenSnitchEasterEgg />
 
-      {/* Top Great Hall Candle Ceiling with Parallax */}
+      {/* Top Great Hall Candle Ceiling with Scroll + Mouse/Gyro Parallax */}
       <motion.div
-        style={shouldReduceMotion ? undefined : { y: candlesSlowY }}
+        style={
+          shouldReduceMotion ? undefined : { y: candlesSlowY, x: smoothTiltX }
+        }
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-6 mx-auto flex max-w-6xl justify-around px-4 opacity-90"
       >
@@ -84,9 +119,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         <FloatingCandle height={72} delay={0.4} duration={5.3} />
       </motion.div>
 
-      {/* Secondary lower candle accent with faster parallax */}
+      {/* Secondary lower candle accent with faster parallax + gyro tilt */}
       <motion.div
-        style={shouldReduceMotion ? undefined : { y: candlesFastY }}
+        style={
+          shouldReduceMotion ? undefined : { y: candlesFastY, x: smoothTiltY }
+        }
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 bottom-20 mx-auto hidden max-w-5xl justify-between px-10 opacity-70 lg:flex"
       >
@@ -122,15 +159,32 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           <span>{HERO_CONTENT.eyebrow}</span>
         </motion.div>
 
-        {/* Letter-by-letter Hero Headline with Glow Pulse */}
-        <div className="relative">
+        {/* Letter-by-letter Hero Headline with Pure Gradient Glow Pulse & Shimmer */}
+        <div className="relative overflow-hidden px-2">
           {!shouldReduceMotion && (
-            <motion.div
-              aria-hidden="true"
-              animate={{ opacity: [0.18, 0.42, 0.18], scale: [0.96, 1.04, 0.96] }}
-              transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut' }}
-              className="pointer-events-none absolute -inset-x-6 -inset-y-4 rounded-full bg-[#d4af37]/15 blur-2xl"
-            />
+            <>
+              <motion.div
+                aria-hidden="true"
+                animate={{ opacity: [0.22, 0.45, 0.22], scale: [0.96, 1.04, 0.96] }}
+                transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut' }}
+                className="pointer-events-none absolute -inset-x-6 -inset-y-4 rounded-full"
+                style={{
+                  background:
+                    'radial-gradient(ellipse at center, rgba(212, 175, 55, 0.28) 0%, transparent 72%)',
+                }}
+              />
+              {/* Moving gold shimmer band sweeping across headline area */}
+              <motion.div
+                aria-hidden="true"
+                animate={{ x: ['-120%', '140%'] }}
+                transition={{ duration: 4.8, repeat: Infinity, repeatDelay: 2.2, ease: 'easeInOut' }}
+                className="pointer-events-none absolute inset-y-0 w-1/3 -skew-x-18"
+                style={{
+                  background:
+                    'linear-gradient(90deg, transparent 0%, rgba(255, 245, 200, 0.16) 50%, transparent 100%)',
+                }}
+              />
+            </>
           )}
           <AnimatedLetterHeading
             text={HERO_CONTENT.headline}

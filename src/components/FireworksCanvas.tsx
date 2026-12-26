@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { useReducedMotion } from 'framer-motion';
+import { rafHub } from '../utils/rafHub';
 
 interface FireworksCanvasProps {
   active: boolean;
@@ -12,6 +13,7 @@ interface FireworkRocket {
   vy: number;
   targetY: number;
   hueColor: string;
+  isTextBurst: boolean;
 }
 
 interface FireworkSpark {
@@ -23,10 +25,37 @@ interface FireworkSpark {
   size: number;
   life: number;
   maxLife: number;
+  isTextSpark?: boolean;
 }
 
 const PALETTE = ['#f2d572', '#d4af37', '#f4e8c1', '#c73a3b', '#52b788'];
-const MAX_SPARKS = 160;
+const MAX_SPARKS_DESKTOP = 240;
+const MAX_SPARKS_MOBILE = 90;
+
+/** Samples pixel coordinates of bold "KAVIYA" text on an offscreen canvas for particle-text fireworks */
+function sampleWordPoints(word: string, fontSize: number, step: number): Array<{ dx: number; dy: number }> {
+  const off = document.createElement('canvas');
+  off.width = Math.ceil(fontSize * word.length * 0.95);
+  off.height = Math.ceil(fontSize * 1.45);
+  const octx = off.getContext('2d');
+  if (!octx) return [];
+  octx.fillStyle = '#ffffff';
+  octx.font = `700 ${fontSize}px Cinzel, Georgia, serif`;
+  octx.textAlign = 'center';
+  octx.textBaseline = 'middle';
+  octx.fillText(word, off.width / 2, off.height / 2);
+
+  const img = octx.getImageData(0, 0, off.width, off.height).data;
+  const pts: Array<{ dx: number; dy: number }> = [];
+  for (let y = 0; y < off.height; y += step) {
+    for (let x = 0; x < off.width; x += step) {
+      if (img[(y * off.width + x) * 4 + 3] > 140) {
+        pts.push({ dx: x - off.width / 2, dy: y - off.height / 2 });
+      }
+    }
+  }
+  return pts;
+}
 
 export const FireworksCanvas: React.FC<FireworksCanvasProps> = ({ active }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -38,7 +67,7 @@ export const FireworksCanvas: React.FC<FireworksCanvasProps> = ({ active }) => {
   }, [active]);
 
   useEffect(() => {
-    if (shouldReduceMotion) return;
+    if (shouldReduceMotion || typeof window === 'undefined') return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -48,6 +77,7 @@ export const FireworksCanvas: React.FC<FireworksCanvasProps> = ({ active }) => {
     let height = window.innerHeight;
     let isMobile = width < 768;
     let dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 2);
+    let kaviyaPts = sampleWordPoints('KAVIYA', isMobile ? 38 : 62, isMobile ? 5 : 4);
 
     const resize = () => {
       width = window.innerWidth;
@@ -59,6 +89,7 @@ export const FireworksCanvas: React.FC<FireworksCanvasProps> = ({ active }) => {
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      kaviyaPts = sampleWordPoints('KAVIYA', isMobile ? 38 : 62, isMobile ? 5 : 4);
     };
 
     resize();
@@ -66,79 +97,79 @@ export const FireworksCanvas: React.FC<FireworksCanvasProps> = ({ active }) => {
     const rockets: FireworkRocket[] = [];
     const sparks: FireworkSpark[] = [];
     let nextLaunchIn = 0.25;
+    let launchCounter = 0;
+    let lastMobileDraw = 0;
 
     const launchRocket = () => {
       if (rockets.length >= (isMobile ? 1 : 3)) return;
-      const x = width * (0.12 + Math.random() * 0.76);
+      launchCounter += 1;
+      const isTextBurst = launchCounter % 3 === 1 && kaviyaPts.length > 0;
+      const x = isTextBurst ? width * 0.5 : width * (0.14 + Math.random() * 0.72);
       rockets.push({
         x,
         y: height * 0.85,
-        vx: (Math.random() - 0.5) * 45,
-        vy: -(330 + Math.random() * 140),
-        targetY: height * (0.15 + Math.random() * 0.3),
-        hueColor: PALETTE[Math.floor(Math.random() * PALETTE.length)],
+        vx: isTextBurst ? 0 : (Math.random() - 0.5) * 45,
+        vy: -(330 + Math.random() * 120),
+        targetY: isTextBurst ? height * 0.26 : height * (0.15 + Math.random() * 0.28),
+        hueColor: isTextBurst ? '#f2d572' : PALETTE[Math.floor(Math.random() * PALETTE.length)],
+        isTextBurst,
       });
     };
 
     const burstRocket = (r: FireworkRocket) => {
-      const count = isMobile ? 16 : 34;
-      const cap = isMobile ? 55 : MAX_SPARKS;
-      for (let i = 0; i < count; i++) {
-        if (sparks.length >= cap) {
-          sparks.shift();
+      const cap = isMobile ? MAX_SPARKS_MOBILE : MAX_SPARKS_DESKTOP;
+
+      if (r.isTextBurst && kaviyaPts.length > 0) {
+        const stride = Math.max(1, Math.ceil(kaviyaPts.length / (isMobile ? 60 : 120)));
+        for (let i = 0; i < kaviyaPts.length; i += stride) {
+          if (sparks.length >= cap) sparks.shift();
+          const pt = kaviyaPts[i];
+          sparks.push({
+            x: r.x + pt.dx,
+            y: r.y + pt.dy,
+            vx: pt.dx * 0.08 + (Math.random() - 0.5) * 6,
+            vy: pt.dy * 0.08 + (Math.random() - 0.5) * 6,
+            color: i % 3 === 0 ? '#fff6d1' : '#f2d572',
+            size: isMobile ? 1.9 : 2.1,
+            life: 0,
+            maxLife: 2.0 + Math.random() * 0.35,
+            isTextSpark: true,
+          });
         }
+        return;
+      }
+
+      const count = isMobile ? 14 : 30;
+      for (let i = 0; i < count; i++) {
+        if (sparks.length >= cap) sparks.shift();
         const angle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.22;
-        const speed = 55 + Math.random() * 145;
+        const speed = 55 + Math.random() * 135;
         sparks.push({
           x: r.x,
           y: r.y,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
           color: Math.random() > 0.2 ? r.hueColor : '#fff7dc',
-          size: 1.5 + Math.random() * 1.9,
+          size: 1.5 + Math.random() * 1.8,
           life: 0,
-          maxLife: 1.0 + Math.random() * 0.55,
+          maxLife: 1.0 + Math.random() * 0.5,
         });
       }
     };
 
-    let rafId = 0;
-    let lastTime = performance.now();
-    let isPaused = document.hidden;
+    const unsubscribe = rafHub.subscribe((now, rawDt) => {
+      if (isMobile && now - lastMobileDraw < 30) return;
+      lastMobileDraw = now;
+      if (!activeRef.current && rockets.length === 0 && sparks.length === 0) return;
 
-    const handleVisibility = () => {
-      if (document.hidden) {
-        isPaused = true;
-        if (rafId) cancelAnimationFrame(rafId);
-        rafId = 0;
-      } else {
-        isPaused = false;
-        lastTime = performance.now();
-        rafId = requestAnimationFrame(tick);
-      }
-    };
-
-    const tick = (now: number) => {
-      if (isPaused) return;
-      if (isMobile && now - lastTime < 30) {
-        rafId = requestAnimationFrame(tick);
-        return;
-      }
-      const dt = Math.min((now - lastTime) / 1000, 0.06);
-      lastTime = now;
-
-      if (!activeRef.current && rockets.length === 0 && sparks.length === 0) {
-        rafId = requestAnimationFrame(tick);
-        return;
-      }
-
+      const dt = Math.min(rawDt, 0.06);
       ctx.clearRect(0, 0, width, height);
 
       if (activeRef.current) {
         nextLaunchIn -= dt;
         if (nextLaunchIn <= 0) {
           launchRocket();
-          nextLaunchIn = (isMobile ? 1.55 : 0.95) + Math.random() * 0.95;
+          nextLaunchIn = (isMobile ? 2.1 : 1.35) + Math.random() * 0.9;
         }
       }
 
@@ -169,33 +200,30 @@ export const FireworksCanvas: React.FC<FireworksCanvasProps> = ({ active }) => {
 
         s.x += s.vx * dt;
         s.y += s.vy * dt;
-        s.vy += 85 * dt; // soft gravity droop
-        s.vx *= 0.975;
-        s.vy *= 0.975;
+        if (s.isTextSpark) {
+          s.vx *= 0.94;
+          s.vy = s.vy * 0.94 + 8 * dt;
+        } else {
+          s.vy += 85 * dt;
+          s.vx *= 0.975;
+          s.vy *= 0.975;
+        }
 
         const alpha = Math.max(0, 1 - s.life / s.maxLife);
-        ctx.globalAlpha = alpha * 0.9;
+        ctx.globalAlpha = alpha * 0.92;
         ctx.fillStyle = s.color;
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.globalAlpha = 1;
-
-      rafId = requestAnimationFrame(tick);
-    };
+    });
 
     window.addEventListener('resize', resize);
-    document.addEventListener('visibilitychange', handleVisibility);
-
-    if (!isPaused) {
-      rafId = requestAnimationFrame(tick);
-    }
 
     return () => {
-      if (rafId) cancelAnimationFrame(rafId);
+      unsubscribe();
       window.removeEventListener('resize', resize);
-      document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, [shouldReduceMotion]);
 

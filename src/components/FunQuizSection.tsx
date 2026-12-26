@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import React, { useRef, useState } from 'react';
+import { motion, AnimatePresence, useMotionValue, useSpring, useTransform, useReducedMotion } from 'framer-motion';
 import {
   Sparkles,
   CheckCircle2,
@@ -9,6 +9,7 @@ import {
 import { FUN_QUIZ_CONTENT, HER_NAME } from '../data/storyContent';
 import { magicalAudio } from '../utils/magicalAudio';
 import { MagneticButton } from './ScrollEffects';
+import { SparkleConfettiBurst } from './SparkleConfettiBurst';
 
 interface FunQuizSectionProps {
   /** Called right after the 3-question vibe check analysis completes, passing her chosen tags */
@@ -22,6 +23,31 @@ export const FunQuizSection: React.FC<FunQuizSectionProps> = ({ onComplete }) =>
   const [selectedByQ, setSelectedByQ] = useState<Record<string, number>>({});
   const [phase, setPhase] = useState<'questions' | 'analyzing' | 'result'>('questions');
   const [nodKey, setNodKey] = useState(0);
+  const [sparkKey, setSparkKey] = useState(0);
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const sx = useSpring(mx, { stiffness: 120, damping: 14 });
+  const sy = useSpring(my, { stiffness: 120, damping: 14 });
+  const rotateY = useTransform(sx, [-0.5, 0.5], [-5, 5]);
+  const rotateX = useTransform(sy, [-0.5, 0.5], [4, -4]);
+  const spotBg = useTransform([sx, sy], ([px, py]) => {
+    const xPct = (Number(px) + 0.5) * 100;
+    const yPct = (Number(py) + 0.5) * 100;
+    return `radial-gradient(circle at ${xPct.toFixed(1)}% ${yPct.toFixed(1)}%, rgba(242, 213, 114, 0.24) 0%, transparent 56%)`;
+  });
+
+  const handleCardPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (shouldReduceMotion || e.pointerType !== 'mouse' || !cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    mx.set((e.clientX - rect.left) / rect.width - 0.5);
+    my.set((e.clientY - rect.top) / rect.height - 0.5);
+  };
+
+  const handleCardPointerLeave = () => {
+    mx.set(0);
+    my.set(0);
+  };
 
   const currentQ = questions[currentIdx];
   const chosenIdx = selectedByQ[currentQ.id];
@@ -54,6 +80,7 @@ export const FunQuizSection: React.FC<FunQuizSectionProps> = ({ onComplete }) =>
   const handleSelect = (optIdx: number) => {
     setSelectedByQ((prev) => ({ ...prev, [currentQ.id]: optIdx }));
     setNodKey((k) => k + 1);
+    setSparkKey((k) => k + 1);
     magicalAudio.playCardFlip();
   };
 
@@ -140,17 +167,67 @@ export const FunQuizSection: React.FC<FunQuizSectionProps> = ({ onComplete }) =>
         </motion.div>
       </div>
 
-      {/* Main Speech-Bubble Parchment Card Directly Beneath the Floating Hat */}
-      <div className="parchment-surface relative mx-auto w-full max-w-xl rounded-3xl border-2 border-[#d4af37]/85 px-5 py-6 sm:px-8 sm:py-8">
-        {/* Upward Speech Bubble Pointer Connecting Card to Floating Sorting Hat */}
-        <div
-          aria-hidden="true"
-          className="absolute -top-2.5 left-1/2 h-5 w-5 -translate-x-1/2 rotate-45 border-t-2 border-l-2 border-[#d4af37]/85 bg-[#f4e8c1]"
-        />
+      {/* Main Speech-Bubble Parchment Card Directly Beneath the Floating Hat (3D tilt + spotlight) */}
+      <div className="perspective-1200 relative mx-auto w-full max-w-xl">
+        <motion.div
+          ref={cardRef}
+          onPointerMove={handleCardPointerMove}
+          onPointerLeave={handleCardPointerLeave}
+          style={
+            shouldReduceMotion ? undefined : { rotateX, rotateY, transformStyle: 'preserve-3d' }
+          }
+          className="parchment-surface relative w-full rounded-3xl border-2 border-[#d4af37]/85 px-5 py-6 sm:px-8 sm:py-8"
+        >
+          {/* Cursor-following subtle gold spotlight */}
+          {!shouldReduceMotion && (
+            <motion.div
+              aria-hidden="true"
+              style={{ background: spotBg }}
+              className="pointer-events-none absolute inset-0 rounded-3xl"
+            />
+          )}
 
-        <h1 id="fun-quiz-heading" className="sr-only">
-          {FUN_QUIZ_CONTENT.title}
-        </h1>
+          {/* Answer Pick Sparkle Burst */}
+          {sparkKey > 0 && (
+            <SparkleConfettiBurst key={sparkKey} active count={12} spread={135} originY="52%" />
+          )}
+
+          {/* Upward Speech Bubble Pointer Connecting Card to Floating Sorting Hat */}
+          <div
+            aria-hidden="true"
+            className="absolute -top-2.5 left-1/2 h-5 w-5 -translate-x-1/2 rotate-45 border-t-2 border-l-2 border-[#d4af37]/85 bg-[#f4e8c1]"
+          />
+
+          <h1 id="fun-quiz-heading" className="sr-only">
+            {FUN_QUIZ_CONTENT.title}
+          </h1>
+
+          {/* Burning Progress Candle (melts down as questions advance 1 -> 3) */}
+          {phase === 'questions' && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute top-4 right-4 hidden flex-col items-center sm:flex"
+            >
+              <svg width="10" height="14" viewBox="0 0 18 26" className="animate-flame -mb-0.5">
+                <path
+                  d="M9 1C9 1 16 10 16 16C16 20.5 12.9 24 9 24C5.1 24 2 20.5 2 16C2 10 9 1 9 1Z"
+                  fill="#ff9e1b"
+                />
+                <path
+                  d="M9 7C9 7 13 13 13 17C13 19.8 11.2 22 9 22C6.8 22 5 19.8 5 17C5 13 9 7 9 7Z"
+                  fill="#fff6cc"
+                />
+              </svg>
+              <div className="flex h-10 w-2.5 items-end overflow-hidden rounded-t-xs rounded-b-xs bg-[#573d27]/15">
+                <motion.div
+                  animate={{ scaleY: 1 - currentIdx * 0.28 }}
+                  transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                  style={{ transformOrigin: 'bottom' }}
+                  className="h-full w-full bg-gradient-to-t from-[#d4af37] to-[#fff5cf]"
+                />
+              </div>
+            </div>
+          )}
 
         <AnimatePresence mode="wait">
           {phase === 'questions' && (
@@ -327,6 +404,7 @@ export const FunQuizSection: React.FC<FunQuizSectionProps> = ({ onComplete }) =>
             </motion.div>
           )}
         </AnimatePresence>
+        </motion.div>
       </div>
     </section>
   );

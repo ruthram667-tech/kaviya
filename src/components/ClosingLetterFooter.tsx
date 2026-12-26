@@ -65,6 +65,24 @@ export const MischiefDismissedOverlay: React.FC<MischiefDismissedOverlayProps> =
           transition={{ duration: 1.15, ease: 'easeInOut' }}
           className="fixed inset-0 z-40 flex flex-col items-center justify-center bg-[#060912]/80 px-4 py-10 backdrop-blur-[2px]"
         >
+          {/* Marauder's Map Footprints Stepping & Dissolving Across the Sky */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-10 flex justify-center gap-6 opacity-55">
+            {[0, 1, 2, 3, 4, 5].map((step) => (
+              <motion.span
+                key={step}
+                initial={{ opacity: 0, scale: 0.6 }}
+                animate={{ opacity: [0, 0.85, 0], scale: [0.7, 1, 0.85] }}
+                transition={{
+                  duration: 2.2,
+                  delay: step * 0.36,
+                  ease: 'easeInOut',
+                }}
+                style={{ transform: step % 2 === 0 ? 'translateY(-8px) rotate(12deg)' : 'translateY(8px) rotate(-12deg)' }}
+                className="h-4 w-2.5 rounded-full bg-[#d4af37]/75"
+              />
+            ))}
+          </div>
+
           {/* Step 1: First "After all this time?" appears in luminous silver serif */}
           <motion.p
             initial={{ opacity: 0, y: 14 }}

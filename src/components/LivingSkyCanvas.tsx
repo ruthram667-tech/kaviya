@@ -1,9 +1,12 @@
 import React, { useEffect, useRef } from 'react';
 import { useReducedMotion } from 'framer-motion';
+import { rafHub } from '../utils/rafHub';
 
 interface LivingSkyCanvasProps {
   /** Brightens stars and calms ambient fog during the "Mischief Managed" finale */
   brightenStars?: boolean;
+  /** Gentle brightness boost when Lumos wand light is turned on */
+  lumosBoost?: boolean;
 }
 
 interface Star {
@@ -50,14 +53,20 @@ interface Ember {
 
 export const LivingSkyCanvas: React.FC<LivingSkyCanvasProps> = ({
   brightenStars = false,
+  lumosBoost = false,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const brightenRef = useRef(brightenStars);
+  const lumosRef = useRef(lumosBoost);
   const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
     brightenRef.current = brightenStars;
   }, [brightenStars]);
+
+  useEffect(() => {
+    lumosRef.current = lumosBoost;
+  }, [lumosBoost]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -193,21 +202,7 @@ export const LivingSkyCanvas: React.FC<LivingSkyCanvasProps> = ({
       initScene();
     };
 
-    let rafId = 0;
-    let lastTime = performance.now();
-    let isPaused = document.hidden;
-
-    const handleVisibility = () => {
-      if (document.hidden) {
-        isPaused = true;
-        if (rafId) cancelAnimationFrame(rafId);
-        rafId = 0;
-      } else {
-        isPaused = false;
-        lastTime = performance.now();
-        rafId = requestAnimationFrame(renderFrame);
-      }
-    };
+    let lastMobileDraw = 0;
 
     const spawnMeteor = () => {
       const startX = width * (0.15 + Math.random() * 0.7);
@@ -224,21 +219,17 @@ export const LivingSkyCanvas: React.FC<LivingSkyCanvasProps> = ({
       });
     };
 
-    const renderFrame = (now: number) => {
-      if (isPaused) return;
-      if (isMobile && now - lastTime < 30) {
-        rafId = requestAnimationFrame(renderFrame);
-        return;
-      }
-      const dt = Math.min((now - lastTime) / 1000, 0.06);
-      lastTime = now;
+    const unsubscribe = rafHub.subscribe((now, rawDt) => {
+      if (isMobile && now - lastMobileDraw < 30) return;
+      lastMobileDraw = now;
+      const dt = Math.min(rawDt, 0.06);
       const t = now / 1000;
 
       // Smooth pointer parallax easing
       mouseX += (targetMouseX - mouseX) * Math.min(1, dt * 4);
       mouseY += (targetMouseY - mouseY) * Math.min(1, dt * 4);
 
-      const targetBoost = brightenRef.current ? 1 : 0;
+      const targetBoost = brightenRef.current ? 1 : lumosRef.current ? 0.45 : 0;
       starBrightnessBoost += (targetBoost - starBrightnessBoost) * Math.min(1, dt * 1.6);
 
       ctx.clearRect(0, 0, width, height);
@@ -396,25 +387,17 @@ export const LivingSkyCanvas: React.FC<LivingSkyCanvasProps> = ({
         ctx.arc(e.x, e.y, e.size, 0, Math.PI * 2);
         ctx.fill();
       }
-
-      rafId = requestAnimationFrame(renderFrame);
-    };
+    });
 
     window.addEventListener('mousemove', handleMouseMove, { passive: true });
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('resize', handleResize);
-    document.addEventListener('visibilitychange', handleVisibility);
-
-    if (!isPaused) {
-      rafId = requestAnimationFrame(renderFrame);
-    }
 
     return () => {
-      if (rafId) cancelAnimationFrame(rafId);
+      unsubscribe();
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleResize);
-      document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, [shouldReduceMotion]);
 

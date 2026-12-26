@@ -97,8 +97,22 @@ export const CinematicHogwartsFlight: React.FC<CinematicHogwartsFlightProps> = (
         }}
       />
 
-      {/* Deep Parallax Plane: Moon, Castle & Glowing Lake Reflection */}
+      {/* Deep Parallax Plane: Moon, Far Mountains, Castle & Glowing Lake Reflection */}
       <div ref={depthLayerRef} className="absolute inset-0 will-change-transform">
+        {/* Far Mountain Range Parallax Layer */}
+        <motion.svg
+          viewBox="0 0 1200 220"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          animate={shouldReduceMotion ? undefined : { y: [0, 12, 0] }}
+          transition={{ duration: activeDuration, repeat: activeRepeat, ease: 'easeInOut' }}
+          className="pointer-events-none absolute inset-x-0 bottom-[26%] h-40 w-full opacity-55"
+        >
+          <path
+            d="M0,220 L0,145 L140,80 L280,152 L430,68 L585,140 L740,58 L910,132 L1065,84 L1200,148 L1200,220 Z"
+            fill="#071326"
+          />
+        </motion.svg>
         {/* Iconic Glowing Cyan-Blue Full Moon Halo (frame_4 & frame_70) */}
         <motion.div
           className="absolute top-[16%] left-1/2 h-48 w-48 -translate-x-1/2 rounded-full sm:h-72 sm:w-72"
@@ -577,6 +591,62 @@ export const CinematicHogwartsFlight: React.FC<CinematicHogwartsFlightProps> = (
           style={{
             background:
               'radial-gradient(circle at 50% 48%, rgba(5, 10, 22, 0.28) 0%, rgba(5, 10, 22, 0.68) 68%, #050a14 100%)',
+          }}
+        />
+      )}
+
+      {/* Drifting Floating Snowy Feathers & Foreground Branch Silhouette (Intro/Cinema) */}
+      {isCinema && !shouldReduceMotion && (
+        <>
+          {[0, 1, 2, 3].map((fIdx) => (
+            <motion.span
+              key={`feather-${fIdx}`}
+              initial={{ x: `${18 + fIdx * 20}vw`, y: '-8vh', opacity: 0, rotate: -20 }}
+              animate={{
+                x: [`${18 + fIdx * 20}vw`, `${12 + fIdx * 20}vw`, `${24 + fIdx * 18}vw`],
+                y: ['-8vh', '46vh', '108vh'],
+                opacity: [0, 0.72, 0],
+                rotate: [-20, 32, -16],
+              }}
+              transition={{
+                duration: 6.2 + fIdx * 0.7,
+                delay: fIdx * 0.9,
+                repeat: isIntro ? 0 : Infinity,
+                ease: 'easeInOut',
+              }}
+              className="pointer-events-none absolute top-0 left-0 h-2 w-6 rounded-full bg-gradient-to-r from-[#fff9ea] to-[#b5e8ff]"
+            />
+          ))}
+
+          {/* Foreground dark framing branches moving softly for depth */}
+          <svg
+            viewBox="0 0 240 160"
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-2 -left-4 h-36 w-52 opacity-70"
+          >
+            <path d="M0 0 L190 42 M40 10 L130 68 M18 32 L92 98" stroke="#030712" strokeWidth="7" strokeLinecap="round" />
+          </svg>
+          <svg
+            viewBox="0 0 240 160"
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-2 -right-4 h-36 w-52 -scale-x-100 opacity-70"
+          >
+            <path d="M0 0 L190 42 M40 10 L130 68 M18 32 L92 98" stroke="#030712" strokeWidth="7" strokeLinecap="round" />
+          </svg>
+        </>
+      )}
+
+      {/* Final Light Bloom Right as Owl Arrives & Settles at Hogwarts (Intro mode) */}
+      {isIntro && !shouldReduceMotion && (
+        <motion.div
+          aria-hidden="true"
+          initial={{ opacity: 0, scale: 0.75 }}
+          animate={{ opacity: [0, 0, 0.72, 0.2], scale: [0.75, 0.9, 1.5, 2.2] }}
+          transition={{ duration: INTRO_DURATION, times: [0, 0.74, 0.91, 1], ease: [0.16, 1, 0.3, 1] }}
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 34%, rgba(212, 248, 255, 0.78) 0%, rgba(242, 213, 114, 0.32) 34%, transparent 68%)',
           }}
         />
       )}

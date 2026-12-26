@@ -1,9 +1,12 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Sparkles, ChevronLeft } from 'lucide-react';
 import { magicalAudio } from './utils/magicalAudio';
 import { MagicalAtmosphere } from './components/MagicalAtmosphere';
+import { DeathlyHallowsPreloader } from './components/DeathlyHallowsPreloader';
 import { EnchantedEntrance } from './components/EnchantedEntrance';
+import { EnchantedPageTransition } from './components/EnchantedPageTransition';
+import { LumosNoxAndPatronus } from './components/LumosNoxAndPatronus';
 import { FunQuizSection } from './components/FunQuizSection';
 import { HeroSection } from './components/HeroSection';
 import { SpecialBirthdayWishesSection } from './components/SpecialBirthdayWishesSection';
@@ -22,7 +25,7 @@ import {
 } from './components/ScrollEffects';
 import { HER_NAME } from './data/storyContent';
 
-type SiteStage = 'entrance' | 'quiz' | 'owlFlight' | 'story' | 'dismissed';
+type SiteStage = 'preloader' | 'entrance' | 'quiz' | 'owlFlight' | 'story' | 'dismissed';
 type PageId = 'hero' | 'wishes' | 'cake' | 'finale';
 
 const PAGES: Array<{ id: PageId; label: string; shortLabel: string }> = [
@@ -33,11 +36,16 @@ const PAGES: Array<{ id: PageId; label: string; shortLabel: string }> = [
 ];
 
 export function App() {
-  const [stage, setStage] = useState<SiteStage>('entrance');
+  const [stage, setStage] = useState<SiteStage>('preloader');
   const [activePage, setActivePage] = useState<PageId>('hero');
   const [quizTags, setQuizTags] = useState<string[]>([]);
+  const [lumosOn, setLumosOn] = useState(false);
   const shouldReduceMotion = useReducedMotion();
   const navTabRefs = useRef<Partial<Record<PageId, HTMLButtonElement | null>>>({});
+
+  const handlePreloaderDone = useCallback(() => {
+    setStage((prev) => (prev === 'preloader' ? 'entrance' : prev));
+  }, []);
 
   // Non-stop locked-on background music: auto-attempts play and unlocks on very first gesture
   useEffect(() => {
@@ -120,11 +128,24 @@ export function App() {
 
   return (
     <div className="relative min-h-screen w-full overflow-x-clip bg-[#0b0e14] text-[#f4e8c1]">
-      {/* 60fps Canvas Living Sky (stars brighten during Mischief Managed) */}
-      <MagicalAtmosphere dimmed={stage === 'dismissed'} />
+      {/* 60fps Canvas Living Sky (stars brighten during Mischief Managed or Lumos) */}
+      <MagicalAtmosphere dimmed={stage === 'dismissed'} lumosBoost={lumosOn} />
 
-      {/* Wand Cursor Spark Trail & Click Burst (fine pointers only) */}
+      {/* Global Wand Cursor Trail + Mobile Tap Ripple + Optional Haptics */}
       <WandCursor />
+
+      {/* Enchanted Fog & Gold Dust Page Transition Curtain (zero white flash) */}
+      {stage !== 'preloader' && (
+        <EnchantedPageTransition transitionKey={`${stage}-${activePage}`} />
+      )}
+
+      {/* Global Easter Eggs: Lumos/Nox Toggle + Long-Press Patronus Stag */}
+      {stage !== 'preloader' && (
+        <LumosNoxAndPatronus
+          lumosOn={lumosOn}
+          onToggleLumos={() => setLumosOn((v) => !v)}
+        />
+      )}
 
       {/* Top Crimson-to-Gold Scroll Progress Beam */}
       {stage === 'story' && <ScrollProgressBeam />}
@@ -165,11 +186,18 @@ export function App() {
                     }`}
                   >
                     {isCurrent && (
-                      <motion.span
-                        layoutId="active-chapter-pill"
-                        transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-                        className="absolute inset-0 -z-10 rounded-full bg-[#740001] ring-1 ring-[#d4af37]/75"
-                      />
+                      <>
+                        <motion.span
+                          layoutId="active-chapter-pill"
+                          transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+                          className="absolute inset-0 -z-10 rounded-full bg-[#740001] ring-1 ring-[#d4af37]/75"
+                        />
+                        <motion.span
+                          layoutId="active-chapter-underline"
+                          transition={{ type: 'spring', stiffness: 340, damping: 26 }}
+                          className="absolute right-2.5 bottom-0.5 left-2.5 h-[1.5px] rounded-full bg-[#f2d572]"
+                        />
+                      </>
                     )}
                     <span className="hidden sm:inline">{page.label}</span>
                     <span className="sm:hidden">{page.shortLabel}</span>
@@ -191,8 +219,12 @@ export function App() {
         )}
       </AnimatePresence>
 
-      {/* Step 1: Wax Seal Entrance */}
+      {/* Step 0: Deathly Hallows Preloader -> Step 1: Wax Seal Entrance */}
       <AnimatePresence mode="wait">
+        {stage === 'preloader' && (
+          <DeathlyHallowsPreloader key="preloader" onComplete={handlePreloaderDone} />
+        )}
+
         {stage === 'entrance' && (
           <EnchantedEntrance
             key="entrance"
