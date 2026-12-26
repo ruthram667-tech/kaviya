@@ -21,6 +21,8 @@ class MagicalAudioEngine {
   private pausedForVoiceWish = false;
   private listeners = new Set<Listener>();
   private muteListeners = new Set<MuteListener>();
+  private flutterStopTimer: number | null = null;
+  private flutterInterval: number | null = null;
 
   constructor() {
     if (typeof window !== 'undefined') {
@@ -162,6 +164,7 @@ class MagicalAudioEngine {
     this.notifyMuteListeners();
 
     if (this.userMuted) {
+      this.stopWingFlutter();
       if (this.bgm && !this.bgm.paused) {
         this.bgm.pause();
       }
@@ -173,6 +176,126 @@ class MagicalAudioEngine {
       void this.tryPlayBgm();
     }
     return true;
+  }
+
+  /** Probes whether autoplay is already permitted without blocking */
+  public async tryAutoplayProbe(): Promise<boolean> {
+    if (this.userMuted) return true;
+    return this.tryPlayBgm();
+  }
+
+  /** Soft rhythmic air-flutter loop while the Golden Snitch hovers in the loader */
+  public startWingFlutter(): void {
+    if (this.userMuted || this.flutterInterval !== null) return;
+    if (typeof window === 'undefined') return;
+    const pulseFlutter = () => {
+      if (this.userMuted || document.hidden) return;
+      const ctx = this.ensureSfxContext();
+      if (!ctx || !this.masterGain) return;
+      const now = ctx.currentTime;
+      const len = Math.floor(ctx.sampleRate * 0.045);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        ch[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buf;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1150, now);
+      filter.Q.setValueAtTime(1.4, now);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.032, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.044);
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.masterGain);
+      noise.start(now);
+    };
+    pulseFlutter();
+    this.flutterInterval = window.setInterval(pulseFlutter, 155);
+    this.flutterStopTimer = window.setTimeout(() => this.stopWingFlutter(), 6000);
+  }
+
+  public stopWingFlutter(): void {
+    if (this.flutterInterval !== null) {
+      window.clearInterval(this.flutterInterval);
+      this.flutterInterval = null;
+    }
+    if (this.flutterStopTimer !== null) {
+      window.clearTimeout(this.flutterStopTimer);
+      this.flutterStopTimer = null;
+    }
+  }
+
+  /** Magical curved swoosh when the loader Snitch zips away */
+  public playWhoosh(): void {
+    this.stopWingFlutter();
+    if (this.userMuted) return;
+    const ctx = this.ensureSfxContext();
+    if (!ctx || !this.masterGain) return;
+    const now = ctx.currentTime;
+    const len = Math.floor(ctx.sampleRate * 0.55);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      const env = Math.sin((i / len) * Math.PI);
+      ch[i] = (Math.random() * 2 - 1) * env;
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buf;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(360, now);
+    filter.frequency.exponentialRampToValueAtTime(1900, now + 0.25);
+    filter.frequency.exponentialRampToValueAtTime(620, now + 0.54);
+    filter.Q.setValueAtTime(1.6, now);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.18, now + 0.16);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.54);
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.masterGain);
+    noise.start(now);
+    this.playCelestaTone(1174.66, 0.035, 0.55, 0.08);
+  }
+
+  /** Warm low swell accompanying the metallic gold title reveal */
+  public playTitleSwell(): void {
+    if (this.userMuted) return;
+    const ctx = this.ensureSfxContext();
+    if (!ctx || !this.masterGain) return;
+    const now = ctx.currentTime;
+    [130.81, 196.0, 261.63].forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(220, now);
+      filter.frequency.linearRampToValueAtTime(680, now + 1.4);
+      filter.frequency.exponentialRampToValueAtTime(260, now + 2.8);
+      gain.gain.setValueAtTime(0.0005, now);
+      gain.gain.linearRampToValueAtTime(idx === 0 ? 0.055 : 0.032, now + 1.2);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.9);
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.masterGain!);
+      osc.start(now);
+      osc.stop(now + 3.0);
+    });
+  }
+
+  /** Bright bell chime when tapping the floating Golden Snitch */
+  public playSnitchChime(): void {
+    if (this.userMuted) return;
+    this.ensurePlaying();
+    [1046.5, 1318.5, 1567.98, 2093.0].forEach((freq, idx) => {
+      this.playCelestaTone(freq, 0.048, 0.85, idx * 0.045);
+    });
   }
 
   private ensureSfxContext(): AudioContext | null {

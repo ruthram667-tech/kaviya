@@ -3,7 +3,7 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Sparkles, ChevronLeft } from 'lucide-react';
 import { magicalAudio } from './utils/magicalAudio';
 import { MagicalAtmosphere } from './components/MagicalAtmosphere';
-import { DeathlyHallowsPreloader } from './components/DeathlyHallowsPreloader';
+import { CinematicIntro } from './components/intro/CinematicIntro';
 import { EnchantedEntrance } from './components/EnchantedEntrance';
 import { EnchantedPageTransition } from './components/EnchantedPageTransition';
 import { LumosNoxAndPatronus } from './components/LumosNoxAndPatronus';
@@ -67,7 +67,7 @@ const HogsmeadeSnowfall = lazy(() => import('./components/hp-fx-extra/HogsmeadeS
 const EnchantedSpellDrawer = lazy(() => import('./components/hp-fx-extra/EnchantedSpellDrawer'));
 
 type SiteStage =
-  | 'preloader'
+  | 'intro'
   | 'entrance'
   | 'quiz'
   | 'platform934'
@@ -84,7 +84,7 @@ const PAGES: Array<{ id: PageId; label: string; shortLabel: string }> = [
 ];
 
 export function App() {
-  const [stage, setStage] = useState<SiteStage>('preloader');
+  const [stage, setStage] = useState<SiteStage>('intro');
   const [activePage, setActivePage] = useState<PageId>('hero');
   const [quizTags, setQuizTags] = useState<string[]>([]);
   const [lumosOn, setLumosOn] = useState(false);
@@ -101,8 +101,8 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  const handlePreloaderDone = useCallback(() => {
-    setStage((prev) => (prev === 'preloader' ? 'entrance' : prev));
+  const handleIntroDone = useCallback(() => {
+    setStage((prev) => (prev === 'intro' ? 'entrance' : prev));
   }, []);
 
   // Non-stop locked-on background music: auto-attempts play and unlocks on very first gesture
@@ -222,7 +222,7 @@ export function App() {
       <WandCursor />
 
       {/* Enchanted Fog & Gold Dust + Incendio Fire-Edge Page Transition Curtain */}
-      {stage !== 'preloader' && (
+      {stage !== 'intro' && (
         <>
           <EnchantedPageTransition transitionKey={`${stage}-${activePage}`} />
           <Suspense fallback={null}>
@@ -232,7 +232,7 @@ export function App() {
       )}
 
       {/* Global Easter Eggs: Mute/Unmute, Lumos/Nox Mask, Patronus, Quidditch, Snow, Forest, Gringotts & Spell Drawer */}
-      {stage !== 'preloader' && (
+      {stage !== 'intro' && (
         <>
           <AudioMuteButton />
           <LumosNoxAndPatronus
@@ -336,10 +336,10 @@ export function App() {
         )}
       </AnimatePresence>
 
-      {/* Step 0: Deathly Hallows Preloader -> Step 1: Wax Seal Entrance */}
+      {/* Step 0: Cinematic Golden Snitch Intro -> Step 1: Wax Seal Entrance */}
       <AnimatePresence mode="wait">
-        {stage === 'preloader' && (
-          <DeathlyHallowsPreloader key="preloader" onComplete={handlePreloaderDone} />
+        {stage === 'intro' && (
+          <CinematicIntro key="intro" onComplete={handleIntroDone} />
         )}
 
         {stage === 'entrance' && (
