@@ -6,6 +6,7 @@ import { MagicalAtmosphere } from './components/MagicalAtmosphere';
 import { CinematicIntro } from './components/intro/CinematicIntro';
 import { EnchantedEntrance } from './components/EnchantedEntrance';
 import { EnchantedPageTransition } from './components/EnchantedPageTransition';
+import { LastWishInterlude } from './components/LastWishInterlude';
 import { LumosNoxAndPatronus } from './components/LumosNoxAndPatronus';
 import { AudioMuteButton } from './components/AudioMuteButton';
 import { LandscapeHint } from './components/LandscapeHint';
@@ -91,6 +92,7 @@ export function App() {
   const [aguamentiOn, setAguamentiOn] = useState(false);
   const [deluminatorOn, setDeluminatorOn] = useState(false);
   const [timeTurnerActive, setTimeTurnerActive] = useState(false);
+  const [finaleIntroDone, setFinaleIntroDone] = useState(false);
   const shouldReduceMotion = useReducedMotion();
   const navTabRefs = useRef<Partial<Record<PageId, HTMLButtonElement | null>>>({});
 
@@ -477,25 +479,29 @@ export function App() {
                 transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
                 className="pt-14 pb-20"
               >
-                <Suspense fallback={<StageLoader label="Unlocking Final Vault..." />}>
-                  <LastWishAudioSection
-                    onVoiceStart={() => magicalAudio.pauseForVoiceWish()}
-                    onVoiceStop={() => magicalAudio.resumeAfterVoiceWish()}
-                    quizTags={quizTags}
-                  />
+                {!finaleIntroDone ? (
+                  <LastWishInterlude onDone={() => setFinaleIntroDone(true)} />
+                ) : (
+                  <Suspense fallback={<StageLoader label="Unlocking Final Vault..." />}>
+                    <LastWishAudioSection
+                      onVoiceStart={() => magicalAudio.pauseForVoiceWish()}
+                      onVoiceStop={() => magicalAudio.resumeAfterVoiceWish()}
+                      quizTags={quizTags}
+                    />
 
-                  <div className="mx-auto mb-4 flex justify-center">
-                    <MagneticButton
-                      onClick={() => navigateToPage('cake')}
-                      className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#d4af37]/40 bg-[#131823]/88 px-5 py-2.5 font-display text-xs font-semibold tracking-[0.15em] text-[#f4e8c1]/90 uppercase transition-colors md:hover:border-[#f2d572]"
-                    >
-                      <ChevronLeft className="h-4 w-4 text-[#d4af37]" />
-                      <span>Back to Cake Spell</span>
-                    </MagneticButton>
-                  </div>
+                    <div className="mx-auto mb-4 flex justify-center">
+                      <MagneticButton
+                        onClick={() => navigateToPage('cake')}
+                        className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#d4af37]/40 bg-[#131823]/88 px-5 py-2.5 font-display text-xs font-semibold tracking-[0.15em] text-[#f4e8c1]/90 uppercase transition-colors md:hover:border-[#f2d572]"
+                      >
+                        <ChevronLeft className="h-4 w-4 text-[#d4af37]" />
+                        <span>Back to Cake Spell</span>
+                      </MagneticButton>
+                    </div>
 
-                  <ClosingLetterFooter onMischiefManaged={handleMischiefManaged} />
-                </Suspense>
+                    <ClosingLetterFooter onMischiefManaged={handleMischiefManaged} />
+                  </Suspense>
+                )}
               </motion.div>
             )}
           </AnimatePresence>
