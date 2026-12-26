@@ -9,21 +9,21 @@ const QuidditchBroomsLayer: React.FC = () => {
   if (shouldReduceMotion) return null;
 
   const riders = [
-    { id: 0, top: '14vh', delay: 2, duration: 11, dir: 1 as const, scarf: '#d4af37' },
-    { id: 1, top: '28vh', delay: 8.5, duration: 13.5, dir: -1 as const, scarf: '#c82325' },
+    { id: 0, top: '14vh', delay: 1.5, duration: 11, dir: 1 as const, scarf: '#d4af37' },
+    { id: 1, top: '28vh', delay: 8, duration: 13.5, dir: -1 as const, scarf: '#c82325' },
   ];
 
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[1] overflow-hidden opacity-40"
+      className="pointer-events-none fixed inset-0 z-[1] overflow-hidden opacity-55"
     >
       {riders.map((r) => (
         <motion.div
           key={r.id}
           style={{ top: r.top }}
-          initial={{ x: r.dir > 0 ? '-12vw' : '112vw' }}
-          animate={{ x: r.dir > 0 ? '112vw' : '-12vw' }}
+          initial={{ x: r.dir > 0 ? '-36vw' : '110vw' }}
+          animate={{ x: r.dir > 0 ? '110vw' : '-36vw' }}
           transition={{
             duration: r.duration,
             delay: r.delay,
@@ -34,10 +34,10 @@ const QuidditchBroomsLayer: React.FC = () => {
           className="absolute left-0"
         >
           <svg
-            width="46"
-            height="22"
+            width="144"
+            height="69"
             viewBox="0 0 46 22"
-            className={r.dir < 0 ? '-scale-x-100' : ''}
+            className={`h-auto w-28 sm:w-36 md:w-40 ${r.dir < 0 ? '-scale-x-100' : ''}`}
           >
             {/* Broom shaft & bristles */}
             <line x1="2" y1="13" x2="40" y2="11" stroke="#b9d6f2" strokeWidth="1.5" strokeLinecap="round" />
