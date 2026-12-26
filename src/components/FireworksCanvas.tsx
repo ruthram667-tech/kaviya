@@ -1,6 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { rafHub } from '../utils/rafHub';
+import { getDeviceTier, getTierDpr, scaleParticles } from '../hooks/useDeviceTier';
+import { useInView } from '../hooks/useInView';
 
 interface FireworksCanvasProps {
   active: boolean;
@@ -30,7 +32,6 @@ interface FireworkSpark {
 
 const PALETTE = ['#f2d572', '#d4af37', '#f4e8c1', '#c73a3b', '#52b788'];
 const MAX_SPARKS_DESKTOP = 240;
-const MAX_SPARKS_MOBILE = 90;
 
 /** Samples pixel coordinates of bold "KAVIYA" text on an offscreen canvas for particle-text fireworks */
 function sampleWordPoints(word: string, fontSize: number, step: number): Array<{ dx: number; dy: number }> {
@@ -59,12 +60,13 @@ function sampleWordPoints(word: string, fontSize: number, step: number): Array<{
 
 export const FireworksCanvas: React.FC<FireworksCanvasProps> = ({ active }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const activeRef = useRef(active);
+  const inView = useInView(canvasRef);
+  const activeRef = useRef(active && inView);
   const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
-    activeRef.current = active;
-  }, [active]);
+    activeRef.current = active && inView;
+  }, [active, inView]);
 
   useEffect(() => {
     if (shouldReduceMotion || typeof window === 'undefined') return;
@@ -75,21 +77,25 @@ export const FireworksCanvas: React.FC<FireworksCanvasProps> = ({ active }) => {
 
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let isMobile = width < 768;
-    let dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 2);
-    let kaviyaPts = sampleWordPoints('KAVIYA', isMobile ? 38 : 62, isMobile ? 5 : 4);
+    let tier = getDeviceTier();
+    let isMobile = width < 768 || tier !== 'high';
+    let dpr = getTierDpr(tier);
+    let maxSparks = scaleParticles(MAX_SPARKS_DESKTOP, tier);
+    let kaviyaPts = sampleWordPoints('KAVIYA', isMobile ? 38 : 62, tier === 'low' ? 6 : isMobile ? 5 : 4);
 
     const resize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      isMobile = width < 768;
-      dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 2);
+      tier = getDeviceTier();
+      isMobile = width < 768 || tier !== 'high';
+      dpr = getTierDpr(tier);
+      maxSparks = scaleParticles(MAX_SPARKS_DESKTOP, tier);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      kaviyaPts = sampleWordPoints('KAVIYA', isMobile ? 38 : 62, isMobile ? 5 : 4);
+      kaviyaPts = sampleWordPoints('KAVIYA', isMobile ? 38 : 62, tier === 'low' ? 6 : isMobile ? 5 : 4);
     };
 
     resize();
@@ -101,7 +107,7 @@ export const FireworksCanvas: React.FC<FireworksCanvasProps> = ({ active }) => {
     let lastMobileDraw = 0;
 
     const launchRocket = () => {
-      if (rockets.length >= (isMobile ? 1 : 3)) return;
+      if (rockets.length >= (tier === 'low' ? 1 : isMobile ? 2 : 3)) return;
       launchCounter += 1;
       const isTextBurst = launchCounter % 3 === 1 && kaviyaPts.length > 0;
       const x = isTextBurst ? width * 0.5 : width * (0.14 + Math.random() * 0.72);
@@ -117,10 +123,11 @@ export const FireworksCanvas: React.FC<FireworksCanvasProps> = ({ active }) => {
     };
 
     const burstRocket = (r: FireworkRocket) => {
-      const cap = isMobile ? MAX_SPARKS_MOBILE : MAX_SPARKS_DESKTOP;
+      const cap = maxSparks;
 
       if (r.isTextBurst && kaviyaPts.length > 0) {
-        const stride = Math.max(1, Math.ceil(kaviyaPts.length / (isMobile ? 60 : 120)));
+        const textCap = scaleParticles(120, tier);
+        const stride = Math.max(1, Math.ceil(kaviyaPts.length / textCap));
         for (let i = 0; i < kaviyaPts.length; i += stride) {
           if (sparks.length >= cap) sparks.shift();
           const pt = kaviyaPts[i];
@@ -139,7 +146,7 @@ export const FireworksCanvas: React.FC<FireworksCanvasProps> = ({ active }) => {
         return;
       }
 
-      const count = isMobile ? 14 : 30;
+      const count = scaleParticles(30, tier);
       for (let i = 0; i < count; i++) {
         if (sparks.length >= cap) sparks.shift();
         const angle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.22;

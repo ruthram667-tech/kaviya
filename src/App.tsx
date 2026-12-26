@@ -7,16 +7,9 @@ import { DeathlyHallowsPreloader } from './components/DeathlyHallowsPreloader';
 import { EnchantedEntrance } from './components/EnchantedEntrance';
 import { EnchantedPageTransition } from './components/EnchantedPageTransition';
 import { LumosNoxAndPatronus } from './components/LumosNoxAndPatronus';
-import { FunQuizSection } from './components/FunQuizSection';
-import { HeroSection } from './components/HeroSection';
-import { SpecialBirthdayWishesSection } from './components/SpecialBirthdayWishesSection';
-import { BirthdayCakeSection } from './components/BirthdayCakeSection';
-import { LastWishAudioSection } from './components/LastWishAudioSection';
-import {
-  ClosingLetterFooter,
-  MischiefDismissedOverlay,
-} from './components/ClosingLetterFooter';
-import { CinematicHogwartsFlight } from './components/CinematicHogwartsFlight';
+import { AudioMuteButton } from './components/AudioMuteButton';
+import { LandscapeHint } from './components/LandscapeHint';
+import { StageLoader } from './components/StageLoader';
 import { WandCursor } from './components/WandCursor';
 import {
   ScrollProgressBeam,
@@ -25,8 +18,40 @@ import {
 } from './components/ScrollEffects';
 import { HER_NAME } from './data/storyContent';
 
+// Stage loaders (code-split by stage + background preloading of the next stage)
+const loadQuiz = () => import('./components/FunQuizSection');
+const loadPlatform934 = () => import('./components/hp-fx/Platform934Transition');
+const loadFlight = () => import('./components/CinematicHogwartsFlight');
+const loadHero = () => import('./components/HeroSection');
+const loadWishes = () => import('./components/SpecialBirthdayWishesSection');
+const loadCake = () => import('./components/BirthdayCakeSection');
+const loadLastWish = () => import('./components/LastWishAudioSection');
+const loadFooter = () => import('./components/ClosingLetterFooter');
+const loadFireworks = () => import('./components/FireworksCanvas');
+
+const FunQuizSection = lazy(() => loadQuiz().then((m) => ({ default: m.FunQuizSection })));
+const CinematicHogwartsFlight = lazy(() =>
+  loadFlight().then((m) => ({ default: m.CinematicHogwartsFlight })),
+);
+const HeroSection = lazy(() => loadHero().then((m) => ({ default: m.HeroSection })));
+const SpecialBirthdayWishesSection = lazy(() =>
+  loadWishes().then((m) => ({ default: m.SpecialBirthdayWishesSection })),
+);
+const BirthdayCakeSection = lazy(() =>
+  loadCake().then((m) => ({ default: m.BirthdayCakeSection })),
+);
+const LastWishAudioSection = lazy(() =>
+  loadLastWish().then((m) => ({ default: m.LastWishAudioSection })),
+);
+const ClosingLetterFooter = lazy(() =>
+  loadFooter().then((m) => ({ default: m.ClosingLetterFooter })),
+);
+const MischiefDismissedOverlay = lazy(() =>
+  loadFooter().then((m) => ({ default: m.MischiefDismissedOverlay })),
+);
+
 // Lazy-loaded reusable HP FX components
-const Platform934Transition = lazy(() => import('./components/hp-fx/Platform934Transition'));
+const Platform934Transition = lazy(loadPlatform934);
 const QuidditchBroomsLayer = lazy(() => import('./components/hp-fx/QuidditchBroomsLayer'));
 const PatronusStagFx = lazy(() => import('./components/hp-fx/PatronusStagFx'));
 const LumosMaskOverlay = lazy(() => import('./components/hp-fx/LumosMaskOverlay'));
@@ -97,6 +122,28 @@ export function App() {
     };
   }, []);
 
+  // Background preload next stage while user enjoys the current one
+  useEffect(() => {
+    if (stage === 'entrance') {
+      void loadQuiz();
+      void loadPlatform934();
+      void loadFlight();
+    } else if (stage === 'quiz') {
+      void loadHero();
+      void loadWishes();
+    } else if (stage === 'owlFlight') {
+      void loadHero();
+    } else if (stage === 'story') {
+      if (activePage === 'hero') void loadWishes();
+      if (activePage === 'wishes') void loadCake();
+      if (activePage === 'cake') {
+        void loadLastWish();
+        void loadFooter();
+        void loadFireworks();
+      }
+    }
+  }, [stage, activePage]);
+
   // Automatically glide the top chapter bar to center the active page pill
   useEffect(() => {
     if (stage !== 'story') return;
@@ -164,7 +211,10 @@ export function App() {
   const progressFraction = (activeIdx + 1) / PAGES.length;
 
   return (
-    <div className="relative min-h-screen w-full overflow-x-clip bg-[#0b0e14] text-[#f4e8c1]">
+    <div className="min-h-screen-dyn relative w-full overflow-x-clip bg-[#0b0e14] text-[#f4e8c1]">
+      {/* Gentle non-blocking landscape rotate hint for short phone viewports */}
+      <LandscapeHint />
+
       {/* 60fps Canvas Living Sky (stars brighten during Mischief Managed or Lumos) */}
       <MagicalAtmosphere dimmed={stage === 'dismissed'} lumosBoost={lumosOn} />
 
@@ -181,9 +231,10 @@ export function App() {
         </>
       )}
 
-      {/* Global Easter Eggs: Lumos/Nox Mask, Patronus, Quidditch, Snow, Forest, Gringotts & Spell Drawer */}
+      {/* Global Easter Eggs: Mute/Unmute, Lumos/Nox Mask, Patronus, Quidditch, Snow, Forest, Gringotts & Spell Drawer */}
       {stage !== 'preloader' && (
         <>
+          <AudioMuteButton />
           <LumosNoxAndPatronus
             noxMaskOn={lumosOn}
             onToggle={() => setLumosOn((v) => !v)}
@@ -228,9 +279,9 @@ export function App() {
             exit={{ opacity: 0, y: -16 }}
             transition={{ duration: 0.4, delay: 0.12 }}
             aria-label="Birthday pages"
-            className="fixed top-3.5 left-1/2 z-40 w-[calc(100vw-24px)] max-w-2xl -translate-x-1/2 overflow-hidden rounded-full border border-[#d4af37]/40 bg-[#0b0e14]/94 shadow-[0_8px_28px_rgba(0,0,0,0.6)] sm:top-5 sm:w-auto sm:bg-[#0b0e14]/84 sm:backdrop-blur-md"
+            className="safe-top-nav fixed left-1/2 z-40 w-[calc(100vw-20px)] max-w-2xl -translate-x-1/2 overflow-hidden rounded-full border border-[#d4af37]/40 bg-[#0b0e14]/95 shadow-[0_8px_28px_rgba(0,0,0,0.6)] sm:w-auto sm:bg-[#0b0e14]/84 sm:backdrop-blur-md"
           >
-            <div className="flex items-center gap-1 overflow-x-auto px-2.5 py-1.5 [scrollbar-width:none] sm:px-3">
+            <div className="flex items-center gap-1 overflow-x-auto px-2 py-1 [scrollbar-width:none] sm:px-3">
               <span className="mr-1.5 hidden shrink-0 items-center gap-1.5 border-r border-[#d4af37]/25 pr-2.5 font-display text-xs font-bold tracking-widest text-[#d4af37] uppercase sm:flex">
                 <Sparkles className="h-3.5 w-3.5" />
                 Kaviya
@@ -245,10 +296,10 @@ export function App() {
                     }}
                     type="button"
                     onClick={() => navigateToPage(page.id)}
-                    className={`relative shrink-0 cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wider uppercase transition-colors sm:px-3 sm:text-xs ${
+                    className={`relative min-h-[44px] shrink-0 cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-semibold tracking-wider uppercase transition-colors focus-visible:outline-2 focus-visible:outline-[#f2d572] sm:px-3.5 sm:text-xs ${
                       isCurrent
                         ? 'text-[#f4e8c1]'
-                        : 'text-[#f4e8c1]/70 hover:text-[#f2d572]'
+                        : 'text-[#f4e8c1]/80 md:hover:text-[#f2d572]'
                     }`}
                   >
                     {isCurrent && (
@@ -308,13 +359,15 @@ export function App() {
             exit={{ opacity: 0, scale: 1.03 }}
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
           >
-            <FunQuizSection onComplete={handleQuizComplete} />
+            <Suspense fallback={<StageLoader label="Summoning Sorting Hat..." />}>
+              <FunQuizSection onComplete={handleQuizComplete} />
+            </Suspense>
           </motion.div>
         )}
 
         {/* Step 2 -> Platform 9¾ Brick-Wall Run-Through into Steam */}
         {stage === 'platform934' && (
-          <Suspense key="stage-platform934" fallback={null}>
+          <Suspense key="stage-platform934" fallback={<StageLoader label="Opening Platform 9¾..." />}>
             <Platform934Transition onComplete={handlePlatform934Done} />
           </Suspense>
         )}
@@ -328,11 +381,16 @@ export function App() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.65, ease: 'easeInOut' }}
             className="fixed inset-0 z-50 flex flex-col items-center justify-end overflow-hidden bg-[#050a14] pb-12"
+            style={{
+              paddingBottom: 'max(3rem, calc(env(safe-area-inset-bottom, 0px) + 2rem))',
+            }}
           >
-            <CinematicHogwartsFlight
-              mode="intro"
-              onIntroComplete={handleOwlFlightComplete}
-            />
+            <Suspense fallback={<StageLoader label="Taking flight to Hogwarts..." />}>
+              <CinematicHogwartsFlight
+                mode="intro"
+                onIntroComplete={handleOwlFlightComplete}
+              />
+            </Suspense>
             <motion.p
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: [0, 0.9, 0.9, 0.6] }}
@@ -369,7 +427,9 @@ export function App() {
                 exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
               >
-                <HeroSection onNextPage={() => navigateToPage('wishes')} />
+                <Suspense fallback={<StageLoader label="Opening Great Hall..." />}>
+                  <HeroSection onNextPage={() => navigateToPage('wishes')} />
+                </Suspense>
               </motion.div>
             )}
 
@@ -381,10 +441,12 @@ export function App() {
                 exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
               >
-                <SpecialBirthdayWishesSection
-                  onPrevPage={() => navigateToPage('hero')}
-                  onNextPage={() => navigateToPage('cake')}
-                />
+                <Suspense fallback={<StageLoader label="Summoning Birthday Guests..." />}>
+                  <SpecialBirthdayWishesSection
+                    onPrevPage={() => navigateToPage('hero')}
+                    onNextPage={() => navigateToPage('cake')}
+                  />
+                </Suspense>
               </motion.div>
             )}
 
@@ -396,11 +458,13 @@ export function App() {
                 exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
               >
-                <BirthdayCakeSection
-                  onLightCandles={handleLightCandles}
-                  onPrevPage={() => navigateToPage('wishes')}
-                  onNextPage={() => navigateToPage('finale')}
-                />
+                <Suspense fallback={<StageLoader label="Preparing Hagrid's Cake..." />}>
+                  <BirthdayCakeSection
+                    onLightCandles={handleLightCandles}
+                    onPrevPage={() => navigateToPage('wishes')}
+                    onNextPage={() => navigateToPage('finale')}
+                  />
+                </Suspense>
               </motion.div>
             )}
 
@@ -411,25 +475,27 @@ export function App() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                className="pt-14"
+                className="pt-14 pb-20"
               >
-                <LastWishAudioSection
-                  onVoiceStart={() => magicalAudio.pauseForVoiceWish()}
-                  onVoiceStop={() => magicalAudio.resumeAfterVoiceWish()}
-                  quizTags={quizTags}
-                />
+                <Suspense fallback={<StageLoader label="Unlocking Final Vault..." />}>
+                  <LastWishAudioSection
+                    onVoiceStart={() => magicalAudio.pauseForVoiceWish()}
+                    onVoiceStop={() => magicalAudio.resumeAfterVoiceWish()}
+                    quizTags={quizTags}
+                  />
 
-                <div className="mx-auto mb-4 flex justify-center">
-                  <MagneticButton
-                    onClick={() => navigateToPage('cake')}
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#d4af37]/40 bg-[#131823]/80 px-5 py-2 font-display text-xs font-semibold tracking-[0.15em] text-[#f4e8c1]/85 uppercase transition-colors hover:border-[#f2d572]"
-                  >
-                    <ChevronLeft className="h-4 w-4 text-[#d4af37]" />
-                    <span>Back to Cake Spell</span>
-                  </MagneticButton>
-                </div>
+                  <div className="mx-auto mb-4 flex justify-center">
+                    <MagneticButton
+                      onClick={() => navigateToPage('cake')}
+                      className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#d4af37]/40 bg-[#131823]/88 px-5 py-2.5 font-display text-xs font-semibold tracking-[0.15em] text-[#f4e8c1]/90 uppercase transition-colors md:hover:border-[#f2d572]"
+                    >
+                      <ChevronLeft className="h-4 w-4 text-[#d4af37]" />
+                      <span>Back to Cake Spell</span>
+                    </MagneticButton>
+                  </div>
 
-                <ClosingLetterFooter onMischiefManaged={handleMischiefManaged} />
+                  <ClosingLetterFooter onMischiefManaged={handleMischiefManaged} />
+                </Suspense>
               </motion.div>
             )}
           </AnimatePresence>
@@ -437,10 +503,12 @@ export function App() {
       )}
 
       {/* Stage 3: Final Starry Sky + Snape Birthday Sign-off */}
-      <MischiefDismissedOverlay
-        visible={stage === 'dismissed'}
-        onReopen={handleReopen}
-      />
+      <Suspense fallback={null}>
+        <MischiefDismissedOverlay
+          visible={stage === 'dismissed'}
+          onReopen={handleReopen}
+        />
+      </Suspense>
     </div>
   );
 }

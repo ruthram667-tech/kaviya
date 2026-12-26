@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { LAST_WISH_AUDIO } from '../data/storyContent';
 import { magicalAudio } from '../utils/magicalAudio';
+import { rafHub } from '../utils/rafHub';
 import { SparkleConfettiBurst } from './SparkleConfettiBurst';
 import { KeepsakeCard } from './KeepsakeCard';
 import {
@@ -91,17 +92,26 @@ export const LastWishAudioSection: React.FC<LastWishAudioSectionProps> = ({
       setIsPlaying(false);
       onVoiceStopRef.current?.();
     };
+    const handleVisibility = () => {
+      if (document.hidden && !audio.paused) {
+        audio.pause();
+        setIsPlaying(false);
+        onVoiceStopRef.current?.();
+      }
+    };
 
     audio.addEventListener('timeupdate', handleTime);
     audio.addEventListener('loadedmetadata', handleLoaded);
     audio.addEventListener('ended', handleEnded);
     audio.addEventListener('pause', handlePause);
+    document.addEventListener('visibilitychange', handleVisibility);
 
     return () => {
       audio.removeEventListener('timeupdate', handleTime);
       audio.removeEventListener('loadedmetadata', handleLoaded);
       audio.removeEventListener('ended', handleEnded);
       audio.removeEventListener('pause', handlePause);
+      document.removeEventListener('visibilitychange', handleVisibility);
       if (!audio.paused) {
         audio.pause();
         onVoiceStopRef.current?.();
@@ -157,9 +167,8 @@ export const LastWishAudioSection: React.FC<LastWishAudioSectionProps> = ({
     }
 
     const bins = analyser ? new Uint8Array(analyser.frequencyBinCount) : null;
-    let rafId = 0;
 
-    const tick = (now: number) => {
+    const unsubscribe = rafHub.subscribe((now) => {
       if (analyser && bins) {
         analyser.getByteFrequencyData(bins);
       }
@@ -172,11 +181,11 @@ export const LastWishAudioSection: React.FC<LastWishAudioSectionProps> = ({
         bar.style.transform = `scaleY(${scale.toFixed(2)})`;
         bar.style.opacity = (0.5 + val * 0.5).toFixed(2);
       });
-      rafId = requestAnimationFrame(tick);
-    };
+    });
 
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    return () => {
+      unsubscribe();
+    };
   }, [isPlaying, shouldReduceMotion]);
 
   const handleTogglePlay = async () => {
@@ -343,13 +352,13 @@ export const LastWishAudioSection: React.FC<LastWishAudioSectionProps> = ({
                       }}
                       placeholder={LAST_WISH_AUDIO.passwordPlaceholder}
                       aria-label="Enter secret date password to unlock final birthday wish"
-                      className="w-full rounded-xl border-2 border-[#d4af37]/50 bg-[#0b0e14]/90 py-3 pr-11 pl-4 text-center font-display text-lg font-bold tracking-[0.22em] text-[#f2d572] placeholder-[#f4e8c1]/35 focus:border-[#f2d572] focus:outline-none"
+                      className="min-h-[48px] w-full rounded-xl border-2 border-[#d4af37]/50 bg-[#0b0e14]/92 py-3 pr-12 pl-4 text-center font-display text-base font-bold tracking-[0.2em] text-[#f2d572] placeholder-[#f4e8c1]/55 focus:border-[#f2d572] focus:outline-none sm:text-lg"
                     />
                     <button
                       type="button"
                       onClick={() => setShowCode((s) => !s)}
                       aria-label={showCode ? 'Hide password' : 'Show password'}
-                      className="absolute right-3 cursor-pointer p-1 text-[#d4af37]/70 hover:text-[#f2d572]"
+                      className="absolute right-1 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-[#d4af37]/85 focus-visible:outline-2 focus-visible:outline-[#f2d572] md:hover:text-[#f2d572]"
                     >
                       {showCode ? (
                         <EyeOff className="h-4 w-4" />
@@ -391,7 +400,7 @@ export const LastWishAudioSection: React.FC<LastWishAudioSectionProps> = ({
                 <audio
                   ref={audioRef}
                   src={LAST_WISH_AUDIO.audioSrc}
-                  preload="metadata"
+                  preload="none"
                   playsInline
                 />
 

@@ -1,12 +1,15 @@
 /**
- * Non-Stop Background Music Controller (./audio/theme.mp3) + Soft UI Chimes.
- * - Always ON (cannot be muted or stopped from UI).
+ * Background Music Controller (./audio/theme.mp3) + Soft UI Chimes.
+ * - Starts smoothly on the first user gesture (wax seal tap).
+ * - Includes an always-reachable mute/unmute toggle for mobile & desktop.
  * - Loops seamlessly and never restarts across pages/sections.
- * - Auto-unlocks on the very first interaction if browser blocks initial autoplay.
- * - Temporarily pauses only while a voice message plays, then resumes immediately.
+ * - Automatically pauses when the screen locks / tab hides (`visibilitychange`)
+ *   and resumes on return (unless muted or playing the personal voice wish).
+ * - Temporarily pauses while a voice message plays, then resumes immediately.
  */
 
 type Listener = (playing: boolean) => void;
+type MuteListener = (muted: boolean) => void;
 
 class MagicalAudioEngine {
   private bgm: HTMLAudioElement | null = null;
@@ -17,6 +20,7 @@ class MagicalAudioEngine {
   private userMuted = false;
   private pausedForVoiceWish = false;
   private listeners = new Set<Listener>();
+  private muteListeners = new Set<MuteListener>();
 
   constructor() {
     if (typeof window !== 'undefined') {
@@ -46,24 +50,29 @@ class MagicalAudioEngine {
     audio.addEventListener('play', () => {
       this.setPlayingState(true);
     });
-    // Keep playing continuously even if something tries to pause it outside a voice message
+    // Keep playing continuously unless muted, hidden, or paused for a voice message
     audio.addEventListener('pause', () => {
-      if (!this.pausedForVoiceWish && !document.hidden) {
+      if (!this.userMuted && !this.pausedForVoiceWish && !document.hidden) {
         void this.tryPlayBgm();
       } else {
         this.setPlayingState(false);
       }
     });
 
-    // Resume automatically if tab returns to foreground and user has not muted
+    // Pause immediately when screen locks or app is backgrounded; resume on return
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && !this.userMuted && !this.pausedForVoiceWish && audio.paused) {
+      if (document.hidden) {
+        if (!audio.paused) {
+          audio.pause();
+        }
+        this.setPlayingState(false);
+      } else if (!this.userMuted && !this.pausedForVoiceWish && audio.paused) {
         void this.tryPlayBgm();
       }
     });
 
     window.addEventListener('focus', () => {
-      if (!this.userMuted && !this.pausedForVoiceWish && audio.paused) {
+      if (!document.hidden && !this.userMuted && !this.pausedForVoiceWish && audio.paused) {
         void this.tryPlayBgm();
       }
     });
@@ -86,12 +95,24 @@ class MagicalAudioEngine {
     };
   }
 
+  public subscribeMute(listener: MuteListener): () => void {
+    this.muteListeners.add(listener);
+    listener(this.userMuted);
+    return () => {
+      this.muteListeners.delete(listener);
+    };
+  }
+
   public getEnabled(): boolean {
     return this.isPlaying;
   }
 
   public getUserMuted(): boolean {
-    return false;
+    return this.userMuted;
+  }
+
+  private notifyMuteListeners(): void {
+    this.muteListeners.forEach((cb) => cb(this.userMuted));
   }
 
   private async tryPlayBgm(): Promise<boolean> {
@@ -136,9 +157,21 @@ class MagicalAudioEngine {
   }
 
   public toggle(): boolean {
-    // Music is locked ON permanently per request; always ensure playback continues
-    this.userMuted = false;
-    void this.tryPlayBgm();
+    this.initBackgroundTrack();
+    this.userMuted = !this.userMuted;
+    this.notifyMuteListeners();
+
+    if (this.userMuted) {
+      if (this.bgm && !this.bgm.paused) {
+        this.bgm.pause();
+      }
+      this.setPlayingState(false);
+      return false;
+    }
+
+    if (!this.pausedForVoiceWish) {
+      void this.tryPlayBgm();
+    }
     return true;
   }
 
@@ -208,6 +241,7 @@ class MagicalAudioEngine {
 
   /** Crisp magical finger-snap sound for Dobby's pop-in */
   public playSnap(): void {
+    if (this.userMuted) return;
     this.ensurePlaying();
     const ctx = this.ensureSfxContext();
     if (!ctx || !this.masterGain) return;

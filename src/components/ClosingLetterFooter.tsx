@@ -3,9 +3,11 @@ import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { Wand2, Sparkles, RotateCcw } from 'lucide-react';
 import { CLOSING_FOOTER } from '../data/storyContent';
 import { CharacterPortraitArt } from './MagicalIllustrations';
-import { FireworksCanvas } from './FireworksCanvas';
 import { CinematicSectionReveal, MagneticButton } from './ScrollEffects';
 
+const FireworksCanvas = lazy(() =>
+  import('./FireworksCanvas').then((m) => ({ default: m.FireworksCanvas })),
+);
 const WeasleyDragonFx = lazy(() => import('./hp-fx/WeasleyDragonFx'));
 const FawkesPhoenixFx = lazy(() => import('./hp-fx/FawkesPhoenixFx'));
 
@@ -31,7 +33,9 @@ export const ClosingLetterFooter: React.FC<ClosingLetterFooterProps> = ({
       </Suspense>
 
       {/* Night-sky fireworks (including "KAVIYA" particle text) behind finale */}
-      <FireworksCanvas active={isInView} />
+      <Suspense fallback={null}>
+        <FireworksCanvas active={isInView} />
+      </Suspense>
 
       <CinematicSectionReveal>
         <div className="flex flex-col items-center text-center">
@@ -71,7 +75,11 @@ export const MischiefDismissedOverlay: React.FC<MischiefDismissedOverlayProps> =
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 1.15, ease: 'easeInOut' }}
-          className="fixed inset-0 z-40 flex flex-col items-center justify-center bg-[#060912]/80 px-4 py-10 backdrop-blur-[2px]"
+          className="fixed inset-0 z-40 flex flex-col items-center justify-center bg-[#060912]/90 px-4 py-10 sm:bg-[#060912]/80 sm:backdrop-blur-[2px]"
+          style={{
+            paddingTop: 'max(2.5rem, calc(env(safe-area-inset-top, 0px) + 1rem))',
+            paddingBottom: 'max(2.5rem, calc(env(safe-area-inset-bottom, 0px) + 1.5rem))',
+          }}
         >
           {/* Fawkes the Phoenix bursts into flames and rises reborn */}
           <Suspense fallback={null}>

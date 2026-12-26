@@ -1,5 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { useReducedMotion } from 'framer-motion';
+import { rafHub } from '../utils/rafHub';
+import { useInView } from '../hooks/useInView';
 
 interface WalkingCharacterSpriteProps {
   /** [strideA, passing, strideB, standingFinalPose] */
@@ -25,6 +27,8 @@ export const WalkingCharacterSprite: React.FC<WalkingCharacterSpriteProps> = ({
   className = 'w-48 h-48',
 }) => {
   const shouldReduceMotion = useReducedMotion();
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const inView = useInView(rootRef);
   const imgRefs = useRef<Array<HTMLImageElement | null>>([]);
   const bobRef = useRef<HTMLDivElement | null>(null);
 
@@ -43,32 +47,15 @@ export const WalkingCharacterSprite: React.FC<WalkingCharacterSpriteProps> = ({
       return;
     }
 
+    if (!inView) return;
+
     let step = 0;
     let elapsed = 0;
-    let lastTime = performance.now();
-    let rafId = 0;
-    let paused = document.hidden;
 
     showFrame(WALK_ORDER[0], -2);
 
-    const onVisibility = () => {
-      if (document.hidden) {
-        paused = true;
-        if (rafId) cancelAnimationFrame(rafId);
-        rafId = 0;
-      } else {
-        paused = false;
-        lastTime = performance.now();
-        rafId = requestAnimationFrame(tick);
-      }
-    };
-
-    const tick = (now: number) => {
-      if (paused) return;
-      const dt = Math.min(now - lastTime, 100);
-      lastTime = now;
-      elapsed += dt;
-
+    const unsubscribe = rafHub.subscribe((_now, dtSec) => {
+      elapsed += dtSec * 1000;
       if (elapsed >= FRAME_MS) {
         elapsed -= FRAME_MS;
         step = (step + 1) % WALK_ORDER.length;
@@ -77,23 +64,16 @@ export const WalkingCharacterSprite: React.FC<WalkingCharacterSpriteProps> = ({
         const bobY = frameIdx === 1 ? -4 : 0;
         showFrame(frameIdx, bobY);
       }
-
-      rafId = requestAnimationFrame(tick);
-    };
-
-    document.addEventListener('visibilitychange', onVisibility);
-    if (!paused) {
-      rafId = requestAnimationFrame(tick);
-    }
+    });
 
     return () => {
-      if (rafId) cancelAnimationFrame(rafId);
-      document.removeEventListener('visibilitychange', onVisibility);
+      unsubscribe();
     };
-  }, [isWalking, shouldReduceMotion]);
+  }, [isWalking, shouldReduceMotion, inView]);
 
   return (
     <div
+      ref={rootRef}
       className={`relative aspect-square select-none ${className}`}
       role="img"
       aria-label={alt}
@@ -103,23 +83,27 @@ export const WalkingCharacterSprite: React.FC<WalkingCharacterSpriteProps> = ({
         className="relative h-full w-full transition-transform duration-150 ease-out"
       >
         {frames.map((src, idx) => (
-          <img
-            key={src}
-            ref={(el) => {
-              imgRefs.current[idx] = el;
-            }}
-            src={src}
-            alt=""
-            aria-hidden="true"
-            loading="eager"
-            decoding="async"
-            draggable={false}
-            style={{
-              opacity: idx === 3 ? 1 : 0,
-              willChange: isWalking ? 'opacity' : 'auto',
-            }}
-            className="pointer-events-none absolute inset-0 h-full w-full object-contain object-bottom"
-          />
+          <picture key={src} className="contents">
+            <source srcSet={src.replace(/\.png$/i, '.webp')} type="image/webp" />
+            <img
+              ref={(el) => {
+                imgRefs.current[idx] = el;
+              }}
+              src={src}
+              width="256"
+              height="256"
+              alt=""
+              aria-hidden="true"
+              loading="eager"
+              decoding="async"
+              draggable={false}
+              style={{
+                opacity: idx === 3 ? 1 : 0,
+                willChange: isWalking ? 'opacity' : 'auto',
+              }}
+              className="pointer-events-none absolute inset-0 h-full w-full object-contain object-bottom"
+            />
+          </picture>
         ))}
       </div>
     </div>

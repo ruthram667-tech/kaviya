@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { rafHub } from '../../utils/rafHub';
+import { getDeviceTier, getTierDpr, scaleParticles } from '../../hooks/useDeviceTier';
 
 interface Flake {
   x: number;
@@ -26,22 +27,22 @@ const HogsmeadeSnowfall: React.FC = () => {
 
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let isMobile = width < 768;
-    let dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 2);
+    let tier = getDeviceTier();
+    let dpr = getTierDpr(tier);
     let flakes: Flake[] = [];
 
     const init = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      isMobile = width < 768;
-      dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 2);
+      tier = getDeviceTier();
+      dpr = getTierDpr(tier);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const count = isMobile ? 20 : 46;
+      const count = scaleParticles(46, tier);
       flakes = Array.from({ length: count }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
@@ -55,7 +56,7 @@ const HogsmeadeSnowfall: React.FC = () => {
 
     let lastMobile = 0;
     const unsubscribe = rafHub.subscribe((now, dt) => {
-      if (isMobile && now - lastMobile < 32) return;
+      if (tier === 'low' && now - lastMobile < 32) return;
       lastMobile = now;
       ctx.clearRect(0, 0, width, height);
       ctx.fillStyle = 'rgba(235, 245, 255, 0.65)';

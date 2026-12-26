@@ -73,7 +73,15 @@ export const BirthdayCakeSection: React.FC<BirthdayCakeSectionProps> = ({
   };
 
   useEffect(() => {
+    const onVisibility = () => {
+      if (document.hidden && spellAudioRef.current && !spellAudioRef.current.paused) {
+        spellAudioRef.current.pause();
+        magicalAudio.resumeAfterVoiceWish();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
     return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
       timersRef.current.forEach((id) => window.clearTimeout(id));
       timersRef.current = [];
       stopMicListening();
@@ -210,7 +218,11 @@ export const BirthdayCakeSection: React.FC<BirthdayCakeSectionProps> = ({
   return (
     <section
       id="birthday-cake"
-      className="relative z-10 mx-auto flex min-h-[82vh] max-w-4xl flex-col justify-center px-4 pt-22 pb-16 sm:px-6"
+      className="min-h-screen-safe compact-vh-pad relative z-10 mx-auto flex max-w-4xl flex-col justify-center px-3 pt-20 pb-24 sm:px-6"
+      style={{
+        paddingTop: 'max(5rem, calc(env(safe-area-inset-top, 0px) + 4.25rem))',
+        paddingBottom: 'max(5.5rem, calc(env(safe-area-inset-bottom, 0px) + 4.75rem))',
+      }}
     >
       <CinematicSectionReveal>
         <div className="mx-auto mb-8 max-w-2xl text-center">
@@ -234,7 +246,7 @@ export const BirthdayCakeSection: React.FC<BirthdayCakeSectionProps> = ({
           <audio
             ref={spellAudioRef}
             src={BIRTHDAY_CAKE_CONTENT.spellAudioSrc}
-            preload="auto"
+            preload="metadata"
             playsInline
           />
 
@@ -323,24 +335,40 @@ export const BirthdayCakeSection: React.FC<BirthdayCakeSectionProps> = ({
             <Suspense
               fallback={
                 <div className="relative w-full">
-                  <img
-                    src={BIRTHDAY_CAKE_CONTENT.cakeImageSrc}
-                    alt="Happee Birthdae Kaviya pink buttercream cake"
-                    className="mx-auto h-auto w-[280px] select-none sm:w-[330px]"
-                    decoding="async"
-                    draggable={false}
-                  />
+                  <picture className="contents">
+                    <source
+                      srcSet={BIRTHDAY_CAKE_CONTENT.cakeImageSrc.replace(/\.png$/i, '.webp')}
+                      type="image/webp"
+                    />
+                    <img
+                      src={BIRTHDAY_CAKE_CONTENT.cakeImageSrc}
+                      width="460"
+                      height="460"
+                      alt="Happee Birthdae Kaviya pink buttercream cake"
+                      className="mx-auto h-auto w-[250px] select-none sm:w-[330px]"
+                      decoding="async"
+                      draggable={false}
+                    />
+                  </picture>
                 </div>
               }
             >
               <WingardiumLeviosa label="Wingardium Leviosa!" className="relative w-full">
-                <img
-                  src={BIRTHDAY_CAKE_CONTENT.cakeImageSrc}
-                  alt="Happee Birthdae Kaviya pink buttercream cake"
-                  className="mx-auto h-auto w-[280px] select-none sm:w-[330px]"
-                  decoding="async"
-                  draggable={false}
-                />
+                <picture className="contents">
+                  <source
+                    srcSet={BIRTHDAY_CAKE_CONTENT.cakeImageSrc.replace(/\.png$/i, '.webp')}
+                    type="image/webp"
+                  />
+                  <img
+                    src={BIRTHDAY_CAKE_CONTENT.cakeImageSrc}
+                    width="460"
+                    height="460"
+                    alt="Happee Birthdae Kaviya pink buttercream cake"
+                    className="mx-auto h-auto w-[250px] select-none sm:w-[330px]"
+                    decoding="async"
+                    draggable={false}
+                  />
+                </picture>
 
               {/* 5 Candles Mounted Along the Cake's Upper Rim */}
               {CAKE_CANDLES.map((candle, idx) => (
@@ -421,12 +449,22 @@ export const BirthdayCakeSection: React.FC<BirthdayCakeSectionProps> = ({
                   className="pointer-events-none absolute top-4 -left-4 z-30 w-36 sm:-left-6 sm:w-44"
                 >
                   <div className="relative">
-                    <img
-                      src={BIRTHDAY_CAKE_CONTENT.wandImageSrc}
-                      alt="Harry Potter's wand"
-                      className="h-auto w-full select-none"
-                      draggable={false}
-                    />
+                    <picture className="contents">
+                      <source
+                        srcSet={BIRTHDAY_CAKE_CONTENT.wandImageSrc.replace(/\.png$/i, '.webp')}
+                        type="image/webp"
+                      />
+                      <img
+                        src={BIRTHDAY_CAKE_CONTENT.wandImageSrc}
+                        width="420"
+                        height="350"
+                        alt="Harry Potter's wand"
+                        className="h-auto w-full select-none"
+                        loading="lazy"
+                        decoding="async"
+                        draggable={false}
+                      />
+                    </picture>
 
                     {/* Wand Tip Fire Burst + Glowing Beam arching toward Cake Candles */}
                     <motion.div
@@ -568,10 +606,10 @@ export const BirthdayCakeSection: React.FC<BirthdayCakeSectionProps> = ({
                 <button
                   type="button"
                   onClick={handleEnableMicBlow}
-                  className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-3 font-display text-xs font-semibold tracking-[0.14em] uppercase transition-colors ${
+                  className={`inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border px-4 py-3 font-display text-xs font-semibold tracking-[0.14em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-[#f2d572] ${
                     micStatus === 'listening'
                       ? 'border-[#84d9a2] bg-[#1a472a]/70 text-[#d8ffe4]'
-                      : 'border-[#d4af37]/50 bg-[#131823]/90 text-[#f2d572] hover:border-[#f2d572]'
+                      : 'border-[#d4af37]/50 bg-[#131823]/92 text-[#f2d572] md:hover:border-[#f2d572]'
                   }`}
                 >
                   <Mic className="h-3.5 w-3.5" />

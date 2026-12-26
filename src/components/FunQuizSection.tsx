@@ -10,6 +10,7 @@ import { FUN_QUIZ_CONTENT, HER_NAME } from '../data/storyContent';
 import { magicalAudio } from '../utils/magicalAudio';
 import { MagneticButton } from './ScrollEffects';
 import { SparkleConfettiBurst } from './SparkleConfettiBurst';
+import { useIsTouch } from '../hooks/useIsTouch';
 
 const SortingHatCeremony = lazy(() => import('./hp-fx/SortingHatCeremony'));
 
@@ -21,6 +22,7 @@ interface FunQuizSectionProps {
 export const FunQuizSection: React.FC<FunQuizSectionProps> = ({ onComplete }) => {
   const questions = FUN_QUIZ_CONTENT.questions;
   const shouldReduceMotion = useReducedMotion();
+  const isTouch = useIsTouch();
   const [currentIdx, setCurrentIdx] = useState(0);
   const [selectedByQ, setSelectedByQ] = useState<Record<string, number>>({});
   const [phase, setPhase] = useState<'questions' | 'analyzing' | 'result'>('questions');
@@ -40,7 +42,7 @@ export const FunQuizSection: React.FC<FunQuizSectionProps> = ({ onComplete }) =>
   });
 
   const handleCardPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (shouldReduceMotion || e.pointerType !== 'mouse' || !cardRef.current) return;
+    if (isTouch || shouldReduceMotion || e.pointerType !== 'mouse' || !cardRef.current) return;
     const rect = cardRef.current.getBoundingClientRect();
     mx.set((e.clientX - rect.left) / rect.width - 0.5);
     my.set((e.clientY - rect.top) / rect.height - 0.5);
@@ -114,7 +116,11 @@ export const FunQuizSection: React.FC<FunQuizSectionProps> = ({ onComplete }) =>
     <section
       id="fun-quiz"
       aria-labelledby="fun-quiz-heading"
-      className="relative z-10 flex min-h-screen w-full flex-col items-center justify-center px-4 pt-10 pb-14 sm:px-6"
+      className="min-h-screen-safe compact-vh-pad relative z-10 flex w-full flex-col items-center justify-center px-4 pt-10 pb-20 sm:px-6"
+      style={{
+        paddingTop: 'max(2.5rem, calc(env(safe-area-inset-top, 0px) + 1rem))',
+        paddingBottom: 'max(5rem, calc(env(safe-area-inset-bottom, 0px) + 4rem))',
+      }}
     >
       {/* Compact Eyebrow */}
       <span className="inline-flex items-center gap-2 rounded-full border border-[#d4af37]/45 bg-[#131823]/92 px-4 py-1 text-xs font-semibold tracking-[0.2em] text-[#d4af37] uppercase">
@@ -151,21 +157,26 @@ export const FunQuizSection: React.FC<FunQuizSectionProps> = ({ onComplete }) =>
           }}
           className="relative z-10 flex items-center justify-center"
         >
-          <motion.img
-            key={nodKey}
-            src="./images/sorting-hat.png"
-            alt="Floating Hogwarts Sorting Hat asking birthday quiz questions"
-            initial={
-              nodKey > 0 && !shouldReduceMotion
-                ? { scale: 1.09, rotate: -5 }
-                : { scale: 1, rotate: 0 }
-            }
-            animate={{ scale: 1, rotate: 0 }}
-            transition={{ type: 'spring', stiffness: 260, damping: 16 }}
-            className="h-32 w-auto select-none object-contain sm:h-40"
-            decoding="async"
-            draggable={false}
-          />
+            <picture className="contents">
+              <source srcSet="./images/sorting-hat.webp" type="image/webp" />
+              <motion.img
+                key={nodKey}
+                src="./images/sorting-hat.png"
+                width="450"
+                height="413"
+                alt="Floating Hogwarts Sorting Hat asking birthday quiz questions"
+                initial={
+                  nodKey > 0 && !shouldReduceMotion
+                    ? { scale: 1.09, rotate: -5 }
+                    : { scale: 1, rotate: 0 }
+                }
+                animate={{ scale: 1, rotate: 0 }}
+                transition={{ type: 'spring', stiffness: 260, damping: 16 }}
+                className="h-28 w-auto select-none object-contain sm:h-40"
+                decoding="async"
+                draggable={false}
+              />
+            </picture>
         </motion.div>
       </div>
 
@@ -176,12 +187,14 @@ export const FunQuizSection: React.FC<FunQuizSectionProps> = ({ onComplete }) =>
           onPointerMove={handleCardPointerMove}
           onPointerLeave={handleCardPointerLeave}
           style={
-            shouldReduceMotion ? undefined : { rotateX, rotateY, transformStyle: 'preserve-3d' }
+            shouldReduceMotion || isTouch
+              ? undefined
+              : { rotateX, rotateY, transformStyle: 'preserve-3d' }
           }
-          className="parchment-surface relative w-full rounded-3xl border-2 border-[#d4af37]/85 px-5 py-6 sm:px-8 sm:py-8"
+          className="parchment-surface relative w-full rounded-3xl border-2 border-[#d4af37]/85 px-4 py-5 sm:px-8 sm:py-8"
         >
-          {/* Cursor-following subtle gold spotlight */}
-          {!shouldReduceMotion && (
+          {/* Cursor-following subtle gold spotlight (desktop fine pointer) */}
+          {!shouldReduceMotion && !isTouch && (
             <motion.div
               aria-hidden="true"
               style={{ background: spotBg }}
@@ -271,10 +284,10 @@ export const FunQuizSection: React.FC<FunQuizSectionProps> = ({ onComplete }) =>
                       key={opt.label}
                       type="button"
                       onClick={() => handleSelect(idx)}
-                      className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border-2 px-4 py-3.5 text-left font-body text-base font-medium transition-colors sm:text-lg ${
+                      className={`flex min-h-[48px] w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border-2 px-4 py-3 text-left font-body text-base font-medium transition-colors focus-visible:outline-2 focus-visible:outline-[#740001] active:scale-[0.99] sm:text-lg ${
                         isPicked
-                          ? 'border-[#740001] bg-[#740001]/12 text-[#2b1d12]'
-                          : 'border-[#8f6b18]/35 bg-[#fffaf0]/70 text-[#2b1d12]/90 hover:border-[#740001]/55 hover:bg-[#fffaf0]'
+                          ? 'border-[#740001] bg-[#740001]/14 text-[#2b1d12]'
+                          : 'border-[#8f6b18]/35 bg-[#fffaf0]/80 text-[#2b1d12]/95 md:hover:border-[#740001]/55 md:hover:bg-[#fffaf0]'
                       }`}
                     >
                       <span>{opt.label}</span>
@@ -312,7 +325,7 @@ export const FunQuizSection: React.FC<FunQuizSectionProps> = ({ onComplete }) =>
                   type="button"
                   onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
                   disabled={currentIdx === 0}
-                  className="cursor-pointer rounded-full border border-[#573d27]/35 px-4 py-2 font-display text-xs font-bold tracking-[0.14em] text-[#573d27] uppercase disabled:cursor-not-allowed disabled:opacity-40"
+                  className="min-h-[44px] min-w-[72px] cursor-pointer rounded-full border border-[#573d27]/45 px-4 py-2 font-display text-xs font-bold tracking-[0.14em] text-[#573d27] uppercase focus-visible:outline-2 focus-visible:outline-[#740001] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Back
                 </button>
@@ -401,7 +414,7 @@ export const FunQuizSection: React.FC<FunQuizSectionProps> = ({ onComplete }) =>
                 <button
                   type="button"
                   onClick={handleRestart}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#573d27]/40 px-4 py-2 font-display text-[11px] font-bold tracking-[0.14em] text-[#573d27] uppercase hover:border-[#740001] hover:text-[#740001]"
+                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-[#573d27]/45 px-4 py-2 font-display text-[11px] font-bold tracking-[0.14em] text-[#573d27] uppercase focus-visible:outline-2 focus-visible:outline-[#740001] md:hover:border-[#740001] md:hover:text-[#740001]"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   <span>Retake</span>

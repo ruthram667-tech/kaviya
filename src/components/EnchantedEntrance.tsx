@@ -6,6 +6,8 @@ import { FloatingCandle } from './MagicalAtmosphere';
 import { SparkleConfettiBurst } from './SparkleConfettiBurst';
 import { CinematicHogwartsFlight } from './CinematicHogwartsFlight';
 import { MagneticButton } from './ScrollEffects';
+import { useDeviceTier } from '../hooks/useDeviceTier';
+import { useIsTouch } from '../hooks/useIsTouch';
 
 const SwirlingLettersCanvas = lazy(() => import('./hp-fx/SwirlingLettersCanvas'));
 
@@ -32,6 +34,9 @@ export const EnchantedEntrance: React.FC<EnchantedEntranceProps> = ({
   const [isShaking, setIsShaking] = useState(false);
   const [isWarping, setIsWarping] = useState(false);
   const shouldReduceMotion = useReducedMotion();
+  const tier = useDeviceTier();
+  const isTouch = useIsTouch();
+  const useLightFx = tier !== 'high' || isTouch;
 
   const handleBreakSeal = () => {
     if (sealBroken) return;
@@ -57,15 +62,21 @@ export const EnchantedEntrance: React.FC<EnchantedEntranceProps> = ({
       initial={{ opacity: 0 }}
       animate={
         isWarping
-          ? shouldReduceMotion
-            ? { opacity: 0 }
+          ? shouldReduceMotion || useLightFx
+            ? { opacity: 0, scale: useLightFx ? 1.1 : 1 }
             : { opacity: 0, scale: 1.26, filter: 'blur(6px)' }
-          : { opacity: 1, scale: 1, filter: 'blur(0px)' }
+          : useLightFx
+            ? { opacity: 1, scale: 1 }
+            : { opacity: 1, scale: 1, filter: 'blur(0px)' }
       }
-      transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-      className={`relative z-10 flex min-h-screen w-full flex-col items-center justify-center overflow-hidden px-4 pt-20 pb-12 ${
+      transition={{ duration: useLightFx ? 0.48 : 0.75, ease: [0.16, 1, 0.3, 1] }}
+      className={`min-h-screen-safe compact-vh-pad relative z-10 flex w-full flex-col items-center justify-center overflow-hidden px-4 pt-14 pb-12 sm:pt-20 ${
         isShaking ? 'animate-camera-shake' : ''
       }`}
+      style={{
+        paddingTop: 'max(3.5rem, calc(env(safe-area-inset-top, 0px) + 1.25rem))',
+        paddingBottom: 'max(3rem, calc(env(safe-area-inset-bottom, 0px) + 1.5rem))',
+      }}
     >
       {/* Living Hogwarts Express -> Forest -> Castle Owl Flight Backdrop */}
       <CinematicHogwartsFlight mode="backdrop" />
@@ -140,11 +151,11 @@ export const EnchantedEntrance: React.FC<EnchantedEntranceProps> = ({
       >
         {/* Top Headphone + Private Viewing Notice */}
         <div className="mb-5 flex flex-col items-center gap-2 text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#d4af37]/50 bg-[#0b0e14]/85 px-4 py-1.5 text-xs font-semibold tracking-[0.16em] text-[#f2d572] uppercase shadow-md backdrop-blur-md">
-            <Headphones className="h-3.5 w-3.5 text-[#d4af37]" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#d4af37]/50 bg-[#0b0e14]/92 px-4 py-1.5 text-xs font-semibold tracking-[0.14em] text-[#f2d572] uppercase shadow-md sm:bg-[#0b0e14]/85 sm:backdrop-blur-md">
+            <Headphones className="h-3.5 w-3.5 shrink-0 text-[#d4af37]" />
             <span>{EXPERIENCE_DISCLAIMERS.headphoneBanner}</span>
           </div>
-          <div className="inline-flex max-w-md items-center gap-2 rounded-xl border border-[#740001]/45 bg-[#131823]/85 px-4 py-2 text-xs leading-relaxed text-[#f4e8c1]/90 backdrop-blur-md sm:text-sm">
+          <div className="inline-flex max-w-md items-center gap-2 rounded-xl border border-[#740001]/45 bg-[#131823]/92 px-4 py-2 text-xs leading-relaxed text-[#f4e8c1]/92 sm:bg-[#131823]/85 sm:text-sm sm:backdrop-blur-md">
             <Lock className="h-3.5 w-3.5 shrink-0 text-[#d4af37]" />
             <span>{EXPERIENCE_DISCLAIMERS.privateEntranceNote}</span>
           </div>
@@ -202,7 +213,13 @@ export const EnchantedEntrance: React.FC<EnchantedEntranceProps> = ({
                       aria-label="Break the crimson wax seal to open the letter"
                       className="group relative flex h-28 w-28 cursor-pointer items-center justify-center rounded-full focus:outline-none focus-visible:ring-4 focus-visible:ring-[#d4af37]"
                     >
-                      <span className="absolute -inset-3 rounded-full bg-[#740001]/25 blur-lg transition-all duration-300 group-hover:bg-[#d4af37]/40" />
+                      <span
+                        className="pointer-events-none absolute -inset-5 rounded-full transition-opacity duration-300"
+                        style={{
+                          background:
+                            'radial-gradient(circle, rgba(212, 175, 55, 0.34) 0%, rgba(116, 0, 1, 0.28) 48%, transparent 74%)',
+                        }}
+                      />
 
                       <svg
                         viewBox="0 0 120 120"

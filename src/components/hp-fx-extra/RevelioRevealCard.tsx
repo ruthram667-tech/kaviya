@@ -27,7 +27,8 @@ const RevelioRevealCard: React.FC<RevelioRevealCardProps> = ({
     <div
       onPointerMove={updateMask}
       onPointerDown={updateMask}
-      className="parchment-surface relative mx-auto my-2 w-full max-w-sm cursor-crosshair overflow-hidden rounded-2xl border-2 border-[#d4af37]/75 px-5 py-6 text-center select-none"
+      style={{ touchAction: 'none' }}
+      className="parchment-surface relative mx-auto my-2 min-h-[104px] w-full max-w-sm cursor-crosshair overflow-hidden rounded-2xl border-2 border-[#d4af37]/75 px-5 py-6 text-center select-none"
     >
       <p className="font-display text-[10px] font-bold tracking-[0.2em] text-[#740001] uppercase">
         Revelio • Sweep Finger / Cursor Here

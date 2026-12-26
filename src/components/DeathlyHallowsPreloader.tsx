@@ -6,10 +6,10 @@ interface DeathlyHallowsPreloaderProps {
 }
 
 const PRELOAD_IMAGES = [
-  './images/sorting-hat.png',
-  './images/hogwarts.jpg',
-  './images/owl-frame-1.png',
-  './images/owl-frame-2.png',
+  './images/hogwarts.webp',
+  './images/sorting-hat.webp',
+  './images/owl-frame-1.webp',
+  './images/owl-frame-2.webp',
 ];
 
 export const DeathlyHallowsPreloader: React.FC<DeathlyHallowsPreloaderProps> = ({

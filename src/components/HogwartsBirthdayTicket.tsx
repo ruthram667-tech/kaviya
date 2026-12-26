@@ -2,10 +2,12 @@ import React, { useRef } from 'react';
 import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from 'framer-motion';
 import { Sparkles, TrainFront } from 'lucide-react';
 import { HER_NAME } from '../data/storyContent';
+import { useIsTouch } from '../hooks/useIsTouch';
 
 export const HogwartsBirthdayTicket: React.FC = () => {
   const cardRef = useRef<HTMLDivElement | null>(null);
   const shouldReduceMotion = useReducedMotion();
+  const isTouch = useIsTouch();
 
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
@@ -16,7 +18,7 @@ export const HogwartsBirthdayTicket: React.FC = () => {
   const rotateX = useTransform(sy, [-0.5, 0.5], [7, -7]);
 
   const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (shouldReduceMotion || e.pointerType !== 'mouse' || !cardRef.current) return;
+    if (isTouch || shouldReduceMotion || e.pointerType !== 'mouse' || !cardRef.current) return;
     const rect = cardRef.current.getBoundingClientRect();
     mx.set((e.clientX - rect.left) / rect.width - 0.5);
     my.set((e.clientY - rect.top) / rect.height - 0.5);
@@ -36,7 +38,8 @@ export const HogwartsBirthdayTicket: React.FC = () => {
         initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 18, scale: 0.95 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.65, delay: 0.72, ease: [0.22, 1, 0.36, 1] }}
-        style={shouldReduceMotion ? undefined : { rotateX, rotateY, transformStyle: 'preserve-3d' }}
+        style={shouldReduceMotion || isTouch ? undefined : { rotateX, rotateY, transformStyle: 'preserve-3d' }}
+        whileTap={shouldReduceMotion ? undefined : { scale: 0.985 }}
         className="relative overflow-hidden rounded-2xl border-2 border-[#d4af37]/85 bg-gradient-to-br from-[#5d0507] via-[#3c0305] to-[#1a0507] text-left shadow-[0_18px_42px_rgba(0,0,0,0.65)]"
       >
         {/* Subtle Gold Foil Shimmer Sweep */}

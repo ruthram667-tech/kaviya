@@ -29,11 +29,29 @@
     color: #f4e8c1;
     font-family: var(--font-body);
     scroll-behavior: smooth;
+    overscroll-behavior-x: none;
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
     background-color: #0b0e14;
     overflow-x: clip;
+    overscroll-behavior-y: contain;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  input,
+  textarea {
+    font-size: max(16px, 1rem);
   }
 
   h1,
@@ -41,6 +59,72 @@
   h3,
   h4 {
     font-family: var(--font-display);
+  }
+}
+
+/* Mobile-safe viewport height utilities (vh fallback -> svh / dvh) */
+.min-h-screen-safe {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+.min-h-screen-dyn {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* Fluid typography helpers for 320px -> 1920px including Tamil script */
+.fluid-hero-title {
+  font-size: clamp(2rem, 8.2vw, 4.5rem);
+  line-height: 1.12;
+}
+
+.fluid-section-title {
+  font-size: clamp(1.65rem, 6.2vw, 3rem);
+  line-height: 1.18;
+}
+
+.fluid-tamil-headline {
+  font-size: clamp(1.25rem, 5.2vw, 1.875rem);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.fluid-tamil-body {
+  font-size: clamp(0.98rem, 3.8vw, 1.125rem);
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+/* Safe-area fixed offset utilities */
+.safe-top-nav {
+  top: calc(env(safe-area-inset-top, 0px) + 0.625rem);
+}
+
+.safe-bottom-bar {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
+}
+
+.safe-left-edge {
+  left: calc(env(safe-area-inset-left, 0px) + 0.75rem);
+}
+
+.safe-right-edge {
+  right: calc(env(safe-area-inset-right, 0px) + 0.75rem);
+}
+
+/* Gentle landscape hint shown only on short phone landscape screens */
+@media (orientation: landscape) and (max-height: 520px) {
+  .landscape-hint {
+    display: inline-flex;
+  }
+}
+
+/* Compact spacing for short viewports (< 600px height) */
+@media (max-height: 600px) {
+  .compact-vh-pad {
+    padding-top: 4.25rem !important;
+    padding-bottom: 4.5rem !important;
   }
 }
 
@@ -150,40 +234,50 @@
   }
 }
 
-/* GPU-only subtle glow pulse (no animated box-shadow repaint thrashing on mobile!) */
-@keyframes goldPulseGlow {
+/* GPU-only subtle glow pulse (pure opacity pseudo-element — zero filter/box-shadow repaints!) */
+@keyframes goldPulseOpacity {
   0%,
   100% {
-    filter: brightness(1);
-    transform: translateZ(0);
+    opacity: 0.45;
   }
   50% {
-    filter: brightness(1.08);
-    transform: translateZ(0);
+    opacity: 0.92;
   }
 }
 
 .animate-flame {
   animation: candleFlameFlicker 2.8s ease-in-out infinite;
   transform-origin: bottom center;
-  will-change: transform, opacity;
 }
 
 .animate-twinkle {
   animation: starTwinkle var(--twinkle-duration, 4s) ease-in-out infinite;
   animation-delay: var(--twinkle-delay, 0s);
-  will-change: transform, opacity;
 }
 
 .animate-float-gentle {
   animation: floatGentle var(--float-duration, 5.5s) ease-in-out infinite;
   animation-delay: var(--float-delay, 0s);
-  will-change: transform;
+}
+
+.pause-anim {
+  animation-play-state: paused !important;
 }
 
 .animate-gold-glow {
-  box-shadow: 0 0 20px rgba(212, 175, 55, 0.34), 0 6px 22px rgba(0, 0, 0, 0.45);
-  animation: goldPulseGlow 3.2s ease-in-out infinite;
+  position: relative;
+  box-shadow: 0 0 18px rgba(212, 175, 55, 0.28), 0 6px 18px rgba(0, 0, 0, 0.42);
+}
+
+.animate-gold-glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 16px rgba(242, 213, 114, 0.44);
+  opacity: 0.4;
+  animation: goldPulseOpacity 3.2s ease-in-out infinite;
 }
 
 /* Shine sweep on hover for interactive buttons */
@@ -216,8 +310,18 @@
   transform: translateX(-140%) skewX(-18deg);
 }
 
-.btn-gold-shine:hover::after {
-  animation: buttonShineSweep 0.72s cubic-bezier(0.16, 1, 0.3, 1);
+@media (hover: hover) and (pointer: fine) {
+  .btn-gold-shine:hover::after {
+    animation: buttonShineSweep 0.72s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(212, 175, 55, 0.65);
+  }
+}
+
+.btn-gold-shine:active::after {
+  animation: buttonShineSweep 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Subtle headline shimmer sweep */
@@ -271,15 +375,14 @@
   border-radius: 9999px;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(212, 175, 55, 0.65);
-}
-
+/* Keep gold pulse off under reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .animate-flame,
   .animate-twinkle,
   .animate-float-gentle,
-  .animate-gold-glow {
+  .animate-gold-glow,
+  .animate-gold-glow::before,
+  .text-shimmer-gold {
     animation: none !important;
   }
 

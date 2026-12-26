@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+import { useDeviceTier, scaleParticles } from '../hooks/useDeviceTier';
 
 interface BurstParticle {
   id: number;
@@ -33,11 +34,9 @@ export const SparkleConfettiBurst: React.FC<SparkleConfettiBurstProps> = ({
   originY = '50%',
 }) => {
   const shouldReduceMotion = useReducedMotion();
+  const tier = useDeviceTier();
 
-  const effectiveCount =
-    typeof window !== 'undefined' && window.innerWidth < 768
-      ? Math.min(count, 16)
-      : Math.min(count, 28);
+  const effectiveCount = scaleParticles(Math.min(count, 28), tier);
 
   const particles = useMemo<BurstParticle[]>(() => {
     return Array.from({ length: effectiveCount }, (_, i) => {

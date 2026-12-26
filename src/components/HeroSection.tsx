@@ -8,6 +8,8 @@ import { CinematicHogwartsFlight } from './CinematicHogwartsFlight';
 import { AnimatedLetterHeading, MagneticButton } from './ScrollEffects';
 import { GoldenSnitchEasterEgg } from './GoldenSnitchEasterEgg';
 import { HogwartsBirthdayTicket } from './HogwartsBirthdayTicket';
+import { useIsTouch } from '../hooks/useIsTouch';
+import { useDeviceTier } from '../hooks/useDeviceTier';
 
 const GreatHallCeiling = lazy(() => import('./hp-fx/GreatHallCeiling'));
 const WingardiumLeviosa = lazy(() => import('./hp-fx/WingardiumLeviosa'));
@@ -31,13 +33,12 @@ const pillContainerVariants = {
 };
 
 const pillItemVariants = {
-  hidden: { opacity: 0, y: 18, scale: 0.9, filter: 'blur(4px)' },
+  hidden: { opacity: 0, y: 18, scale: 0.92 },
   show: {
     opacity: 1,
     y: 0,
     scale: 1,
-    filter: 'blur(0px)',
-    transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] as const },
+    transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] as const },
   },
 };
 
@@ -46,6 +47,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 }) => {
   const heroRef = useRef<HTMLElement | null>(null);
   const shouldReduceMotion = useReducedMotion();
+  const isTouch = useIsTouch();
+  const tier = useDeviceTier();
+  const useLightFx = isTouch || tier !== 'high';
 
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -82,11 +86,35 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       tiltY.set(gy * -12);
     };
 
+    const requestGyroIfAllowed = () => {
+      const devOrient = DeviceOrientationEvent as unknown as {
+        requestPermission?: () => Promise<'granted' | 'denied'>;
+      };
+      if (typeof devOrient?.requestPermission === 'function') {
+        // iOS 13+ requires user gesture; listen silently only if permission already granted or on first tap
+        const onceTap = () => {
+          void devOrient
+            .requestPermission?.()
+            .then((res) => {
+              if (res === 'granted') {
+                window.addEventListener('deviceorientation', onOrient, { passive: true });
+              }
+            })
+            .catch(() => {});
+        };
+        window.addEventListener('pointerdown', onceTap, { once: true, passive: true });
+        return () => window.removeEventListener('pointerdown', onceTap);
+      }
+      window.addEventListener('deviceorientation', onOrient, { passive: true });
+      return undefined;
+    };
+
     window.addEventListener('pointermove', onMove, { passive: true });
-    window.addEventListener('deviceorientation', onOrient, { passive: true });
+    const cleanupGyroTap = requestGyroIfAllowed();
     return () => {
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('deviceorientation', onOrient);
+      cleanupGyroTap?.();
     };
   }, [shouldReduceMotion, tiltX, tiltY]);
 
@@ -99,7 +127,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   return (
     <section
       ref={heroRef}
-      className="relative flex min-h-[92vh] w-full flex-col items-center justify-center overflow-hidden px-4 pt-24 pb-16 sm:px-6"
+      className="min-h-screen-safe compact-vh-pad relative flex w-full flex-col items-center justify-center overflow-hidden px-4 pt-24 pb-20 sm:px-6"
+      style={{
+        paddingTop: 'max(5.5rem, calc(env(safe-area-inset-top, 0px) + 4.5rem))',
+        paddingBottom: 'max(5rem, calc(env(safe-area-inset-bottom, 0px) + 4.5rem))',
+      }}
     >
       {/* Living 19s Hogwarts Express, Forest Fly-Through, Owl Swoop & Castle Backdrop */}
       <CinematicHogwartsFlight mode="backdrop" />
@@ -152,22 +184,22 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         className="relative z-10 mx-auto flex max-w-3xl flex-col items-center text-center"
       >
         <motion.div
-          initial={{ opacity: 0, scale: 0.9, filter: 'blur(4px)' }}
-          animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-          transition={{ duration: 0.6 }}
-          className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#d4af37]/50 bg-[#0b0e14]/85 px-4 py-1 text-[11px] font-semibold tracking-[0.16em] text-[#f2d572] uppercase backdrop-blur-sm"
+          initial={useLightFx ? { opacity: 0, scale: 0.94 } : { opacity: 0, scale: 0.9, filter: 'blur(4px)' }}
+          animate={useLightFx ? { opacity: 1, scale: 1 } : { opacity: 1, scale: 1, filter: 'blur(0px)' }}
+          transition={{ duration: 0.5 }}
+          className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#d4af37]/50 bg-[#0b0e14]/92 px-4 py-1.5 text-[11px] font-semibold tracking-[0.14em] text-[#f2d572] uppercase sm:bg-[#0b0e14]/85 sm:backdrop-blur-sm"
         >
-          <Headphones className="h-3.5 w-3.5 text-[#d4af37]" />
+          <Headphones className="h-3.5 w-3.5 shrink-0 text-[#d4af37]" />
           <span>{EXPERIENCE_DISCLAIMERS.headphoneBanner}</span>
         </motion.div>
 
         <motion.div
-          initial={{ opacity: 0, scale: 0.9, filter: 'blur(4px)' }}
-          animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-          transition={{ duration: 0.6, delay: 0.06 }}
-          className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#d4af37]/40 bg-[#131823]/80 px-4 py-1.5 text-xs font-semibold tracking-[0.2em] text-[#d4af37] uppercase backdrop-blur-sm"
+          initial={useLightFx ? { opacity: 0, scale: 0.94 } : { opacity: 0, scale: 0.9, filter: 'blur(4px)' }}
+          animate={useLightFx ? { opacity: 1, scale: 1 } : { opacity: 1, scale: 1, filter: 'blur(0px)' }}
+          transition={{ duration: 0.5, delay: 0.06 }}
+          className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#d4af37]/40 bg-[#131823]/92 px-4 py-1.5 text-xs font-semibold tracking-[0.18em] text-[#d4af37] uppercase sm:bg-[#131823]/80 sm:backdrop-blur-sm"
         >
-          <Sparkles className="h-3.5 w-3.5 text-[#f2d572]" />
+          <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#f2d572]" />
           <span>{HERO_CONTENT.eyebrow}</span>
         </motion.div>
 
@@ -204,15 +236,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             trigger="mount"
             goldGradient
             staggerSec={0.018}
-            className="font-display relative text-4xl leading-[1.12] font-bold tracking-wide drop-shadow-[0_6px_28px_rgba(212,175,55,0.28)] sm:text-6xl md:text-7xl"
+            className="font-display fluid-hero-title relative font-bold tracking-wide drop-shadow-[0_4px_20px_rgba(212,175,55,0.25)]"
           />
         </div>
 
         <motion.p
-          initial={{ opacity: 0, y: 14, filter: 'blur(4px)' }}
-          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-          transition={{ duration: 0.7, delay: 0.42 }}
-          className="font-body mt-6 max-w-2xl text-lg leading-relaxed text-[#f4e8c1]/90 sm:text-xl md:text-2xl"
+          initial={useLightFx ? { opacity: 0, y: 12 } : { opacity: 0, y: 14, filter: 'blur(4px)' }}
+          animate={useLightFx ? { opacity: 1, y: 0 } : { opacity: 1, y: 0, filter: 'blur(0px)' }}
+          transition={{ duration: 0.6, delay: 0.35 }}
+          className="font-body mt-5 max-w-2xl text-lg leading-relaxed text-[#f4e8c1]/92 sm:mt-6 sm:text-xl md:text-2xl"
         >
           {HERO_CONTENT.subtitle}
         </motion.p>
@@ -240,7 +272,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     repeat: Infinity,
                     ease: 'easeInOut',
                   }}
-                  className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-medium tracking-wide text-[#f4e8c1] backdrop-blur-sm sm:text-sm ${badge.pillClass}`}
+                  className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-medium tracking-wide text-[#f4e8c1] sm:text-sm sm:backdrop-blur-sm ${badge.pillClass}`}
                 >
                   <Icon className={`h-4 w-4 ${badge.iconClass}`} />
                   {badge.text}

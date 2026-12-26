@@ -40,7 +40,7 @@ const EnchantedSpellDrawer: React.FC<EnchantedSpellDrawerProps> = ({
           magicalAudio.playCardFlip();
         }}
         aria-label="Open interactive Harry Potter spell toys"
-        className="fixed bottom-3 left-3 z-[60] inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#d4af37]/50 bg-[#0b0e14]/90 px-3 py-1.5 font-display text-[10px] font-bold tracking-[0.16em] text-[#f2d572] uppercase shadow-lg transition-colors hover:border-[#f2d572] sm:bottom-5 sm:left-5 sm:px-3.5 sm:text-[11px]"
+        className="safe-bottom-bar safe-left-edge fixed z-[60] inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#d4af37]/55 bg-[#0b0e14]/92 px-3.5 py-2 font-display text-[11px] font-bold tracking-[0.14em] text-[#f2d572] uppercase shadow-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f2d572] md:hover:border-[#f2d572] sm:px-4"
       >
         <Wand2 className="h-3.5 w-3.5" />
         <span>Spells</span>
@@ -68,7 +68,7 @@ const EnchantedSpellDrawer: React.FC<EnchantedSpellDrawerProps> = ({
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Close Spell Drawer"
-                className="absolute top-4 right-4 cursor-pointer rounded-full p-1 text-[#f2d572]/80 hover:text-white"
+                className="absolute top-3 right-3 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-[#f2d572]/90 hover:text-white focus-visible:outline-2 focus-visible:outline-[#f2d572]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -88,10 +88,10 @@ const EnchantedSpellDrawer: React.FC<EnchantedSpellDrawerProps> = ({
                     onToggleAguamenti();
                     magicalAudio.playCardFlip();
                   }}
-                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-4 py-2 font-display text-[11px] font-bold tracking-wider uppercase ${
+                  className={`inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border px-4 py-2.5 font-display text-[11px] font-bold tracking-wider uppercase focus-visible:outline-2 focus-visible:outline-[#f2d572] ${
                     aguamentiOn
                       ? 'border-[#7ee0ff] bg-[#0e344d] text-[#dcf6ff]'
-                      : 'border-[#d4af37]/45 bg-[#131823] text-[#f2d572]'
+                      : 'border-[#d4af37]/50 bg-[#131823] text-[#f2d572]'
                   }`}
                 >
                   <Droplets className="h-3.5 w-3.5" />
@@ -104,10 +104,10 @@ const EnchantedSpellDrawer: React.FC<EnchantedSpellDrawerProps> = ({
                     onToggleDeluminator();
                     magicalAudio.playAlohomora();
                   }}
-                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-4 py-2 font-display text-[11px] font-bold tracking-wider uppercase ${
+                  className={`inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border px-4 py-2.5 font-display text-[11px] font-bold tracking-wider uppercase focus-visible:outline-2 focus-visible:outline-[#f2d572] ${
                     deluminatorOn
                       ? 'border-[#fff2ba] bg-[#3b2f0b] text-[#fff6d1]'
-                      : 'border-[#d4af37]/45 bg-[#131823] text-[#f2d572]'
+                      : 'border-[#d4af37]/50 bg-[#131823] text-[#f2d572]'
                   }`}
                 >
                   <Flashlight className="h-3.5 w-3.5" />
@@ -121,7 +121,7 @@ const EnchantedSpellDrawer: React.FC<EnchantedSpellDrawerProps> = ({
                     onTriggerTimeTurner();
                     magicalAudio.playAlohomora();
                   }}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#d4af37]/55 bg-[#740001]/80 px-4 py-2 font-display text-[11px] font-bold tracking-wider text-[#f4e8c1] uppercase hover:bg-[#8f0c0e]"
+                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-[#d4af37]/55 bg-[#740001]/85 px-4 py-2.5 font-display text-[11px] font-bold tracking-wider text-[#f4e8c1] uppercase focus-visible:outline-2 focus-visible:outline-[#f2d572] md:hover:bg-[#8f0c0e]"
                 >
                   <Hourglass className="h-3.5 w-3.5 text-[#f2d572]" />
                   <span>Time-Turner Rewind</span>

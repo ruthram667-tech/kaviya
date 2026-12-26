@@ -355,7 +355,11 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
     <section
       id="special-wishes"
       aria-labelledby="special-wishes-heading"
-      className="relative z-10 mx-auto flex min-h-[86vh] max-w-4xl flex-col items-center justify-center overflow-x-clip px-4 pt-22 pb-16 sm:px-6"
+      className="min-h-screen-safe compact-vh-pad relative z-10 mx-auto flex max-w-4xl flex-col items-center justify-center overflow-x-clip px-3 pt-20 pb-24 sm:px-6"
+      style={{
+        paddingTop: 'max(5rem, calc(env(safe-area-inset-top, 0px) + 4.25rem))',
+        paddingBottom: 'max(5.5rem, calc(env(safe-area-inset-bottom, 0px) + 4.75rem))',
+      }}
     >
       {/* Clean Atmospheric Stage Graphic Gradient (zero lag) */}
       <div
@@ -378,7 +382,7 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
 
         <h2
           id="special-wishes-heading"
-          className="font-display mt-3 bg-gradient-to-b from-[#fff5d6] via-[#f2d572] to-[#d4af37] bg-clip-text text-3xl font-bold tracking-wide text-transparent sm:text-5xl"
+          className="font-display fluid-section-title mt-3 bg-gradient-to-b from-[#fff5d6] via-[#f2d572] to-[#d4af37] bg-clip-text font-bold tracking-wide text-transparent"
         >
           Special Birthday Wishes
         </h2>
@@ -392,10 +396,10 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
                 key={g.id}
                 type="button"
                 onClick={() => handleSelectGuest(idx)}
-                className={`cursor-pointer rounded-full border px-3 py-1 font-display text-[11px] font-bold tracking-wider uppercase transition-colors ${
+                className={`min-h-[44px] cursor-pointer rounded-full border px-3.5 py-2 font-display text-[11px] font-bold tracking-wider uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f2d572] ${
                   isCurrent
                     ? 'border-[#d4af37] bg-[#740001] text-[#f4e8c1]'
-                    : 'border-[#d4af37]/30 bg-[#131823]/80 text-[#f4e8c1]/65 hover:border-[#d4af37]/70 hover:text-[#f2d572]'
+                    : 'border-[#d4af37]/35 bg-[#131823]/88 text-[#f4e8c1]/80 md:hover:border-[#d4af37]/70 md:hover:text-[#f2d572]'
                 }`}
               >
                 {idx + 1}. {g.name.split(' ')[0]}
@@ -405,10 +409,10 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
           <button
             type="button"
             onClick={() => handleSelectGuest(GUESTS.length)}
-            className={`cursor-pointer rounded-full border px-3 py-1 font-display text-[11px] font-bold tracking-wider uppercase transition-colors ${
+            className={`min-h-[44px] cursor-pointer rounded-full border px-3.5 py-2 font-display text-[11px] font-bold tracking-wider uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f2d572] ${
               isTamilStep
                 ? 'border-[#d4af37] bg-[#740001] text-[#f4e8c1]'
-                : 'border-[#d4af37]/30 bg-[#131823]/80 text-[#f4e8c1]/65 hover:border-[#d4af37]/70 hover:text-[#f2d572]'
+                : 'border-[#d4af37]/35 bg-[#131823]/88 text-[#f4e8c1]/80 md:hover:border-[#d4af37]/70 md:hover:text-[#f2d572]'
             }`}
           >
             5. தமிழ்
@@ -419,7 +423,7 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
         <div className="mt-4 flex w-full max-w-lg items-center gap-3">
           <div
             aria-hidden="true"
-            className="relative h-1 flex-1 overflow-hidden rounded-full bg-[#f4e8c1]/12"
+            className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-[#f4e8c1]/16"
           >
             {autoPlay && showWish ? (
               <motion.div
@@ -428,7 +432,7 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
                 animate={{ scaleX: 1 }}
                 transition={{ duration: holdDurationMs / 1000, ease: 'linear' }}
                 style={{ transformOrigin: 'left center' }}
-                className="h-full w-full rounded-full bg-gradient-to-r from-[#d4af37] via-[#f2d572] to-[#fff0aa] shadow-[0_0_8px_rgba(242,213,114,0.55)]"
+                className="h-full w-full rounded-full bg-gradient-to-r from-[#d4af37] via-[#f2d572] to-[#fff0aa]"
               />
             ) : (
               <div
@@ -445,10 +449,10 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
             aria-label={
               autoPlay ? 'Pause automatic advance' : 'Resume automatic advance'
             }
-            className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 font-display text-[11px] font-bold tracking-wider uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f2d572] ${
+            className={`inline-flex min-h-[44px] min-w-[82px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border px-3.5 py-2 font-display text-[11px] font-bold tracking-wider uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f2d572] ${
               autoPlay
-                ? 'border-[#d4af37]/60 bg-[#131823]/85 text-[#f2d572] hover:border-[#f2d572]'
-                : 'border-[#d4af37]/30 bg-[#131823]/70 text-[#f4e8c1]/65 hover:border-[#d4af37]/70 hover:text-[#f2d572]'
+                ? 'border-[#d4af37]/65 bg-[#131823]/90 text-[#f2d572] md:hover:border-[#f2d572]'
+                : 'border-[#d4af37]/35 bg-[#131823]/80 text-[#f4e8c1]/80 md:hover:border-[#d4af37]/70 md:hover:text-[#f2d572]'
             }`}
           >
             {autoPlay ? (
@@ -513,11 +517,11 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
               {SPECIAL_WISHES_CONTENT.tamilNote.badge}
             </span>
 
-            <h3 className="mt-5 text-2xl font-bold leading-snug text-[#740001] sm:text-3xl">
+            <h3 className="fluid-tamil-headline mt-5 font-bold text-[#740001]">
               {SPECIAL_WISHES_CONTENT.tamilNote.headline}
             </h3>
 
-            <div className="mt-4 space-y-3 text-base font-medium leading-relaxed text-[#2b1d12] sm:text-lg">
+            <div className="fluid-tamil-body mt-4 space-y-3 font-medium text-[#2b1d12]">
               {SPECIAL_WISHES_CONTENT.tamilNote.lines.map((line, i) => (
                 <motion.p
                   key={line}
@@ -777,7 +781,7 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
           <button
             type="button"
             onClick={handleReplay}
-            className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#d4af37]/35 bg-[#131823]/75 px-4 py-1.5 font-display text-[11px] font-bold tracking-[0.14em] text-[#f2d572] uppercase hover:border-[#f2d572]"
+            className="mt-4 inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-[#d4af37]/45 bg-[#131823]/88 px-5 py-2 font-display text-[11px] font-bold tracking-[0.14em] text-[#f2d572] uppercase focus-visible:outline-2 focus-visible:outline-[#f2d572] md:hover:border-[#f2d572]"
           >
             <RotateCcw className="h-3 w-3" />
             <span>Replay Entry</span>

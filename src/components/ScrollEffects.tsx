@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import {
   motion,
   useScroll,
@@ -9,20 +9,8 @@ import {
   useReducedMotion,
 } from 'framer-motion';
 import { RealisticSnowyOwl } from './RealisticSnowyOwl';
-
-function useIsCompactMobile(): boolean {
-  const [compact, setCompact] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth < 768 : false,
-  );
-  useEffect(() => {
-    const mq = window.matchMedia('(max-width: 767px)');
-    const onChange = () => setCompact(mq.matches);
-    onChange();
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
-  return compact;
-}
+import { useIsTouch } from '../hooks/useIsTouch';
+import { useDeviceTier } from '../hooks/useDeviceTier';
 
 /* ============================================================================
  * 1. SCROLL PROGRESS BEAM (Crimson -> Gold top indicator)
@@ -84,10 +72,10 @@ export const ScrollGlidingOwl: React.FC<{ visible?: boolean }> = ({
       aria-hidden="true"
       style={{ top: topCss, x: swayX, rotate: smoothTilt }}
       initial={{ opacity: 0 }}
-      animate={{ opacity: 0.9 }}
+      animate={{ opacity: 0.85 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.6 }}
-      className="pointer-events-none fixed right-2 z-30 w-24 sm:right-6 sm:w-32"
+      className="pointer-events-none fixed right-1 z-20 w-14 opacity-70 sm:right-5 sm:w-24 sm:opacity-90 md:right-6 md:w-32"
     >
       <motion.div
         animate={{ y: [0, -14, 4, -10, 0], x: [0, -6, 2, -4, 0] }}
@@ -119,7 +107,8 @@ export const CinematicSectionReveal: React.FC<{
   delay?: number;
 }> = ({ children, className = '', delay = 0 }) => {
   const shouldReduceMotion = useReducedMotion();
-  const isCompact = useIsCompactMobile();
+  const tier = useDeviceTier();
+  const isCompact = tier !== 'high';
 
   if (shouldReduceMotion) {
     return <div className={className}>{children}</div>;
@@ -161,7 +150,8 @@ export const AnimatedLetterHeading: React.FC<AnimatedLetterHeadingProps> = ({
   staggerSec = 0.022,
 }) => {
   const shouldReduceMotion = useReducedMotion();
-  const isCompact = useIsCompactMobile();
+  const tier = useDeviceTier();
+  const isCompact = tier !== 'high';
   const words = text.split(' ');
   const Tag = as;
 
@@ -322,13 +312,14 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
 }) => {
   const ref = useRef<HTMLButtonElement | null>(null);
   const shouldReduceMotion = useReducedMotion();
+  const isTouch = useIsTouch();
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const springX = useSpring(x, { stiffness: 260, damping: 18 });
   const springY = useSpring(y, { stiffness: 260, damping: 18 });
 
   const handleMouseMove = (e: React.MouseEvent<HTMLButtonElement>) => {
-    if (shouldReduceMotion || !ref.current) return;
+    if (isTouch || shouldReduceMotion || !ref.current) return;
     const rect = ref.current.getBoundingClientRect();
     const dx = e.clientX - (rect.left + rect.width / 2);
     const dy = e.clientY - (rect.top + rect.height / 2);
@@ -337,6 +328,7 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
   };
 
   const handleMouseLeave = () => {
+    if (isTouch) return;
     x.set(0);
     y.set(0);
   };
@@ -350,10 +342,11 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
       onClick={onClick}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      style={shouldReduceMotion ? undefined : { x: springX, y: springY }}
-      whileHover={shouldReduceMotion ? undefined : { scale: 1.04 }}
-      whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
-      className={`btn-gold-shine focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f2d572] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b0e14] ${className}`}
+      style={shouldReduceMotion || isTouch ? undefined : { x: springX, y: springY }}
+      whileHover={shouldReduceMotion || isTouch ? undefined : { scale: 1.04 }}
+      whileTap={shouldReduceMotion ? undefined : { scale: 0.94 }}
+      transition={{ type: 'spring', stiffness: 420, damping: 22 }}
+      className={`btn-gold-shine min-h-[44px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f2d572] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b0e14] ${className}`}
     >
       {children}
     </motion.button>

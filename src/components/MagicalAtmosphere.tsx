@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { LivingSkyCanvas } from './LivingSkyCanvas';
+import { useInView } from '../hooks/useInView';
 
 export const MagicalAtmosphere: React.FC<{ dimmed?: boolean; lumosBoost?: boolean }> = ({
   dimmed = false,
@@ -39,10 +40,15 @@ export const FloatingCandle: React.FC<FloatingCandleProps> = ({
   delay = 0,
   duration = 5.5,
 }) => {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const inView = useInView(ref);
+  const pauseClass = inView ? '' : 'pause-anim';
+
   return (
     <div
+      ref={ref}
       aria-hidden="true"
-      className={`animate-float-gentle pointer-events-none relative flex flex-col items-center select-none ${className}`}
+      className={`animate-float-gentle pointer-events-none relative flex flex-col items-center select-none ${pauseClass} ${className}`}
       style={
         {
           '--float-delay': `${delay}s`,
@@ -63,7 +69,7 @@ export const FloatingCandle: React.FC<FloatingCandleProps> = ({
         width="18"
         height="26"
         viewBox="0 0 18 26"
-        className="animate-flame relative z-10 -mb-1"
+        className={`animate-flame relative z-10 -mb-1 ${pauseClass}`}
       >
         <path
           d="M9 1C9 1 16 10 16 16C16 20.5 12.9 24 9 24C5.1 24 2 20.5 2 16C2 10 9 1 9 1Z"

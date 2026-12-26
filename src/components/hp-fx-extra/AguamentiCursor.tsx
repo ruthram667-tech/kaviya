@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { rafHub } from '../../utils/rafHub';
+import { getDeviceTier, getTierDpr, scaleParticles } from '../../hooks/useDeviceTier';
 
 interface WaterDrop {
   x: number;
@@ -39,14 +40,16 @@ const AguamentiCursor: React.FC<AguamentiCursorProps> = ({ active }) => {
 
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let isMobile = width < 768;
-    let dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 2);
+    let tier = getDeviceTier();
+    let dpr = getTierDpr(tier);
+    let maxDrops = scaleParticles(70, tier);
 
     const resize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      isMobile = width < 768;
-      dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 2);
+      tier = getDeviceTier();
+      dpr = getTierDpr(tier);
+      maxDrops = scaleParticles(70, tier);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       canvas.style.width = `${width}px`;
@@ -58,10 +61,10 @@ const AguamentiCursor: React.FC<AguamentiCursorProps> = ({ active }) => {
 
     const drops: WaterDrop[] = [];
     const ripples: Ripple[] = [];
-    const maxDrops = isMobile ? 32 : 70;
 
     const addStream = (x: number, y: number, ripple = false) => {
-      for (let i = 0; i < (isMobile ? 2 : 3); i++) {
+      const dropBatch = tier === 'low' ? 1 : tier === 'mid' ? 2 : 3;
+      for (let i = 0; i < dropBatch; i++) {
         if (drops.length >= maxDrops) drops.shift();
         drops.push({
           x: x + (Math.random() - 0.5) * 6,
@@ -70,7 +73,7 @@ const AguamentiCursor: React.FC<AguamentiCursorProps> = ({ active }) => {
           vy: 28 + Math.random() * 58,
           r: 2 + Math.random() * 2.5,
           life: 0,
-          maxLife: 0.48 + Math.random() * 0.32,
+          maxLife: tier === 'low' ? 0.34 : 0.48 + Math.random() * 0.32,
         });
       }
       if (ripple || Math.random() > 0.72) {

@@ -1,5 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { useReducedMotion } from 'framer-motion';
+import { rafHub } from '../utils/rafHub';
+import { useInView } from '../hooks/useInView';
 
 interface RealisticSnowyOwlProps {
   className?: string;
@@ -48,6 +50,8 @@ export const RealisticSnowyOwl: React.FC<RealisticSnowyOwlProps> = ({
   bankRotateY = 0,
 }) => {
   const shouldReduceMotion = useReducedMotion();
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const inView = useInView(rootRef);
   const frameRefs = useRef<Array<HTMLImageElement | null>>([]);
   const liftRef = useRef<HTMLDivElement | null>(null);
 
@@ -59,11 +63,10 @@ export const RealisticSnowyOwl: React.FC<RealisticSnowyOwlProps> = ({
       return;
     }
 
+    if (!inView) return;
+
     let stepIdx = 0;
     let elapsed = 0;
-    let lastTime = performance.now();
-    let rafId = 0;
-    let isPaused = document.hidden;
 
     const applyFrame = (idx: number) => {
       const [frameIdx, , liftY] = FLIGHT_SEQUENCE[idx];
@@ -77,47 +80,24 @@ export const RealisticSnowyOwl: React.FC<RealisticSnowyOwlProps> = ({
 
     applyFrame(0);
 
-    const handleVisibility = () => {
-      if (document.hidden) {
-        isPaused = true;
-        if (rafId) cancelAnimationFrame(rafId);
-        rafId = 0;
-      } else {
-        isPaused = false;
-        lastTime = performance.now();
-        rafId = requestAnimationFrame(tick);
-      }
-    };
-
-    const tick = (now: number) => {
-      if (isPaused) return;
-      const dt = Math.min(now - lastTime, 100);
-      lastTime = now;
-      elapsed += dt;
-
+    const unsubscribe = rafHub.subscribe((_now, dtSec) => {
+      elapsed += dtSec * 1000;
       const currentDuration = FLIGHT_SEQUENCE[stepIdx][1];
       if (elapsed >= currentDuration) {
         elapsed -= currentDuration;
         stepIdx = (stepIdx + 1) % FLIGHT_SEQUENCE.length;
         applyFrame(stepIdx);
       }
-
-      rafId = requestAnimationFrame(tick);
-    };
-
-    document.addEventListener('visibilitychange', handleVisibility);
-    if (!isPaused) {
-      rafId = requestAnimationFrame(tick);
-    }
+    });
 
     return () => {
-      if (rafId) cancelAnimationFrame(rafId);
-      document.removeEventListener('visibilitychange', handleVisibility);
+      unsubscribe();
     };
-  }, [shouldReduceMotion]);
+  }, [shouldReduceMotion, inView]);
 
   return (
     <div
+      ref={rootRef}
       className={`relative aspect-[13/12] select-none ${className}`}
       style={{ perspective: '800px' }}
       aria-hidden="true"
@@ -135,19 +115,23 @@ export const RealisticSnowyOwl: React.FC<RealisticSnowyOwlProps> = ({
           className="relative h-full w-full transition-transform duration-150 ease-out"
         >
           {FRAME_URLS.map((src, idx) => (
-            <img
-              key={src}
-              ref={(el) => {
-                frameRefs.current[idx] = el;
-              }}
-              src={src}
-              alt=""
-              loading="eager"
-              decoding="sync"
-              draggable={false}
-              style={{ opacity: idx === (shouldReduceMotion ? 1 : 0) ? 1 : 0 }}
-              className="pointer-events-none absolute inset-0 h-full w-full object-contain"
-            />
+            <picture key={src} className="contents">
+              <source srcSet={src.replace(/\.png$/i, '.webp')} type="image/webp" />
+              <img
+                ref={(el) => {
+                  frameRefs.current[idx] = el;
+                }}
+                src={src}
+                width="300"
+                height="277"
+                alt=""
+                loading="eager"
+                decoding="async"
+                draggable={false}
+                style={{ opacity: idx === (shouldReduceMotion ? 1 : 0) ? 1 : 0 }}
+                className="pointer-events-none absolute inset-0 h-full w-full object-contain"
+              />
+            </picture>
           ))}
         </div>
       </div>

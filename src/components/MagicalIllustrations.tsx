@@ -36,14 +36,22 @@ export const CharacterPortraitArt: React.FC<{
     }
 
     return (
-      <img
-        src={portraitUrl}
-        alt={name}
-        onError={() => setImgFailed(true)}
-        className="h-full w-full object-cover object-top"
-        loading="eager"
-        decoding="async"
-      />
+      <picture className="contents">
+        <source
+          srcSet={portraitUrl.replace(/\.(png|jpe?g)$/i, '.webp')}
+          type="image/webp"
+        />
+        <img
+          src={portraitUrl}
+          width="480"
+          height="640"
+          alt={name}
+          onError={() => setImgFailed(true)}
+          className="h-full w-full object-cover object-top"
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
     );
   }
 

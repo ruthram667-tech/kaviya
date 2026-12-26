@@ -25,10 +25,10 @@ export const LumosNoxAndPatronus: React.FC<LumosNoxToggleProps> = ({
       }}
       aria-label={noxMaskOn ? 'Cast Lumos to brighten the page' : 'Cast Nox for wand flashlight mode'}
       title="Lumos / Nox flashlight mode (long-press anywhere for Patronus!)"
-      className={`fixed right-3 bottom-3 z-[60] inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 font-display text-[10px] font-bold tracking-[0.16em] uppercase shadow-lg transition-colors sm:right-5 sm:bottom-5 sm:px-3.5 sm:text-[11px] ${
+      className={`safe-bottom-bar safe-right-edge fixed z-[60] inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-full border px-3.5 py-2 font-display text-[11px] font-bold tracking-[0.14em] uppercase shadow-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f2d572] sm:px-4 ${
         noxMaskOn
-          ? 'border-[#dff4ff] bg-[#162a42]/95 text-[#eef9ff] shadow-[0_0_22px_rgba(160,225,255,0.5)]'
-          : 'border-[#d4af37]/45 bg-[#0b0e14]/88 text-[#f2d572] hover:border-[#f2d572]'
+          ? 'border-[#dff4ff] bg-[#162a42]/95 text-[#eef9ff] shadow-[0_0_22px_rgba(160,225,255,0.45)]'
+          : 'border-[#d4af37]/50 bg-[#0b0e14]/92 text-[#f2d572] md:hover:border-[#f2d572]'
       }`}
     >
       {noxMaskOn ? (

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Sparkles, X, Award } from 'lucide-react';
 import { magicalAudio } from '../utils/magicalAudio';
@@ -7,12 +7,38 @@ import { SparkleConfettiBurst } from './SparkleConfettiBurst';
 export const GoldenSnitchEasterEgg: React.FC = () => {
   const [caught, setCaught] = useState(false);
   const [showNote, setShowNote] = useState(false);
+  const pressTimerRef = useRef<number>(0);
   const shouldReduceMotion = useReducedMotion();
 
   const handleCatch = () => {
+    if (pressTimerRef.current) {
+      window.clearTimeout(pressTimerRef.current);
+      pressTimerRef.current = 0;
+    }
     setCaught(true);
     setShowNote(true);
     magicalAudio.playAlohomora();
+    if (typeof navigator !== 'undefined' && navigator.vibrate) {
+      try {
+        navigator.vibrate(14);
+      } catch {
+        // ignore unsupported vibration API
+      }
+    }
+  };
+
+  const handlePointerDown = () => {
+    if (pressTimerRef.current) window.clearTimeout(pressTimerRef.current);
+    pressTimerRef.current = window.setTimeout(() => {
+      handleCatch();
+    }, 320);
+  };
+
+  const handlePointerCancel = () => {
+    if (pressTimerRef.current) {
+      window.clearTimeout(pressTimerRef.current);
+      pressTimerRef.current = 0;
+    }
   };
 
   return (
@@ -22,6 +48,9 @@ export const GoldenSnitchEasterEgg: React.FC = () => {
         <motion.button
           type="button"
           onClick={handleCatch}
+          onPointerDown={handlePointerDown}
+          onPointerUp={handlePointerCancel}
+          onPointerCancel={handlePointerCancel}
           aria-label="Catch the secret Golden Snitch"
           title="Catch me!"
           initial={{ x: '-12vw', y: '22vh', opacity: 0.9 }}
@@ -43,7 +72,7 @@ export const GoldenSnitchEasterEgg: React.FC = () => {
                   ease: 'easeInOut',
                 }
           }
-          className="fixed top-0 left-0 z-30 flex cursor-pointer items-center justify-center p-2 focus:outline-none"
+          className="fixed top-0 left-0 z-30 flex min-h-[48px] min-w-[48px] cursor-pointer items-center justify-center p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f2d572]"
         >
           <span className="relative flex items-center justify-center">
             {/* Soft radial gold shimmer halo (no CSS blur filter) */}
@@ -127,9 +156,9 @@ export const GoldenSnitchEasterEgg: React.FC = () => {
                 type="button"
                 onClick={() => setShowNote(false)}
                 aria-label="Close secret bonus"
-                className="absolute top-3.5 right-3.5 cursor-pointer rounded-full p-1 text-[#573d27] hover:bg-[#740001]/10 hover:text-[#740001]"
+                className="absolute top-2.5 right-2.5 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-[#573d27] hover:bg-[#740001]/10 hover:text-[#740001] focus-visible:outline-2 focus-visible:outline-[#740001]"
               >
-                <X className="h-4 w-4" />
+                <X className="h-5 w-5" />
               </button>
 
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#d4af37] bg-[#740001]">
@@ -153,7 +182,7 @@ export const GoldenSnitchEasterEgg: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowNote(false)}
-                className="mt-5 cursor-pointer rounded-full border border-[#d4af37] bg-[#740001] px-6 py-2 font-display text-xs font-bold tracking-[0.16em] text-[#f4e8c1] uppercase hover:bg-[#8f0c0e]"
+                className="mt-5 min-h-[44px] cursor-pointer rounded-full border border-[#d4af37] bg-[#740001] px-6 py-2.5 font-display text-xs font-bold tracking-[0.16em] text-[#f4e8c1] uppercase focus-visible:outline-2 focus-visible:outline-[#740001] md:hover:bg-[#8f0c0e]"
               >
                 Claim Bonus
               </button>

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { rafHub } from '../utils/rafHub';
+import { getDeviceTier, getTierDpr, scaleParticles } from '../hooks/useDeviceTier';
 
 interface LivingSkyCanvasProps {
   /** Brightens stars and calms ambient fog during the "Mischief Managed" finale */
@@ -76,8 +77,9 @@ export const LivingSkyCanvas: React.FC<LivingSkyCanvasProps> = ({
 
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let isMobile = width < 768;
-    let dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 2);
+    let tier = getDeviceTier();
+    let isMobile = width < 768 || tier !== 'high';
+    let dpr = getTierDpr(tier);
 
     let stars: Star[] = [];
     let fogBanks: FogBank[] = [];
@@ -100,8 +102,9 @@ export const LivingSkyCanvas: React.FC<LivingSkyCanvasProps> = ({
     const initScene = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      isMobile = width < 768;
-      dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 2);
+      tier = getDeviceTier();
+      isMobile = width < 768 || tier !== 'high';
+      dpr = getTierDpr(tier);
 
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
@@ -109,7 +112,7 @@ export const LivingSkyCanvas: React.FC<LivingSkyCanvasProps> = ({
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const starCount = isMobile ? 36 : 110;
+      const starCount = scaleParticles(110, tier);
       stars = Array.from({ length: starCount }, () => {
         const depth = 0.2 + Math.random() * 0.8;
         return {
@@ -124,7 +127,7 @@ export const LivingSkyCanvas: React.FC<LivingSkyCanvasProps> = ({
         };
       });
 
-      const fogCount = isMobile ? 2 : 6;
+      const fogCount = tier === 'low' ? 2 : tier === 'mid' ? 3 : 6;
       fogBanks = Array.from({ length: fogCount }, (_, i) => ({
         x: Math.random() * width,
         y: height * (0.2 + Math.random() * 0.68),
@@ -136,7 +139,7 @@ export const LivingSkyCanvas: React.FC<LivingSkyCanvasProps> = ({
         phase: Math.random() * Math.PI * 2,
       }));
 
-      const emberCount = isMobile ? 7 : 22;
+      const emberCount = scaleParticles(22, tier);
       embers = Array.from({ length: emberCount }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
@@ -220,7 +223,7 @@ export const LivingSkyCanvas: React.FC<LivingSkyCanvasProps> = ({
     };
 
     const unsubscribe = rafHub.subscribe((now, rawDt) => {
-      if (isMobile && now - lastMobileDraw < 30) return;
+      if (tier === 'low' && now - lastMobileDraw < 32) return;
       lastMobileDraw = now;
       const dt = Math.min(rawDt, 0.06);
       const t = now / 1000;

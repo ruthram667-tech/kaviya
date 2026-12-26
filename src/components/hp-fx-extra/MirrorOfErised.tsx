@@ -1,20 +1,24 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
+import { useIsTouch } from '../../hooks/useIsTouch';
 
 /**
- * Mirror of Erised card: misty glass clears on pointer proximity/hover/tap to reveal Kaviya's heart's desire.
+ * Mirror of Erised card: misty glass clears on pointer proximity/hover (desktop) or tap (mobile).
  */
 const MirrorOfErised: React.FC = () => {
   const [clear, setClear] = useState(false);
+  const isTouch = useIsTouch();
 
   return (
-    <div
-      onMouseEnter={() => setClear(true)}
-      onMouseLeave={() => setClear(false)}
+    <button
+      type="button"
+      onMouseEnter={isTouch ? undefined : () => setClear(true)}
+      onMouseLeave={isTouch ? undefined : () => setClear(false)}
       onClick={() => setClear((c) => !c)}
-      className="relative mx-auto w-full max-w-xs cursor-pointer overflow-hidden rounded-t-[84px] rounded-b-2xl border-4 border-[#d4af37]/85 bg-gradient-to-b from-[#1e2c42] via-[#121c2d] to-[#0b101b] p-5 text-center shadow-[0_14px_34px_rgba(0,0,0,0.6)]"
+      aria-pressed={clear}
+      className="relative mx-auto block min-h-[120px] w-full max-w-xs cursor-pointer overflow-hidden rounded-t-[84px] rounded-b-2xl border-4 border-[#d4af37]/85 bg-gradient-to-b from-[#1e2c42] via-[#121c2d] to-[#0b101b] p-5 text-center shadow-[0_14px_34px_rgba(0,0,0,0.6)] focus-visible:outline-2 focus-visible:outline-[#f2d572]"
     >
-      <span className="font-display text-[9px] font-bold tracking-[0.22em] text-[#f2d572]/85 uppercase">
+      <span className="font-display text-[10px] font-bold tracking-[0.2em] text-[#f2d572]/90 uppercase">
         Erised Stra Ehru Oyt Ube Cafru
       </span>
 
@@ -28,12 +32,12 @@ const MirrorOfErised: React.FC = () => {
         </motion.p>
 
         {!clear && (
-          <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-[11px] font-semibold tracking-[0.14em] text-[#cfe4ff]/80 uppercase">
-            Hover or tap the mirror
+          <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-[11px] font-semibold tracking-[0.14em] text-[#dcebff] uppercase">
+            {isTouch ? 'Tap the mirror' : 'Hover or tap the mirror'}
           </span>
         )}
       </div>
-    </div>
+    </button>
   );
 };
 

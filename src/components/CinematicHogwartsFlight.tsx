@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { RealisticSnowyOwl } from './RealisticSnowyOwl';
+import { rafHub } from '../utils/rafHub';
 
 interface CinematicHogwartsFlightProps {
   /** 'backdrop' blends gently behind page text; 'cinema' shows full vivid 3D illusion; 'intro' plays one seamless flight to Hogwarts then calls onIntroComplete */
@@ -48,7 +49,6 @@ export const CinematicHogwartsFlight: React.FC<CinematicHogwartsFlightProps> = (
     if (shouldReduceMotion || typeof window === 'undefined') return;
     if (!window.matchMedia('(pointer: fine)').matches) return;
 
-    let rafId = 0;
     let tx = 0;
     let ty = 0;
     let cx = 0;
@@ -59,7 +59,8 @@ export const CinematicHogwartsFlight: React.FC<CinematicHogwartsFlightProps> = (
       ty = (e.clientY / Math.max(window.innerHeight, 1) - 0.5) * 2;
     };
 
-    const tick = () => {
+    const unsubscribe = rafHub.subscribe(() => {
+      if (Math.abs(tx - cx) < 0.002 && Math.abs(ty - cy) < 0.002) return;
       cx += (tx - cx) * 0.06;
       cy += (ty - cy) * 0.06;
       if (depthLayerRef.current) {
@@ -68,14 +69,12 @@ export const CinematicHogwartsFlight: React.FC<CinematicHogwartsFlightProps> = (
       if (fgLayerRef.current) {
         fgLayerRef.current.style.transform = `translate3d(${(cx * 20).toFixed(1)}px, ${(cy * 11).toFixed(1)}px, 0)`;
       }
-      rafId = requestAnimationFrame(tick);
-    };
+    });
 
     window.addEventListener('pointermove', onMove, { passive: true });
-    rafId = requestAnimationFrame(tick);
 
     return () => {
-      cancelAnimationFrame(rafId);
+      unsubscribe();
       window.removeEventListener('pointermove', onMove);
     };
   }, [shouldReduceMotion]);
@@ -199,13 +198,18 @@ export const CinematicHogwartsFlight: React.FC<CinematicHogwartsFlightProps> = (
             ease: 'easeInOut',
           }}
         >
-          <img
-            src="./images/hogwarts.jpg"
-            alt=""
-            decoding="async"
-            className="h-full w-full object-cover object-center opacity-80 mix-blend-lighten"
-            style={{ filter: 'hue-rotate(12deg) saturate(1.35) brightness(0.95)' }}
-          />
+          <picture className="contents">
+            <source srcSet="./images/hogwarts.webp" type="image/webp" />
+            <img
+              src="./images/hogwarts.jpg"
+              width="240"
+              height="326"
+              alt=""
+              decoding="async"
+              className="h-full w-full object-cover object-center opacity-80 mix-blend-lighten"
+              style={{ filter: 'hue-rotate(12deg) saturate(1.35) brightness(0.95)' }}
+            />
+          </picture>
           {/* Electric blue-cyan atmospheric glaze tying the castle to the moonlit sky */}
           <div
             className="absolute inset-0"

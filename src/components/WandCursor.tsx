@@ -1,6 +1,7 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useRef } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { rafHub } from '../utils/rafHub';
+import { getDeviceTier, getTierDpr, scaleParticles } from '../hooks/useDeviceTier';
 
 interface SparkParticle {
   x: number;
@@ -21,13 +22,12 @@ interface TapRipple {
 }
 
 const MAX_SPARKS_DESKTOP = 80;
-const MAX_SPARKS_MOBILE = 36;
 
 export const WandCursor: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const shouldReduceMotion = useReducedMotion();
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (shouldReduceMotion || typeof window === 'undefined') return;
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -37,14 +37,16 @@ export const WandCursor: React.FC = () => {
     const isFinePointer = window.matchMedia('(pointer: fine)').matches;
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let isMobile = width < 768;
-    let dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 2);
+    let tier = getDeviceTier();
+    let dpr = getTierDpr(tier);
+    let maxSparks = scaleParticles(MAX_SPARKS_DESKTOP, tier);
 
     const resize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      isMobile = width < 768;
-      dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 2);
+      tier = getDeviceTier();
+      dpr = getTierDpr(tier);
+      maxSparks = scaleParticles(MAX_SPARKS_DESKTOP, tier);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       canvas.style.width = `${width}px`;
@@ -58,11 +60,14 @@ export const WandCursor: React.FC = () => {
     const ripples: TapRipple[] = [];
     let pointerX = -100;
     let pointerY = -100;
+    let lastTouchX = -100;
+    let lastTouchY = -100;
     let ringX = -100;
     let ringY = -100;
     let ringRadius = 15;
     let targetRingRadius = 15;
     let pointerActive = false;
+    let lastDraw = 0;
 
     const pushSpark = (
       x: number,
@@ -72,14 +77,34 @@ export const WandCursor: React.FC = () => {
       size: number,
       maxLife: number,
     ) => {
-      const cap = isMobile ? MAX_SPARKS_MOBILE : MAX_SPARKS_DESKTOP;
-      if (sparks.length >= cap) {
+      if (sparks.length >= maxSparks) {
         sparks.shift();
       }
       sparks.push({ x, y, vx, vy, size, life: 0, maxLife, gold: Math.random() > 0.25 });
     };
 
     const handlePointerMove = (e: PointerEvent) => {
+      // Touch spark trail following finger (passive listener, never blocks scroll!)
+      if (e.pointerType === 'touch') {
+        const dist =
+          lastTouchX < 0 ? 18 : Math.hypot(e.clientX - lastTouchX, e.clientY - lastTouchY);
+        if (dist < (tier === 'low' ? 18 : 10)) return;
+        lastTouchX = e.clientX;
+        lastTouchY = e.clientY;
+        const count = tier === 'low' ? 1 : 2;
+        for (let i = 0; i < count; i++) {
+          pushSpark(
+            e.clientX + (Math.random() - 0.5) * 8,
+            e.clientY + (Math.random() - 0.5) * 8,
+            (Math.random() - 0.5) * 26,
+            10 + Math.random() * 20,
+            1.6 + Math.random() * 1.6,
+            tier === 'low' ? 0.28 : 0.38,
+          );
+        }
+        return;
+      }
+
       if (!isFinePointer || e.pointerType !== 'mouse') return;
       const prevX = pointerX;
       const prevY = pointerY;
@@ -122,17 +147,19 @@ export const WandCursor: React.FC = () => {
       }
 
       if (e.pointerType === 'touch') {
-        // Mobile tap ripple + compact gold sparks
-        if (ripples.length >= 4) ripples.shift();
-        ripples.push({ x: e.clientX, y: e.clientY, life: 0, maxLife: 0.55 });
-        for (let i = 0; i < 6; i++) {
-          const angle = (i / 6) * Math.PI * 2;
+        lastTouchX = e.clientX;
+        lastTouchY = e.clientY;
+        if (ripples.length >= 3) ripples.shift();
+        ripples.push({ x: e.clientX, y: e.clientY, life: 0, maxLife: 0.52 });
+        const touchBurst = tier === 'low' ? 5 : 8;
+        for (let i = 0; i < touchBurst; i++) {
+          const angle = (i / touchBurst) * Math.PI * 2;
           pushSpark(
             e.clientX,
             e.clientY,
-            Math.cos(angle) * 55,
-            Math.sin(angle) * 55,
-            1.6,
+            Math.cos(angle) * 58,
+            Math.sin(angle) * 58,
+            1.7,
             0.38,
           );
         }
@@ -157,13 +184,17 @@ export const WandCursor: React.FC = () => {
 
     const handlePointerUp = () => {
       targetRingRadius = 14;
+      lastTouchX = -100;
+      lastTouchY = -100;
     };
 
     const handlePointerLeave = () => {
       pointerActive = false;
     };
 
-    const unsubscribe = rafHub.subscribe((_now, dt) => {
+    const unsubscribe = rafHub.subscribe((now, dt) => {
+      if (tier === 'low' && now - lastDraw < 30) return;
+      lastDraw = now;
       if (sparks.length === 0 && ripples.length === 0 && !pointerActive) return;
 
       ctx.clearRect(0, 0, width, height);
