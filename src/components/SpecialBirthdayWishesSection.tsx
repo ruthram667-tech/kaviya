@@ -9,6 +9,8 @@ import {
   Feather,
   ChevronLeft,
   ChevronRight,
+  Pause,
+  Play,
 } from 'lucide-react';
 import { SPECIAL_WISHES_CONTENT } from '../data/storyContent';
 import { magicalAudio } from '../utils/magicalAudio';
@@ -207,6 +209,20 @@ const FastTypewriter: React.FC<{
   );
 };
 
+const computeGuestHoldMs = (message: string): number => {
+  const punctuationCount = (message.match(/[.!?]/g) ?? []).length;
+  const typingTimeMs =
+    Math.ceil(message.length / 2) * 30 + punctuationCount * 52 + 110;
+  return typingTimeMs + 3000;
+};
+
+const computeTamilHoldMs = (): number => {
+  const { headline, lines } = SPECIAL_WISHES_CONTENT.tamilNote;
+  const totalChars =
+    headline.length + lines.reduce((sum, line) => sum + line.length, 0);
+  return Math.max(7000, 2000 + 55 * totalChars);
+};
+
 export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSectionProps> = ({
   onPrevPage,
   onNextPage,
@@ -216,12 +232,21 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
   const [isWalking, setIsWalking] = useState(true);
   const [showWish, setShowWish] = useState(false);
   const [runKey, setRunKey] = useState(0);
+  const [autoPlay, setAutoPlay] = useState(true);
   const timersRef = useRef<number[]>([]);
+  const onNextPageRef = useRef(onNextPage);
+
+  useEffect(() => {
+    onNextPageRef.current = onNextPage;
+  }, [onNextPage]);
 
   const guest = GUESTS[Math.min(guestIdx, GUESTS.length - 1)];
   const isTamilStep = guestIdx === GUESTS.length;
   const totalSteps = GUESTS.length + 1;
   const isLastStep = guestIdx === totalSteps - 1;
+  const holdDurationMs = isTamilStep
+    ? computeTamilHoldMs()
+    : computeGuestHoldMs(guest.message);
 
   const clearTimers = () => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -264,24 +289,57 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
     return () => clearTimers();
   }, [guestIdx, shouldReduceMotion, guest.id, isTamilStep]);
 
+  useEffect(() => {
+    if (!autoPlay || !showWish) return;
+
+    const advanceTimer = window.setTimeout(() => {
+      if (!isLastStep) {
+        const nextIdx = guestIdx + 1;
+        if (nextIdx < GUESTS.length && !shouldReduceMotion) {
+          setIsWalking(true);
+          setShowWish(false);
+        }
+        setGuestIdx(nextIdx);
+      } else {
+        onNextPageRef.current?.();
+      }
+    }, holdDurationMs);
+
+    return () => window.clearTimeout(advanceTimer);
+  }, [autoPlay, showWish, guestIdx, runKey, holdDurationMs, isLastStep, shouldReduceMotion]);
+
   const handleSelectGuest = (idx: number) => {
     if (idx < 0 || idx >= totalSteps) return;
+    if (idx < GUESTS.length && !shouldReduceMotion) {
+      setIsWalking(true);
+      setShowWish(false);
+    }
     setGuestIdx(idx);
     magicalAudio.playCardFlip();
   };
 
   const handleNextGuest = () => {
     if (!isLastStep) {
-      setGuestIdx((i) => i + 1);
+      const nextIdx = guestIdx + 1;
+      if (nextIdx < GUESTS.length && !shouldReduceMotion) {
+        setIsWalking(true);
+        setShowWish(false);
+      }
+      setGuestIdx(nextIdx);
       magicalAudio.playCardFlip();
-    } else if (onNextPage) {
-      onNextPage();
+    } else {
+      onNextPageRef.current?.();
     }
   };
 
   const handleReplay = () => {
     clearTimers();
     setRunKey((k) => k + 1);
+    if (isTamilStep || shouldReduceMotion) {
+      setIsWalking(false);
+      setShowWish(true);
+      return;
+    }
     setIsWalking(true);
     setShowWish(false);
     const stopTimer = window.setTimeout(() => {
@@ -310,7 +368,7 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
       />
 
       {/* Section Header */}
-      <div className="mx-auto mb-6 flex max-w-xl flex-col items-center text-center">
+      <div className="mx-auto mb-6 flex w-full max-w-xl flex-col items-center text-center">
         <span className="inline-flex items-center gap-2 rounded-full border border-[#d4af37]/38 bg-[#131823]/92 px-4 py-1 text-xs font-semibold tracking-[0.2em] text-[#d4af37] uppercase">
           <Sparkles className="h-3.5 w-3.5 text-[#f2d572]" />
           {isTamilStep
@@ -354,6 +412,56 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
             }`}
           >
             5. தமிழ்
+          </button>
+        </div>
+
+        {/* Auto-Advance Progress Bar & Pause / Auto Toggle */}
+        <div className="mt-4 flex w-full max-w-lg items-center gap-3">
+          <div
+            aria-hidden="true"
+            className="relative h-1 flex-1 overflow-hidden rounded-full bg-[#f4e8c1]/12"
+          >
+            {autoPlay && showWish ? (
+              <motion.div
+                key={`progress-${guestIdx}-${runKey}`}
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ duration: holdDurationMs / 1000, ease: 'linear' }}
+                style={{ transformOrigin: 'left center' }}
+                className="h-full w-full rounded-full bg-gradient-to-r from-[#d4af37] via-[#f2d572] to-[#fff0aa] shadow-[0_0_8px_rgba(242,213,114,0.55)]"
+              />
+            ) : (
+              <div
+                style={{ transform: 'scaleX(0)', transformOrigin: 'left center' }}
+                className="h-full w-full rounded-full bg-[#d4af37]/45"
+              />
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setAutoPlay((prev) => !prev)}
+            aria-pressed={autoPlay}
+            aria-label={
+              autoPlay ? 'Pause automatic advance' : 'Resume automatic advance'
+            }
+            className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 font-display text-[11px] font-bold tracking-wider uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f2d572] ${
+              autoPlay
+                ? 'border-[#d4af37]/60 bg-[#131823]/85 text-[#f2d572] hover:border-[#f2d572]'
+                : 'border-[#d4af37]/30 bg-[#131823]/70 text-[#f4e8c1]/65 hover:border-[#d4af37]/70 hover:text-[#f2d572]'
+            }`}
+          >
+            {autoPlay ? (
+              <>
+                <Pause className="h-3 w-3" aria-hidden="true" />
+                <span>Pause</span>
+              </>
+            ) : (
+              <>
+                <Play className="h-3 w-3" aria-hidden="true" />
+                <span>Auto</span>
+              </>
+            )}
           </button>
         </div>
       </div>
