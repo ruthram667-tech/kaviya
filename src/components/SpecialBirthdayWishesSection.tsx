@@ -376,8 +376,8 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
         <span className="inline-flex items-center gap-2 rounded-full border border-[#d4af37]/38 bg-[#131823]/92 px-4 py-1 text-xs font-semibold tracking-[0.2em] text-[#d4af37] uppercase">
           <Sparkles className="h-3.5 w-3.5 text-[#f2d572]" />
           {isTamilStep
-            ? `Wish ${totalSteps} of ${totalSteps} • தமிழ் வாழ்த்து`
-            : `Guest ${guestIdx + 1} of ${totalSteps}`}
+            ? `Wish ${totalSteps} of ${totalSteps}`
+            : `Surprise ${guestIdx + 1} of ${totalSteps}`}
         </span>
 
         <h2
@@ -387,36 +387,34 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
           Special Birthday Wishes
         </h2>
 
-        {/* Progress Step Dots: 1. Harry -> 2. Snape -> 3. Ronaldo -> 4. Ajith -> 5. தமிழ் */}
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-          {GUESTS.map((g, idx) => {
+        {/* Mystery Step Orbs (no guest names shown — keeps every arrival a surprise!) */}
+        <div
+          role="group"
+          aria-label="Surprise wishes progress"
+          className="mt-4 flex items-center justify-center gap-2.5"
+        >
+          {Array.from({ length: totalSteps }, (_, idx) => {
             const isCurrent = idx === guestIdx;
+            const isRevealed = idx <= guestIdx;
             return (
               <button
-                key={g.id}
+                key={`surprise-step-${idx}`}
                 type="button"
                 onClick={() => handleSelectGuest(idx)}
-                className={`min-h-[44px] cursor-pointer rounded-full border px-3.5 py-2 font-display text-[11px] font-bold tracking-wider uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f2d572] ${
+                aria-current={isCurrent ? 'step' : undefined}
+                aria-label={`Open surprise wish ${idx + 1} of ${totalSteps}`}
+                className={`inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border font-display text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f2d572] ${
                   isCurrent
-                    ? 'border-[#d4af37] bg-[#740001] text-[#f4e8c1]'
-                    : 'border-[#d4af37]/35 bg-[#131823]/88 text-[#f4e8c1]/80 md:hover:border-[#d4af37]/70 md:hover:text-[#f2d572]'
+                    ? 'border-[#f2d572] bg-[#740001] text-[#f4e8c1] shadow-[0_0_16px_rgba(242,213,114,0.45)]'
+                    : isRevealed
+                      ? 'border-[#d4af37]/60 bg-[#1a2232] text-[#f2d572] md:hover:border-[#f2d572]'
+                      : 'border-[#d4af37]/35 bg-[#131823]/88 text-[#f4e8c1]/75 md:hover:border-[#d4af37]/70 md:hover:text-[#f2d572]'
                 }`}
               >
-                {idx + 1}. {g.name.split(' ')[0]}
+                {isRevealed ? idx + 1 : '?'}
               </button>
             );
           })}
-          <button
-            type="button"
-            onClick={() => handleSelectGuest(GUESTS.length)}
-            className={`min-h-[44px] cursor-pointer rounded-full border px-3.5 py-2 font-display text-[11px] font-bold tracking-wider uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f2d572] ${
-              isTamilStep
-                ? 'border-[#d4af37] bg-[#740001] text-[#f4e8c1]'
-                : 'border-[#d4af37]/35 bg-[#131823]/88 text-[#f4e8c1]/80 md:hover:border-[#d4af37]/70 md:hover:text-[#f2d572]'
-            }`}
-          >
-            5. தமிழ்
-          </button>
         </div>
 
         {/* Auto-Advance Progress Bar & Pause / Auto Toggle */}
@@ -817,11 +815,7 @@ export const SpecialBirthdayWishesSection: React.FC<SpecialBirthdayWishesSection
           className="animate-gold-glow inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#d4af37] bg-gradient-to-r from-[#740001] via-[#8f0c0e] to-[#740001] px-6 py-3 font-display text-xs font-bold tracking-[0.16em] text-[#f4e8c1] uppercase hover:border-[#f2d572] sm:text-sm"
         >
           <span>
-            {isLastStep
-              ? 'Next: Cake Spell'
-              : guestIdx === GUESTS.length - 1
-                ? 'Next: தமிழ் வாழ்த்து'
-                : `Next: ${GUESTS[guestIdx + 1].name.split(' ')[0]}`}
+            {isLastStep ? 'Next: Cake Spell' : 'Next Surprise'}
           </span>
           <ChevronRight className="h-4 w-4 text-[#f2d572]" />
         </MagneticButton>
